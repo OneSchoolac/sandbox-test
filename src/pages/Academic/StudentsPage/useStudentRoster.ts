@@ -38,6 +38,8 @@ export function useStudentRoster(structure: ClassStructure) {
   const [group, setGroupState] = useState("all");
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<"name" | "student_id">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const q = useDebounced(query.trim(), 300) || undefined;
 
   // Any filter change starts again at page 1.
@@ -87,6 +89,8 @@ export function useStudentRoster(structure: ClassStructure) {
     group: group === "all" ? undefined : group,
     page,
     page_size: PAGE_SIZE,
+    sort_by: sortBy,
+    sort_order: sortOrder,
   };
   const list = useStudents(params);
 
@@ -130,6 +134,10 @@ export function useStudentRoster(structure: ClassStructure) {
     setQuery,
     page,
     setPage,
+    sortBy,
+    setSortBy: reset(setSortBy),
+    sortOrder,
+    setSortOrder: reset(setSortOrder),
     schoolClass,
     groups,
     rows,

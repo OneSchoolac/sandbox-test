@@ -8,7 +8,8 @@ export type PassBy = "percentage" | "marks";
 
 export type ExamPart = { full_marks: number; pass_mark: number | null };
 export type ExamParts = { written: ExamPart; mcq: ExamPart; practical: ExamPart };
-export type ExamProgress = { entered: number; total: number; percent: number; pending_required: number };
+export type ExamProgress = { entered: number; total: number; percent: number; pending_required: number; unsubmitted_required: number };
+export type PaperStatus = "not_started" | "draft" | "submitted" | "reopened";
 
 export type ExamListRow = {
   id: string;
@@ -105,6 +106,226 @@ export type EntryProgressRow = {
   entered: number;
   pending: number;
   percent: number;
+  paper_status: PaperStatus;
+  last_saved_at: string | null;
+  submitted_at: string | null;
+};
+
+export type MarkEntryStatus = "pending" | "entered" | "absent" | "exempt";
+export type MarkParts = { written: number | null; mcq: number | null; practical: number | null };
+
+export type ExamSubjectPaper = {
+  id: string;
+  exam_id: string;
+  rule_id: string;
+  class_section_id: string;
+  subject_id: string;
+  teacher_profile_id: string | null;
+  exam_date: string | null;
+  full_marks: number;
+  pass_mark: number;
+  parts: ExamParts;
+  split: boolean;
+
+  locked: boolean;
+  status: PaperStatus;
+  last_saved_at: string | null;
+  submitted_at: string | null;
+  submitted_by_name: string | null;
+  reopen: PaperReopen | null;
+};
+
+/** An admin unlocked a submitted paper: whole (`student_ids` null) or some rows. */
+export type PaperReopen = {
+  id: string;
+  reason: string;
+  student_ids: string[] | null;
+  whole_paper: boolean;
+  reopened_at: string;
+  reopened_by_name: string | null;
+};
+export type PaperReopenHistory = PaperReopen & {
+  closed_at: string | null;
+  closed_by_name: string | null;
+  outcome: "resubmitted" | "cancelled" | null;
+};
+
+export type StudentMarkRow = {
+  student_id: string;
+  admission_number: string | null;
+  name: string;
+  roll_number: number | null;
+  marks_obtained: number | null;
+  parts: MarkParts | null;
+  passed: boolean | null;
+  entry_status: MarkEntryStatus;
+  grade: string | null;
+  grade_point: number | null;
+  teacher_note: string | null;
+
+  answer_scripts: AnswerScriptReference[];
+  editable: boolean;
+  pending_change_parts: MarkChangePart[];
+};
+
+export type AnswerScriptReference = {
+  id: string;
+  page_number: number;
+  original_name: string;
+};
+
+/** Planned backend handoff B1. Kept here so integration does not reshape the page. */
+export type TeacherResultPaperSummary = Omit<EntryProgressRow, "total" | "percent"> & {
+  students: number;
+  exam_id: string;
+  exam_subject_id: string;
+  absent: number;
+  answer_script_pages: number;
+  locked: boolean;
+  status: PaperStatus;
+  last_saved_at: string | null;
+  submitted_at: string | null;
+  reopened_at: string | null;
+};
+
+export type TeacherResultOverview = {
+  exams: Array<Pick<ExamListRow, "id" | "name" | "status" | "academic_year_name" | "starts_on" | "ends_on" | "marks_deadline" | "published_at"> & {
+    entered: number; total: number; percent: number; papers: number;
+    submitted_papers: number;
+    draft_papers: number;
+    not_started_papers: number;
+    reopened_papers: number;
+    answer_script_pages: number;
+  }>;
+  selected_exam_id: string | null;
+  papers: TeacherResultPaperSummary[];
+  grade_bands: Array<GradeBand & { max_percent: number }>;
+};
+
+/** Planned backend handoff B3. No API call is exposed until the endpoint exists. */
+export type AnswerScriptUploadItem = Omit<AnswerScriptReference, "page_number"> & {
+  original_name: string;
+  status: "matched" | "unmatched";
+  student_id: string | null;
+  roll_number: number | null;
+  page_number: number | null;
+  size_bytes: number;
+  content_type: "image/jpeg" | "image/png";
+  content_url: string;
+  download_url: string;
+  created_at?: string;
+  uploaded_by_name?: string;
+};
+
+/** Planned backend handoff B4. */
+export type PaperSubmission = {
+  exam_subject_id: string;
+  status: "submitted";
+  submitted_at: string;
+  submitted_by: { membership_id: string; name: string };
+  summary: {
+    students: number;
+    entered: number;
+    absent: number;
+    passed: number;
+    failed: number;
+    students_with_scripts: number;
+    missing_script_rolls: number[];
+  };
+};
+
+export type MarkChangePart = "written" | "mcq" | "practical" | "total" | "entry_status";
+export type MarkChangeValue = number | "absent" | "exempt";
+export type MarkChangeRequestInput = {
+  student_id: string;
+  part: MarkChangePart;
+  proposed_value: MarkChangeValue;
+  reason: string;
+};
+
+/** Planned backend handoff B6. */
+export type MarkChangeRequest = MarkChangeRequestInput & {
+  id: string;
+  exam_id: string;
+  exam_subject_id: string;
+  student_name: string;
+  roll_number: number | null;
+  current_value: MarkChangeValue | null;
+  current_total: number | null;
+  proposed_total: number | null;
+  proposed_grade: string | null;
+  proposed_outcome: "pass" | "fail" | "absent" | "exempt";
+  status: "pending" | "approved" | "rejected";
+  requested_at: string;
+  decided_at: string | null;
+  decided_by_name: string | null;
+  decision_note: string | null;
+  requested_by_name: string | null;
+  /** Present in the admin's exam-wide list. */
+  class_level_name?: string;
+  class_section_id?: string;
+  class_section_name?: string;
+  subject_id?: string;
+  subject_name?: string;
+};
+
+export type MarksSheet = {
+  exam: { id: string; name: string; status: ExamStatus; academic_year_name: string | null; marks_deadline: string | null; published_at: string | null };
+  exam_subject: ExamSubjectPaper;
+  items: StudentMarkRow[];
+};
+
+/** Extra fields of a 409 from `publish-results` (`marks_incomplete` / `papers_not_submitted`). */
+export type PublishBlocked = {
+  pending_entries: number;
+  unsubmitted_papers: number;
+  papers: { exam_subject_id: string; class_section_id: string; subject_id: string; paper: string; status: PaperStatus; teacher_name: string | null }[];
+};
+
+export type MarkInput = {
+  student_id: string;
+  marks_obtained?: number | null;
+  parts?: MarkParts | null;
+  entry_status: Exclude<MarkEntryStatus, "pending">;
+  teacher_note?: string | null;
+};
+
+export type MarksPutResponse = {
+  saved: number;
+  pending: number;
+  row_errors: { student_id: string | null; errors: string[] }[];
+
+  saved_at?: string;
+};
+
+export type GradeBand = { min_percent: number; grade: string; grade_point: number };
+export type GradeBands = { source: "default" | "institute"; items: GradeBand[] };
+
+export type PublishedResultRow = {
+  student_id: string;
+  student_name: string;
+  class_section_id: string;
+  class_section_name: string;
+  subject_id: string;
+  subject_code: string;
+  subject_name: string;
+  marks_obtained: number | null;
+  parts: MarkParts | null;
+  entry_status: Exclude<MarkEntryStatus, "pending">;
+  full_marks: number;
+  pass_mark: number;
+  paper_parts: ExamParts;
+  outcome: "pass" | "fail" | "absent" | "exempt";
+  grade: string | null;
+  grade_point: number | null;
+};
+
+export type PublishedResults = {
+  items: PublishedResultRow[];
+  total: number;
+  page: number;
+  page_size: number;
+  summary: Record<"pass" | "fail" | "absent" | "exempt", number>;
 };
 
 export type ExamCounts = Record<"all" | ExamPhase, number>;
@@ -132,5 +353,40 @@ export const duplicateExam = (id: string, academicYearId: string) =>
   call<{ exam: ExamDetail; skipped: { class_levels: unknown[]; subjects: unknown[] } }>(apiClient.post(`/exams/${id}/duplicate`, { academic_year_id: academicYearId }));
 export const openMarksEntry = (id: string) => call<ExamDetail>(apiClient.post(`/exams/${id}/open-marks-entry`));
 export const listEntryProgress = (id: string) => call<{ exam_id: string; items: EntryProgressRow[] }>(apiClient.get(`/exams/${id}/entry-progress`));
+export const getMarks = (examId: string, sectionId: string, subjectId: string) =>
+  call<MarksSheet>(apiClient.get(`/exams/${examId}/sections/${sectionId}/subjects/${subjectId}/marks`));
+export const putMarks = (examId: string, sectionId: string, subjectId: string, marks: MarkInput[]) =>
+  call<MarksPutResponse>(apiClient.put(`/exams/${examId}/sections/${sectionId}/subjects/${subjectId}/marks`, { marks }));
+export const getGradeBands = () => call<GradeBands>(apiClient.get("/exams/grade-bands"));
+export const getPublishedResults = (examId: string, params: { class_section_id?: string; subject_id?: string; q?: string; outcome?: "pass" | "fail" | "absent" | "exempt"; page?: number; page_size?: number }) =>
+  call<PublishedResults>(apiClient.get(`/exams/${examId}/results`, { params }));
 export const remindTeachers = (id: string) => call<{ message_count: number; recipients: unknown[]; unassigned_papers: number; next_allowed_at: string }>(apiClient.post(`/exams/${id}/reminders`, {}));
 export const publishResults = (id: string) => call<ExamDetail>(apiClient.post(`/exams/${id}/publish-results`));
+
+const paperPath = (examId: string, sectionId: string, subjectId: string) => `/exams/${examId}/sections/${sectionId}/subjects/${subjectId}`;
+export type TeacherPaperParams = {
+  q?: string;
+  paper_status?: "not_started" | "draft" | "submitted" | "reopened";
+  sort_by?: "class_subject" | "students" | "entered" | "status";
+  sort_order?: "asc" | "desc";
+};
+export const getTeacherResults = (examId?: string, params: TeacherPaperParams = {}) =>
+  call<TeacherResultOverview>(apiClient.get('/teacher/results', { params: { ...(examId ? { exam_id: examId } : {}), ...params } }));
+export const submitPaper = (examId: string, sectionId: string, subjectId: string) => call<PaperSubmission>(apiClient.post(`${paperPath(examId, sectionId, subjectId)}/submit`, { confirmed: true }));
+export const uploadAnswerScripts = (examId: string, sectionId: string, subjectId: string, files: File[], studentId?: string) => {
+  const data = new FormData();
+  files.forEach(file => data.append('files', file));
+  if (studentId) data.append('student_id', studentId);
+  return call<{ items: AnswerScriptUploadItem[]; rejected: { original_name: string; reason: string }[] }>(apiClient.post(`${paperPath(examId, sectionId, subjectId)}/answer-scripts`, data, { headers: { 'Content-Type': undefined } }));
+};
+export const listAnswerScripts = (examId: string, sectionId: string, subjectId: string) => call<{ items: AnswerScriptUploadItem[]; locked: boolean }>(apiClient.get(`${paperPath(examId, sectionId, subjectId)}/answer-scripts`));
+export const assignAnswerScript = (examId: string, sectionId: string, subjectId: string, scriptId: string, studentId: string) => call<AnswerScriptUploadItem>(apiClient.patch(`${paperPath(examId, sectionId, subjectId)}/answer-scripts/${scriptId}`, { student_id: studentId }));
+export const deleteAnswerScript = (examId: string, sectionId: string, subjectId: string, scriptId: string) => call<void>(apiClient.delete(`${paperPath(examId, sectionId, subjectId)}/answer-scripts/${scriptId}`));
+export const createMarkChangeRequest = (examId: string, sectionId: string, subjectId: string, body: MarkChangeRequestInput) => call<MarkChangeRequest>(apiClient.post(`${paperPath(examId, sectionId, subjectId)}/change-requests`, body));
+export const listPaperChangeRequests = (examId: string, sectionId: string, subjectId: string) => call<{ items: MarkChangeRequest[] }>(apiClient.get(`${paperPath(examId, sectionId, subjectId)}/change-requests`));
+export const listExamChangeRequests = (examId: string) => call<{ items: MarkChangeRequest[]; counts: Record<MarkChangeRequest["status"], number> }>(apiClient.get(`/exams/${examId}/change-requests`));
+export const decideMarkChangeRequest = (examId: string, requestId: string, decision: 'approve' | 'reject', note?: string) => call<MarkChangeRequest>(apiClient.post(`/exams/${examId}/change-requests/${requestId}/${decision}`, { note: note || null }));
+type ReopenResult = { exam_subject_id: string; status: PaperStatus; locked: boolean };
+export const reopenPaper = (examId: string, sectionId: string, subjectId: string, reason: string, studentIds?: string[]) => call<ReopenResult & { reopen: PaperReopen }>(apiClient.post(`${paperPath(examId, sectionId, subjectId)}/reopen`, { reason, student_ids: studentIds?.length ? studentIds : null }));
+export const cancelPaperReopen = (examId: string, sectionId: string, subjectId: string) => call<ReopenResult & { changed_during_reopen: boolean; reopen: PaperReopenHistory }>(apiClient.post(`${paperPath(examId, sectionId, subjectId)}/reopen/cancel`));
+export const listPaperReopens = (examId: string, sectionId: string, subjectId: string) => call<{ items: PaperReopenHistory[] }>(apiClient.get(`${paperPath(examId, sectionId, subjectId)}/reopens`));

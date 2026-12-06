@@ -334,6 +334,8 @@ export type ApiResultRow = {
 };
 
 export type StudentListParams = {
+  sort_by?: "name" | "student_id";
+  sort_order?: "asc" | "desc";
   q?: string;
   academic_year_id?: string;
   class_section_id?: string;
@@ -599,6 +601,8 @@ export type ApiResultsEntryRow = {
 };
 
 export type TeacherListParams = {
+  sort_by?: "name" | "designation";
+  sort_order?: "asc" | "desc";
   q?: string;
   department_id?: string;
   class_section_id?: string;

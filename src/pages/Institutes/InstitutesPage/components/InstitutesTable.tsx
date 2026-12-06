@@ -7,6 +7,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { IconX } from "@tabler/icons-react";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   getPaginationRowModel,
   useReactTable,
 } from "@tanstack/react-table";
@@ -67,6 +68,7 @@ export function InstitutesTable({ filters }: { filters: InstituteFilters }) {
     initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
 

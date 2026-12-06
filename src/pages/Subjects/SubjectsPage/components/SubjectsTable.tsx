@@ -3,7 +3,7 @@ import DataTable from "@/components/DataTable";
 import { DataTableSummary } from "@/components/DataTable/DataTableHeading";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
 import { SearchInput } from "@/components/SearchInput";
-import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
 import { levelLabels } from "../data";
 import { QueryState } from "@/components/QueryState";
@@ -82,6 +82,7 @@ export function SubjectsTable({
     columns,
     getRowId: (row) => row.code,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   if (subjectsQuery.isPending || subjectsQuery.isError) {

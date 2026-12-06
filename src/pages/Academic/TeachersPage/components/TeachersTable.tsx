@@ -4,6 +4,7 @@ import type {
 } from "@/api/services/schoolService";
 import Button from "@/components/common/Button";
 import DataTable from "@/components/DataTable";
+import { SortControls } from "@/components/DataTable/SortControls";
 import { DataTablePagination } from "@/components/DataTable/DataTablePagination";
 import { FilterSelect, type FilterOption } from "@/components/FilterSelect";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
@@ -141,6 +142,7 @@ export function TeachersTable({
                 Clear
               </Button>
             )}
+            <SortControls value={list.sortBy} onValueChange={list.setSortBy} order={list.sortOrder} onOrderChange={list.setSortOrder} options={[{ value: "name", label: "Name" }, { value: "designation", label: "Designation" }]} />
             <SearchInput
               placeholder="Name, employee ID or phone"
               aria-label="Search teachers"

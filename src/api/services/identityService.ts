@@ -63,7 +63,18 @@ export type ApiErrorCode =
   | "form_not_published"
   | "form_not_assignable"
   | "form_class_overlap"
-  | "nothing_to_publish";
+  | "nothing_to_publish"
+  // Exams and teacher results (backend docs/ard/0005)
+  | "marks_incomplete"
+  | "papers_not_submitted"
+  | "paper_submitted"
+  | "paper_not_submitted"
+  | "paper_reopened"
+  | "paper_already_reopened"
+  | "paper_not_reopened"
+  | "change_request_pending"
+  | "change_request_decided"
+  | "change_request_stale";
 
 export class ApiError extends Error {
   status: number;

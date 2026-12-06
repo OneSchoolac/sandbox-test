@@ -5,7 +5,7 @@ import Button from "@/components/common/Button";
 import SidebarTrigger from "@/components/common/Sidebar/SidebarTrigger";
 import { useMe } from "@/api/hooks/useMe";
 import { useDashboardSummary } from "@/api/hooks/useSchool";
-import { IconBell, IconSearch } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { GlobalSearch } from "./Layout/GlobalSearch";
 import type { ConsoleConfig, ConsoleNotification } from "./Layout/consoles/type";
@@ -15,12 +15,14 @@ import { ModeToggle } from "./ToggleButton";
 
 type SiteHeaderProps = Pick<ConsoleConfig, "searchPlaceholder" | "search" | "notifications" | "multiInstitute">;
 
-export function SiteHeader({ searchPlaceholder, search, notifications, multiInstitute }: SiteHeaderProps) {
+export function SiteHeader({ searchPlaceholder, search, multiInstitute }: SiteHeaderProps) {
   const { data: me } = useMe();
   const { data: summary } = useDashboardSummary(me?.role === "admin");
   const client = useQueryClient();
   const owner = useQuery({ queryKey: ["owner-notifications", me?.user.id], enabled: me?.role === "owner", queryFn: () => call<{ items: (Omit<ConsoleNotification, "time" | "tone" | "href"> & { tone: "info" | "success" | "warning" | "danger"; href: string | null; created_at: string; read_at: string | null })[] }>(apiClient.get("/platform/notifications")) });
   const read = useMutation({ mutationFn: () => call(apiClient.post("/platform/notifications/read", { ids: owner.data?.items.filter(n => !n.read_at).map(n => n.id) ?? [] })), onSuccess: () => client.invalidateQueries({ queryKey: ["owner-notifications"] }) });
+  const school = useQuery({ queryKey: ["school-notifications", me?.active_membership_id], enabled: !!me && me.role !== "owner", queryFn: () => call<{ items: { id: string; text: string; tone: "info" | "success" | "warning" | "danger"; href: string | null; created_at: string; read_at: string | null }[]; unread_count: number }>(apiClient.get("/notifications")), refetchInterval: 60000 });
+  const readSchool = useMutation({ mutationFn: () => call(apiClient.post("/notifications/read-all")), onSuccess: () => client.invalidateQueries({ queryKey: ["school-notifications"] }) });
   const liveNotifications: ConsoleNotification[] = [];
   if (summary?.admission_applications.waiting_review) {
     liveNotifications.push({ id: "applications", text: `${summary.admission_applications.waiting_review} applications are waiting for review`, time: "Admission queue", tone: "warning", href: "/applications/overview" });
@@ -38,7 +40,7 @@ export function SiteHeader({ searchPlaceholder, search, notifications, multiInst
     <div className="flex-1" />
     <p className="text-muted-foreground hidden text-sm whitespace-nowrap lg:block">{format(new Date(), "EEEE, d MMM yyyy")}</p>
     <ModeToggle />
-    {me?.role === "owner" ? <NotificationsMenu items={(owner.data?.items ?? []).map(n => ({ ...n, tone: n.tone === "info" ? "brand" : n.tone, href: n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : undefined, time: new Date(n.created_at).toLocaleString() }))} unreadCount={owner.data?.items.filter(n => !n.read_at).length ?? 0} onMarkRead={() => read.mutate()} busy={read.isPending} error={owner.isError || read.isError} loading={owner.isPending} /> : (notifications || me?.role === "admin") ? <NotificationsMenu items={notifications ?? liveNotifications} /> : <Button variant="outline" size="icon" className="relative size-10"><IconBell /><span className="bg-destructive absolute top-2 right-2.5 size-1.5 rounded-full" /><span className="sr-only">Notifications</span></Button>}
+    {me?.role === "owner" ? <NotificationsMenu items={(owner.data?.items ?? []).map(n => ({ ...n, tone: n.tone === "info" ? "brand" : n.tone, href: n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : undefined, time: new Date(n.created_at).toLocaleString() }))} unreadCount={owner.data?.items.filter(n => !n.read_at).length ?? 0} onMarkRead={() => read.mutate()} busy={read.isPending} error={owner.isError || read.isError} loading={owner.isPending} /> : <NotificationsMenu items={(school.data?.items ?? []).map(n => ({ id: n.id, text: n.text, tone: n.tone === "info" ? "brand" : n.tone, href: n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : undefined, time: new Date(n.created_at).toLocaleString() }))} unreadCount={school.data?.unread_count ?? 0} onMarkRead={() => readSchool.mutate()} busy={readSchool.isPending} error={school.isError || readSchool.isError} loading={school.isPending} />}
     {multiInstitute && <InstituteSwitcher />}
   </header>;
 }

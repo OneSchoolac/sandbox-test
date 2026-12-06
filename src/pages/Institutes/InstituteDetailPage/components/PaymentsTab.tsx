@@ -23,6 +23,7 @@ import {
 } from "@tabler/icons-react";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
@@ -191,6 +192,7 @@ export function PaymentsTab({ institute }: { institute: Institute }) {
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   const subscription = billing?.subscription;

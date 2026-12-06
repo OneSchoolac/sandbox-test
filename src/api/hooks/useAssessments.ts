@@ -9,6 +9,9 @@ export const assessmentKeys = {
   detail: (id: string) => ["assessments", "detail", id] as const,
   defaults: (classIds: string[], sectionIds: string[]) => ["assessments", "defaults", { classIds, sectionIds }] as const,
   progress: (id: string) => ["assessments", "progress", id] as const,
+  marks: (examId: string, sectionId: string, subjectId: string) => ["assessments", "marks", examId, sectionId, subjectId] as const,
+  gradeBands: ["assessments", "grade-bands"] as const,
+  results: (examId: string, params: object) => ["assessments", "results", examId, params] as const,
 };
 
 export const useExams = (params: Parameters<typeof api.listExams>[0]) => useQuery({
@@ -24,6 +27,21 @@ export const useSubjectDefaults = (classIds: string[], sectionIds: string[], ena
 });
 export const useEntryProgress = (id: string | null, enabled: boolean) => useQuery({
   queryKey: assessmentKeys.progress(id ?? "none"), queryFn: () => api.listEntryProgress(id!), enabled: !!id && enabled,
+});
+export const useMarks = (examId: string | null, sectionId: string | null, subjectId: string | null) => useQuery({
+  queryKey: assessmentKeys.marks(examId ?? "none", sectionId ?? "none", subjectId ?? "none"),
+  queryFn: () => api.getMarks(examId!, sectionId!, subjectId!),
+  enabled: !!examId && !!sectionId && !!subjectId,
+});
+export const useGradeBands = () => useQuery({
+  queryKey: assessmentKeys.gradeBands,
+  queryFn: api.getGradeBands,
+});
+export const usePublishedResults = (examId: string | null, params: Parameters<typeof api.getPublishedResults>[1], enabled: boolean) => useQuery({
+  queryKey: assessmentKeys.results(examId ?? "none", params),
+  queryFn: () => api.getPublishedResults(examId!, params),
+  enabled: !!examId && enabled,
+  placeholderData: keepPreviousData,
 });
 
 function useExamMutation<TVars, TData>(mutationFn: (vars: TVars) => Promise<TData>, success: string | ((data: TData) => string)) {
@@ -49,3 +67,18 @@ export const useDuplicateExam = () => useExamMutation(({ id, academicYearId }: {
 export const useOpenMarksEntry = () => useExamMutation(api.openMarksEntry, "Marks entry opened");
 export const useRemindTeachers = () => useExamMutation(api.remindTeachers, (data) => `${data.message_count} reminder message${data.message_count === 1 ? "" : "s"} queued`);
 export const usePublishResults = () => useExamMutation(api.publishResults, "Results published");
+export const useSaveMarks = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ examId, sectionId, subjectId, marks }: { examId: string; sectionId: string; subjectId: string; marks: api.MarkInput[] }) =>
+      api.putMarks(examId, sectionId, subjectId, marks),
+    onSuccess: async (_data, variables) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: assessmentKeys.marks(variables.examId, variables.sectionId, variables.subjectId) }),
+        client.invalidateQueries({ queryKey: assessmentKeys.progress(variables.examId) }),
+        client.invalidateQueries({ queryKey: assessmentKeys.all }),
+      ]);
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+};

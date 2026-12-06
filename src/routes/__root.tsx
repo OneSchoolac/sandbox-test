@@ -17,6 +17,9 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ToastContainer } from "react-toastify";
+import { lazy, Suspense } from "react";
+
+const DevUserSwitcher = lazy(() => import("@/devtools/user-switcher"));
 
 export type RouterContext = { queryClient: QueryClient };
 
@@ -58,6 +61,10 @@ function RootComponent() {
             <Outlet />
           </Layout>
           {import.meta.env.DEV && <TanStackRouterDevtools />}
+          {import.meta.env.DEV &&
+            import.meta.env.VITE_DEV_USER_SWITCHER_ENABLED === "true" && (
+              <Suspense fallback={null}><DevUserSwitcher /></Suspense>
+            )}
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>

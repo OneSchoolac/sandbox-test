@@ -1,3 +1,5 @@
+import { getRouteApi } from "@tanstack/react-router";
+import { isApiError } from "@/api/services/identityService";
 import { useAcademicYears, useInstituteSubjects, useSections } from "@/api/hooks/useSchool";
 import type { ApiSection } from "@/api/services/schoolService";
 import {
@@ -14,7 +16,10 @@ import {
   useSubjectDefaults,
   useUpdateExamSetup,
 } from "@/api/hooks/useAssessments";
-import type { ExamDetail, ExamPhase, ExamType, PassBy } from "@/api/services/assessmentsService";
+import type { EntryProgressRow, ExamDetail, ExamPhase, ExamType, PassBy, PublishBlocked } from "@/api/services/assessmentsService";
+import { DialogShell } from "@/components/DialogShell";
+import { PaperReviewPanel } from "./PaperReviewPanel";
+import { paperStatusLabel } from "./paperStatus";
 import type { ApiInstituteSubject } from "@/api/services/schoolService";
 import Button from "@/components/common/Button";
 import Checkbox from "@/components/common/Checkbox";
@@ -50,6 +55,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+
+const route = getRouteApi("/exams/");
 
 type Step = 1 | 2 | 3;
 type View = "list" | "create" | "detail";
@@ -181,10 +188,12 @@ export default function ExamsPage() {
   const yearsQuery = useAcademicYears();
   const subjectsQuery = useInstituteSubjects();
   const subjects = subjectsQuery.data?.items ?? [];
-  const [view, setView] = useState<View>("list");
+  const link = route.useSearch();
+  const navigate = route.useNavigate();
+  const [view, setView] = useState<View>(link.exam_id ? "detail" : "list");
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Exam>(emptyDraft);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(link.exam_id ?? null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [phase, setPhase] = useState<ExamPhase | undefined>();
   const [search, setSearch] = useState("");
@@ -214,6 +223,14 @@ export default function ExamsPage() {
     setStep(1);
     setView("create");
   };
+
+  // A bell notification (`/exams?exam_id=…`) opens that exam, even when the
+  // page is already showing another one.
+  useEffect(() => {
+    if (!link.exam_id) return;
+    setSelectedId(link.exam_id);
+    setView("detail");
+  }, [link.exam_id, link.tab]);
 
   useEffect(() => {
     if (!defaultsQuery.data || draft.rules.length) return;
@@ -312,13 +329,13 @@ export default function ExamsPage() {
     );
   }
 
-  if (view === "detail" && selectedId) return <ExamDetailView examId={selectedId} query={examQuery} years={yearsQuery.data?.items ?? []} onBack={() => setView("list")} onEdit={editExam} />;
+  if (view === "detail" && selectedId) return <ExamDetailView examId={selectedId} query={examQuery} years={yearsQuery.data?.items ?? []} focusRequests={link.exam_id === selectedId && link.tab === "requests"} onBack={() => { setView("list"); if (link.exam_id) void navigate({ search: {}, replace: true }); }} onEdit={editExam} />;
 
   return (
     <Page>
-      <PageHeader title="Exams" description="Each exam lists its classes and subjects on teachers’ dashboards so they can enter marks." actions={canManage && <Button size="lg" onClick={startCreate}><IconPlus />Create exam</Button>} />
+      <PageHeader title="Exams" description={canManage ? "Each exam lists its classes and subjects on teachers’ dashboards so they can enter marks." : "Exams with papers you mark. Open one to submit papers and follow mark changes."} actions={canManage && <Button size="lg" onClick={startCreate}><IconPlus />Create exam</Button>} />
       <QueryState query={examsQuery} label="exams" loadingClassName="h-80">
-        {(examsQuery.data?.items.length ?? 0) === 0 && !phase && !search ? <EmptyExams canManage={canManage} onCreate={startCreate} /> : <section className="overflow-hidden rounded-xl border bg-card"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div className="flex flex-wrap rounded-lg bg-muted p-1 text-sm font-semibold">{([{ key: undefined, label: "All" }, { key: "upcoming", label: "Upcoming" }, { key: "marks_entry", label: "Marks entry" }, { key: "result_ready", label: "Result ready" }, { key: "published", label: "Published" }, { key: "cancelled", label: "Cancelled" }] as { key: ExamPhase | undefined; label: string }[]).map((tab) => <button key={tab.label} onClick={() => setPhase(tab.key)} className={cn("rounded-md px-3 py-2 text-muted-foreground", phase === tab.key && "bg-background text-foreground shadow-xs")}>{tab.label} {examsQuery.data?.counts[tab.key ?? "all"] ?? 0}</button>)}</div><label className="relative"><IconSearch className="text-muted-foreground absolute top-2.5 left-3 size-4" /><Input className="w-56 pl-9" placeholder="Exam name" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div><div className="overflow-x-auto"><table className="w-full min-w-[1020px] text-sm"><thead className="bg-muted/50 text-left text-xs text-muted-foreground"><tr>{["Exam", "Classes", "Dates", "Subjects", "Marks entry", "Result", ""].map((label) => <th key={label} className="px-5 py-3 font-semibold uppercase">{label}</th>)}</tr></thead><tbody>{(examsQuery.data?.items ?? []).map((exam) => <tr key={exam.id} className="border-t"><td className="px-5 py-4"><button className="font-semibold hover:text-blue-600" onClick={() => { setSelectedId(exam.id); setView("detail"); }}>{exam.name}</button><p className="text-muted-foreground mt-0.5 text-xs">{exam.exam_type?.replace("_", " ") ?? "Exam"} · {exam.academic_year_name}</p></td><td className="max-w-56 truncate px-5 py-4">{exam.class_levels.map((item) => item.name).join(", ")}</td><td className="px-5 py-4">{dateLabel(exam.starts_on ?? "")} – {dateLabel(exam.ends_on ?? "")}</td><td className="px-5 py-4 text-right">{exam.subject_count}</td><td className="px-5 py-4">{exam.marks_entry ? `${exam.marks_entry.percent}%` : <StatusBadge tone="warning">Not open</StatusBadge>}</td><td className="px-5 py-4"><StatusBadge tone={exam.phase === "published" ? "success" : exam.phase === "result_ready" ? "brand" : "neutral"}>{exam.phase.replace("_", " ")}</StatusBadge></td><td className="px-5 py-4"><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><IconDots /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onClick={() => { setSelectedId(exam.id); setView("detail"); }}>Open exam</DropdownMenuItem><DropdownMenuItem disabled={yearsQuery.data?.items.length === 0} onClick={() => { const target = yearsQuery.data?.items.find((year) => year.id !== exam.academic_year_id); if (target) duplicateMutation.mutate({ id: exam.id, academicYearId: target.id }); }}>Duplicate for another year</DropdownMenuItem><DropdownMenuItem className="text-destructive" disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate(exam.id, { onError: () => patchMutation.mutate({ id: exam.id, body: { status: "cancelled" } }) })}><IconTrash />Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></td></tr>)}</tbody></table></div></section>}
+        {(examsQuery.data?.items.length ?? 0) === 0 && !phase && !search ? <EmptyExams canManage={canManage} onCreate={startCreate} /> : <section className="overflow-hidden rounded-xl border bg-card"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div className="flex flex-wrap rounded-lg bg-muted p-1 text-sm font-semibold">{([{ key: undefined, label: "All" }, { key: "upcoming", label: "Upcoming" }, { key: "marks_entry", label: "Marks entry" }, { key: "result_ready", label: "Result ready" }, { key: "published", label: "Published" }, { key: "cancelled", label: "Cancelled" }] as { key: ExamPhase | undefined; label: string }[]).map((tab) => <button key={tab.label} onClick={() => setPhase(tab.key)} className={cn("rounded-md px-3 py-2 text-muted-foreground", phase === tab.key && "bg-background text-foreground shadow-xs")}>{tab.label} {examsQuery.data?.counts[tab.key ?? "all"] ?? 0}</button>)}</div><label className="relative"><IconSearch className="text-muted-foreground absolute top-2.5 left-3 size-4" /><Input className="w-56 pl-9" placeholder="Exam name" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div><div className="overflow-x-auto"><table className="w-full min-w-[1020px] text-sm"><thead className="bg-muted/50 text-left text-xs text-muted-foreground"><tr>{["Exam", "Classes", "Dates", "Subjects", "Marks entry", "Result", ""].map((label) => <th key={label} className="px-5 py-3 font-semibold uppercase">{label}</th>)}</tr></thead><tbody>{(examsQuery.data?.items ?? []).map((exam) => <tr key={exam.id} className="border-t"><td className="px-5 py-4"><button className="font-semibold hover:text-blue-600" onClick={() => { setSelectedId(exam.id); setView("detail"); }}>{exam.name}</button><p className="text-muted-foreground mt-0.5 text-xs">{exam.exam_type?.replace("_", " ") ?? "Exam"} · {exam.academic_year_name}</p></td><td className="max-w-56 truncate px-5 py-4">{exam.class_levels.map((item) => item.name).join(", ")}</td><td className="px-5 py-4">{dateLabel(exam.starts_on ?? "")} – {dateLabel(exam.ends_on ?? "")}</td><td className="px-5 py-4 text-right">{exam.subject_count}</td><td className="px-5 py-4">{exam.marks_entry ? `${exam.marks_entry.percent}%` : <StatusBadge tone="warning">Not open</StatusBadge>}</td><td className="px-5 py-4"><StatusBadge tone={exam.phase === "published" ? "success" : exam.phase === "result_ready" ? "brand" : "neutral"}>{exam.phase.replace("_", " ")}</StatusBadge></td><td className="px-5 py-4"><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><IconDots /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onClick={() => { setSelectedId(exam.id); setView("detail"); }}>Open exam</DropdownMenuItem>{canManage && <><DropdownMenuItem disabled={yearsQuery.data?.items.length === 0} onClick={() => { const target = yearsQuery.data?.items.find((year) => year.id !== exam.academic_year_id); if (target) duplicateMutation.mutate({ id: exam.id, academicYearId: target.id }); }}>Duplicate for another year</DropdownMenuItem><DropdownMenuItem className="text-destructive" disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate(exam.id, { onError: () => patchMutation.mutate({ id: exam.id, body: { status: "cancelled" } }) })}><IconTrash />Delete</DropdownMenuItem></>}</DropdownMenuContent></DropdownMenu></td></tr>)}</tbody></table></div></section>}
       </QueryState>
     </Page>
   );
@@ -383,19 +400,42 @@ function Review({ draft, classes, session }: { draft: Exam; classes: string; ses
   return <section className="grid gap-5 rounded-xl border bg-card p-6"><div><h2 className="text-lg font-semibold">Review exam</h2><p className="text-muted-foreground text-sm">Check the setup before creating the exam.</p></div><dl className="grid gap-4 md:grid-cols-2"><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Exam</dt><dd className="mt-1 font-semibold">{draft.name}</dd></div><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Type & session</dt><dd className="mt-1">{draft.type.replace("_", " ")} · {session}</dd></div><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Dates</dt><dd className="mt-1">{dateLabel(draft.starts)} – {dateLabel(draft.ends)}</dd></div><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Planned publish date</dt><dd className="mt-1">{dateLabel(draft.publishDate)}</dd></div><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Classes</dt><dd className="mt-1">{classes}</dd></div><div><dt className="text-xs font-semibold uppercase text-muted-foreground">Class-subject rules</dt><dd className="mt-1">{draft.rules.length} configured</dd></div></dl></section>;
 }
 
-function ExamDetailView({ examId, query, years, onBack, onEdit }: { examId: string; query: ReturnType<typeof useExam>; years: { id: string; name: string }[]; onBack: () => void; onEdit: (exam: ExamDetail) => void }) {
+function ExamDetailView({ examId, query, years, focusRequests, onBack, onEdit }: { examId: string; query: ReturnType<typeof useExam>; years: { id: string; name: string }[]; focusRequests: boolean; onBack: () => void; onEdit: (exam: ExamDetail) => void }) {
+  const [blocked, setBlocked] = useState<(PublishBlocked & { error: string }) | null>(null);
   const openMutation = useOpenMarksEntry();
   const remindMutation = useRemindTeachers();
   const publishMutation = usePublishResults();
   const duplicateMutation = useDuplicateExam();
   const progressQuery = useEntryProgress(examId, query.data?.status === "marks_entry" || query.data?.status === "published");
-  return <Page><QueryState query={query} label="exam" loadingClassName="h-96">{query.data && <ExamDetailContent exam={query.data} progress={progressQuery.data?.items ?? []} progressQuery={progressQuery} onBack={onBack} onEdit={() => onEdit(query.data!)} onOpen={() => openMutation.mutate(examId)} onRemind={() => remindMutation.mutate(examId)} onPublish={() => publishMutation.mutate(examId)} onDuplicate={() => { const target = years.find((year) => year.id !== query.data?.academic_year_id); if (target) duplicateMutation.mutate({ id: examId, academicYearId: target.id }); }} pending={openMutation.isPending || remindMutation.isPending || publishMutation.isPending} />}</QueryState></Page>;
+  return <Page><QueryState query={query} label="exam" loadingClassName="h-96">{query.data && <ExamDetailContent exam={query.data} progress={progressQuery.data?.items ?? []} progressQuery={progressQuery} onBack={onBack} onEdit={() => onEdit(query.data!)} onOpen={() => openMutation.mutate(examId)} onRemind={() => remindMutation.mutate(examId)} onPublish={() => publishMutation.mutate(examId, { onError: (error) => { if (isApiError(error) && (error.error === "papers_not_submitted" || error.error === "marks_incomplete")) setBlocked({ ...(error.details as PublishBlocked), error: error.error }); } })} onDuplicate={() => { const target = years.find((year) => year.id !== query.data?.academic_year_id); if (target) duplicateMutation.mutate({ id: examId, academicYearId: target.id }); }} pending={openMutation.isPending || remindMutation.isPending || publishMutation.isPending} focusRequests={focusRequests} />}</QueryState>{blocked && <PublishBlockedDialog blocked={blocked} onClose={() => setBlocked(null)} />}</Page>;
 }
 
-function ExamDetailContent({ exam, progress, progressQuery, onBack, onEdit, onOpen, onRemind, onPublish, onDuplicate, pending }: { exam: ExamDetail; progress: import("@/api/services/assessmentsService").EntryProgressRow[]; progressQuery: ReturnType<typeof useEntryProgress>; onBack: () => void; onEdit: () => void; onOpen: () => void; onRemind: () => void; onPublish: () => void; onDuplicate: () => void; pending: boolean }) {
-  const reminderBlocked = !!exam.last_reminder_at && Date.now() - new Date(exam.last_reminder_at).getTime() < 24 * 60 * 60 * 1000;
-  return <><button className="text-muted-foreground flex w-fit items-center gap-1 text-sm hover:text-foreground" onClick={onBack}>Exams <IconChevronRight className="size-4" /> <span className="font-semibold text-foreground">{exam.name}</span></button><PageHeader title={exam.name} description={`${exam.class_levels.map((item) => item.name).join(", ")} · ${dateLabel(exam.starts_on ?? "")} – ${dateLabel(exam.ends_on ?? "")}`} actions={<>{exam.status === "scheduled" && <Button disabled={pending} onClick={onOpen}>Open marks entry</Button>}{exam.status === "marks_entry" && <Button variant="outline" disabled={pending || reminderBlocked} title={reminderBlocked ? "Teachers can be reminded once every 24 hours" : undefined} onClick={onRemind}><IconBell />Remind teachers</Button>}{exam.phase === "result_ready" && <Button disabled={pending} onClick={onPublish}>Review & publish</Button>}<Button variant="outline" onClick={onDuplicate}>Duplicate</Button>{(exam.status === "draft" || exam.status === "scheduled") && <Button variant="outline" onClick={onEdit}><IconEdit />Edit</Button>}</>} /><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">{[["Marks entered", exam.marks_entry ? `${exam.marks_entry.percent}%` : "Not open", exam.marks_entry ? `${exam.marks_entry.entered} of ${exam.marks_entry.total} entries` : "Open marks entry manually"], ["Subjects", String(exam.subject_count), "Class-subject rules"], ["Classes", String(exam.class_levels.length), `${exam.class_section_count} sections`], ["Result", exam.phase.replace("_", " "), `Planned ${dateLabel(exam.publish_on ?? "")}`]].map(([label, value, note]) => <section key={label} className="rounded-xl border bg-card p-5"><p className="text-muted-foreground text-sm">{label}</p><p className="mt-4 text-3xl font-bold capitalize">{value}</p><p className="mt-2 text-sm">{note}</p></section>)}</div><section className="overflow-hidden rounded-xl border bg-card"><div className="border-b p-6"><h2 className="text-base font-semibold">Marks entry by class and subject</h2><p className="text-muted-foreground mt-1 text-sm">One row per class. Scroll its subject list to review every section and teacher.</p></div>{exam.status === "marks_entry" || exam.status === "published" ? <QueryState query={progressQuery} label="entry progress" loadingClassName="h-48"><EntryProgressMatrix progress={progress} /></QueryState> : <div className="flex min-h-40 items-center justify-center p-8 text-center text-sm text-muted-foreground">Open marks entry to see class and subject progress.</div>}</section></>;
+function PublishBlockedDialog({ blocked, onClose }: { blocked: PublishBlocked & { error: string }; onClose: () => void }) {
+  return <DialogShell open onOpenChange={(next) => !next && onClose()} icon={IconX} iconTone="warning" title="Results can't be published yet"
+    description={blocked.error === "marks_incomplete" ? `${blocked.pending_entries} required marks are still missing.` : `${blocked.unsubmitted_papers} ${blocked.unsubmitted_papers === 1 ? "paper is" : "papers are"} not submitted by their teacher yet.`}
+    footer={<Button onClick={onClose}>OK</Button>}>
+    {blocked.papers.length > 0 && <ul className="divide-y rounded-lg border text-sm">{blocked.papers.map((paper) => <li key={paper.exam_subject_id} className="flex items-center gap-3 px-3 py-2"><span className="flex-1">{paper.paper}<span className="text-muted-foreground"> · {paper.teacher_name ?? "No teacher"}</span></span><StatusBadge tone={paperStatusLabel[paper.status].tone}>{paperStatusLabel[paper.status].label}</StatusBadge></li>)}</ul>}
+    {blocked.unsubmitted_papers > blocked.papers.length && <p className="text-muted-foreground mt-2 text-xs">Showing the first {blocked.papers.length}.</p>}
+  </DialogShell>;
 }
+
+function ExamDetailContent({ exam, progress, progressQuery, onBack, onEdit, onOpen, onRemind, onPublish, onDuplicate, pending, focusRequests }: { exam: ExamDetail; progress: EntryProgressRow[]; progressQuery: ReturnType<typeof useEntryProgress>; onBack: () => void; onEdit: () => void; onOpen: () => void; onRemind: () => void; onPublish: () => void; onDuplicate: () => void; pending: boolean; focusRequests: boolean }) {
+  const waiting = exam.marks_entry?.unsubmitted_required ?? 0;
+  const resultNote = exam.status === "marks_entry" && waiting ? `${waiting} ${waiting === 1 ? "paper" : "papers"} not submitted yet` : `Planned ${dateLabel(exam.publish_on ?? "")}`;
+  const reminderBlocked = !!exam.last_reminder_at && Date.now() - new Date(exam.last_reminder_at).getTime() < 24 * 60 * 60 * 1000;
+  const { can } = useAuth();
+  const canManage = can("exams:manage");
+  const actor = can("results:publish") ? "admin" : "teacher";
+  // A teacher's figures cover only the papers they mark (the progress rows are scoped by the API).
+  const mineEntered = progress.reduce((sum, row) => sum + row.entered, 0);
+  const mineTotal = progress.reduce((sum, row) => sum + row.total, 0);
+  const mineSubmitted = progress.filter((row) => row.paper_status === "submitted").length;
+  const stats: [string, string, string][] = actor === "admin"
+    ? [["Marks entered", exam.marks_entry ? `${exam.marks_entry.percent}%` : "Not open", exam.marks_entry ? `${exam.marks_entry.entered} of ${exam.marks_entry.total} entries` : "Open marks entry manually"], ["Subjects", String(exam.subject_count), "Class-subject rules"], ["Classes", String(exam.class_levels.length), `${exam.class_section_count} sections`], ["Result", exam.phase.replace("_", " "), resultNote]]
+    : [["Your marks entered", mineTotal ? `${Math.round((mineEntered / mineTotal) * 100)}%` : "—", `${mineEntered} of ${mineTotal} entries`], ["Your papers", String(progress.length), `${mineSubmitted} submitted`], ["Marks deadline", exam.marks_deadline ? new Date(exam.marks_deadline).toLocaleDateString() : "Not set", "Submit before the admin publishes"], ["Result", exam.status === "published" ? "published" : exam.status === "marks_entry" ? "marks entry" : exam.phase.replace("_", " "), exam.status === "published" ? "Locked marks change by request" : `Planned ${dateLabel(exam.publish_on ?? "")}`]];
+  return <><button className="text-muted-foreground flex w-fit items-center gap-1 text-sm hover:text-foreground" onClick={onBack}>Exams <IconChevronRight className="size-4" /> <span className="font-semibold text-foreground">{exam.name}</span></button><PageHeader title={exam.name} description={`${exam.class_levels.map((item) => item.name).join(", ")} · ${dateLabel(exam.starts_on ?? "")} – ${dateLabel(exam.ends_on ?? "")}`} actions={canManage && <>{exam.status === "scheduled" && <Button disabled={pending} onClick={onOpen}>Open marks entry</Button>}{exam.status === "marks_entry" && <Button variant="outline" disabled={pending || reminderBlocked} title={reminderBlocked ? "Teachers can be reminded once every 24 hours" : undefined} onClick={onRemind}><IconBell />Remind teachers</Button>}{exam.phase === "result_ready" && <Button disabled={pending} onClick={onPublish}>Review & publish</Button>}<Button variant="outline" onClick={onDuplicate}>Duplicate</Button>{(exam.status === "draft" || exam.status === "scheduled") && <Button variant="outline" onClick={onEdit}><IconEdit />Edit</Button>}</>} /><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">{stats.map(([label, value, note]) => <section key={label} className="rounded-xl border bg-card p-5"><p className="text-muted-foreground text-sm">{label}</p><p className="mt-4 text-3xl font-bold capitalize">{value}</p><p className="mt-2 text-sm">{note}</p></section>)}</div><section className="overflow-hidden rounded-xl border bg-card"><div className="border-b p-6"><h2 className="text-base font-semibold">Marks entry by class and subject</h2><p className="text-muted-foreground mt-1 text-sm">{actor === "admin" ? "One row per class. Scroll its subject list to review every section and teacher." : "Your classes and subjects in this exam."}</p></div>{exam.status === "marks_entry" || exam.status === "published" ? <QueryState query={progressQuery} label="entry progress" loadingClassName="h-48"><EntryProgressMatrix progress={progress} /></QueryState> : <div className="flex min-h-40 items-center justify-center p-8 text-center text-sm text-muted-foreground">Open marks entry to see class and subject progress.</div>}</section>{(exam.status === "marks_entry" || exam.status === "published") && progressQuery.isSuccess && <PaperReviewPanel exam={exam} progress={progress} focusRequests={focusRequests} actor={actor} />}</>;
+}
+
 
 type ProgressFilter = "all" | "complete" | "in_progress" | "not_started" | "unassigned";
 
@@ -419,7 +459,7 @@ type ClassProgress = {
   subjects: SubjectProgress[];
 };
 
-function EntryProgressMatrix({ progress }: { progress: import("@/api/services/assessmentsService").EntryProgressRow[] }) {
+function EntryProgressMatrix({ progress }: { progress: EntryProgressRow[] }) {
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState("all");
   const [status, setStatus] = useState<ProgressFilter>("all");

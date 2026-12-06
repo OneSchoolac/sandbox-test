@@ -1,6 +1,7 @@
 import { DataTableHeading } from "@/components/DataTable/DataTableHeading";
 import DataTable from "@/components/DataTable";
 import { DataTablePagination } from "@/components/DataTable/DataTablePagination";
+import { SortControls } from "@/components/DataTable/SortControls";
 import { FilterSelect } from "@/components/FilterSelect";
 import { SearchInput } from "@/components/SearchInput";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
@@ -49,6 +50,8 @@ export function UsersTable({
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<"name" | "role" | "status">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   // One overlay at a time, fresh state per open.
   const [dialog, setDialog] = useState<{
@@ -80,8 +83,11 @@ export function UsersTable({
         (!q ||
           account.name.toLowerCase().includes(q) ||
           account.email.includes(q))
-    );
-  }, [accounts, role, status, query]);
+    ).sort((a, b) => {
+      const result = a[sortBy].localeCompare(b[sortBy], undefined, { sensitivity: "base" });
+      return sortOrder === "asc" ? result : -result;
+    });
+  }, [accounts, role, status, query, sortBy, sortOrder]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -119,6 +125,7 @@ export function UsersTable({
           <>
             <DataTableHeading title="Accounts" />
             <div className="flex flex-wrap gap-3">
+              <SortControls value={sortBy} onValueChange={(value) => { setSortBy(value); setPage(1); }} order={sortOrder} onOrderChange={(value) => { setSortOrder(value); setPage(1); }} options={[{ value: "name", label: "Name" }, { value: "role", label: "Role" }, { value: "status", label: "Status" }]} />
               <FilterSelect
                 label="Status"
                 value={status}

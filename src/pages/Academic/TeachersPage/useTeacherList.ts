@@ -15,6 +15,8 @@ export function useTeacherList() {
   const [designation, setDesignationState] = useState("all");
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<"name" | "designation">("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const q = useDebounced(query.trim(), 300) || undefined;
 
   const reset =
@@ -30,6 +32,8 @@ export function useTeacherList() {
     department_id: department === "all" ? undefined : department,
     designation: designation === "all" ? undefined : designation,
     status,
+    sort_by: sortBy,
+    sort_order: sortOrder,
   };
   // The response carries the tab counts (under the same filters) and the designations.
   const list = useTeachers({ ...filters, page, page_size: PAGE_SIZE });
@@ -47,6 +51,10 @@ export function useTeacherList() {
     setQuery: reset(setQueryState),
     page,
     setPage,
+    sortBy,
+    setSortBy: reset(setSortBy),
+    sortOrder,
+    setSortOrder: reset(setSortOrder),
     list,
     filters,
     total,

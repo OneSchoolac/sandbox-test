@@ -24,6 +24,7 @@ import { Route as UsersIndexImport } from './routes/users/index'
 import { Route as TeachersIndexImport } from './routes/teachers/index'
 import { Route as SubjectsIndexImport } from './routes/subjects/index'
 import { Route as StudentsIndexImport } from './routes/students/index'
+import { Route as ResultsIndexImport } from './routes/results/index'
 import { Route as PaymentsIndexImport } from './routes/payments/index'
 import { Route as NoticesIndexImport } from './routes/notices/index'
 import { Route as InstitutesIndexImport } from './routes/institutes/index'
@@ -116,6 +117,12 @@ const SubjectsIndexRoute = SubjectsIndexImport.update({
 const StudentsIndexRoute = StudentsIndexImport.update({
   id: '/students/',
   path: '/students/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const ResultsIndexRoute = ResultsIndexImport.update({
+  id: '/results/',
+  path: '/results/',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -349,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentsIndexImport
       parentRoute: typeof rootRoute
     }
+    '/results/': {
+      id: '/results/'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/students/': {
       id: '/students/'
       path: '/students'
@@ -424,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/institutes': typeof InstitutesIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
+  '/results': typeof ResultsIndexRoute
   '/students': typeof StudentsIndexRoute
   '/subjects': typeof SubjectsIndexRoute
   '/teachers': typeof TeachersIndexRoute
@@ -454,6 +469,7 @@ export interface FileRoutesByTo {
   '/institutes': typeof InstitutesIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
+  '/results': typeof ResultsIndexRoute
   '/students': typeof StudentsIndexRoute
   '/subjects': typeof SubjectsIndexRoute
   '/teachers': typeof TeachersIndexRoute
@@ -485,6 +501,7 @@ export interface FileRoutesById {
   '/institutes/': typeof InstitutesIndexRoute
   '/notices/': typeof NoticesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
+  '/results/': typeof ResultsIndexRoute
   '/students/': typeof StudentsIndexRoute
   '/subjects/': typeof SubjectsIndexRoute
   '/teachers/': typeof TeachersIndexRoute
@@ -517,6 +534,7 @@ export interface FileRouteTypes {
     | '/institutes'
     | '/notices'
     | '/payments'
+    | '/results'
     | '/students'
     | '/subjects'
     | '/teachers'
@@ -546,6 +564,7 @@ export interface FileRouteTypes {
     | '/institutes'
     | '/notices'
     | '/payments'
+    | '/results'
     | '/students'
     | '/subjects'
     | '/teachers'
@@ -575,6 +594,7 @@ export interface FileRouteTypes {
     | '/institutes/'
     | '/notices/'
     | '/payments/'
+    | '/results/'
     | '/students/'
     | '/subjects/'
     | '/teachers/'
@@ -606,6 +626,7 @@ export interface RootRouteChildren {
   InstitutesIndexRoute: typeof InstitutesIndexRoute
   NoticesIndexRoute: typeof NoticesIndexRoute
   PaymentsIndexRoute: typeof PaymentsIndexRoute
+  ResultsIndexRoute: typeof ResultsIndexRoute
   StudentsIndexRoute: typeof StudentsIndexRoute
   SubjectsIndexRoute: typeof SubjectsIndexRoute
   TeachersIndexRoute: typeof TeachersIndexRoute
@@ -636,6 +657,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstitutesIndexRoute: InstitutesIndexRoute,
   NoticesIndexRoute: NoticesIndexRoute,
   PaymentsIndexRoute: PaymentsIndexRoute,
+  ResultsIndexRoute: ResultsIndexRoute,
   StudentsIndexRoute: StudentsIndexRoute,
   SubjectsIndexRoute: SubjectsIndexRoute,
   TeachersIndexRoute: TeachersIndexRoute,
@@ -675,6 +697,7 @@ export const routeTree = rootRoute
         "/institutes/",
         "/notices/",
         "/payments/",
+        "/results/",
         "/students/",
         "/subjects/",
         "/teachers/",
@@ -743,6 +766,9 @@ export const routeTree = rootRoute
     },
     "/payments/": {
       "filePath": "payments/index.tsx"
+    },
+    "/results/": {
+      "filePath": "results/index.tsx"
     },
     "/students/": {
       "filePath": "students/index.tsx"

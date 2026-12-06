@@ -8,6 +8,7 @@ import { ActivityCard } from "./ActivityCard";
 import { AttentionCard } from "./AttentionCard";
 import { KpiRow } from "./KpiRow";
 import { ResultCard } from "./ResultCard";
+import { TeacherHome } from "./TeacherHome";
 import { UpcomingCard } from "./UpcomingCard";
 
 function greeting(date: Date) {
@@ -23,6 +24,8 @@ export default function DashboardPage() {
   const { data: summary, isPending, isError } = useDashboardSummary(me?.role === "admin");
   const firstName = me?.user.name.trim().split(/\s+/)[0] || "there";
   const instituteName = me?.institute?.name || "your school";
+  // The cards below read admin-only data; a teacher gets their own home.
+  if (me?.role === "teacher") return <TeacherHome greeting={`${greeting(now)}, ${firstName}`} />;
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">

@@ -1,14 +1,15 @@
 import {
+  IconAward,
   IconCalendarWeek,
+  IconFileText,
   IconClipboardCheck,
   IconLayoutDashboard,
   IconSpeakerphone,
   IconUsersGroup,
-  IconWriting,
 } from "@tabler/icons-react";
 import type { ConsoleConfig } from "./type";
 
-// Placeholder nav until the Teacher screens are designed (docs/auth/06 §Consoles).
+// Teacher shell. Result follows Figma T04; remaining unlinked items are placeholders.
 // Subtitle and user come from the active membership (see `useConsole`).
 export const teacherConsole: ConsoleConfig = {
   role: "teacher",
@@ -25,7 +26,8 @@ export const teacherConsole: ConsoleConfig = {
       items: [
         { title: "My classes", icon: IconUsersGroup },
         { title: "Attendance", icon: IconClipboardCheck },
-        { title: "Marks entry", icon: IconWriting },
+        { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
+        { title: "Result", icon: IconAward, to: "/results", requires: "marks:enter" },
         { title: "Class routine", icon: IconCalendarWeek },
       ],
     },

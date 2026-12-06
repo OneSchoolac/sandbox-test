@@ -2,6 +2,7 @@ import { useSingleAdmissionFormApi } from "@/api/hooks/useAdmissionFormApi";
 import Table from "@/components/common/Table";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
@@ -25,6 +26,7 @@ function ApplicationFormsList<TData, TValue>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
   const { selectedForm, setSelectedForm } = useContext(CreateFormContext);
   const { data: formData, isFetching } = useSingleAdmissionFormApi(

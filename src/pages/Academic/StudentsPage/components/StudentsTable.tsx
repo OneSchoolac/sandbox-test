@@ -1,5 +1,6 @@
 import Button from "@/components/common/Button";
 import DataTable from "@/components/DataTable";
+import { SortControls } from "@/components/DataTable/SortControls";
 import { DataTablePagination } from "@/components/DataTable/DataTablePagination";
 import { FilterSelect, type FilterOption } from "@/components/FilterSelect";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
@@ -127,7 +128,8 @@ export function StudentsTable({
               Clear
             </Button>
           )}
-          <SearchInput
+          <SortControls value={roster.sortBy} onValueChange={roster.setSortBy} order={roster.sortOrder} onOrderChange={roster.setSortOrder} options={[{ value: "name", label: "Name" }, { value: "student_id", label: "Student ID" }]} />
+            <SearchInput
             placeholder="Name or student ID"
             aria-label="Search students"
             value={roster.query}

@@ -20,6 +20,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { IconDots, IconPencil, IconSchool, IconTrash } from "@tabler/icons-react";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
@@ -219,6 +220,7 @@ export function SubjectsTab({ openDialog, canManage }: SubjectsTabProps) {
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   return (

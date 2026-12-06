@@ -6,7 +6,7 @@ import {
 } from "@/components/DataTable/DataTableHeading";
 import { FilterSelect, type FilterOption } from "@/components/FilterSelect";
 import { IconCalendar } from "@tabler/icons-react";
-import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { format, startOfYear, subDays } from "date-fns";
 import { useMemo, useState } from "react";
 import { QueryState } from "@/components/QueryState";
@@ -58,6 +58,7 @@ export function PaymentHistoryTable({
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   if (query.isPending || query.isError) {

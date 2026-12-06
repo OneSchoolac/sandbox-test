@@ -25,6 +25,7 @@ import {
 } from "@tabler/icons-react";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
@@ -190,6 +191,7 @@ export function DocumentsTab({ institute }: { institute: Institute }) {
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   const pending = documents.filter((doc) => doc.status === "pending");

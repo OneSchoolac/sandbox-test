@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { toneTextClass } from "@/lib/tones";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
@@ -85,6 +86,7 @@ export function LoginHistoryTable({
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   return <DataTable table={table} toolbar={toolbar} footer={footer} />;

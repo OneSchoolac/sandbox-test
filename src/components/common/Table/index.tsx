@@ -37,10 +37,18 @@ function Table<TData>({
                   <TableHead key={header.id}>
                     {header.isPlaceholder
                       ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                      : header.column.getCanSort() ? (
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          onClick={header.column.getToggleSortingHandler()}
+                          aria-label={`Sort by ${typeof header.column.columnDef.header === "string" ? header.column.columnDef.header : header.column.id}`}
+                          title="Toggle sort order"
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <span aria-hidden="true">{header.column.getIsSorted() === "asc" ? "↑" : header.column.getIsSorted() === "desc" ? "↓" : "↕"}</span>
+                        </button>
+                      ) : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 );
               })}

@@ -5,6 +5,7 @@ import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
 import { QueryState } from "@/components/QueryState";
 import {
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type OnChangeFn,
   type RowSelectionState,
@@ -72,6 +73,7 @@ export function DueTable({
     onRowSelectionChange: onSelectionChange,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   const selectedCount = due.filter((item) => selection[item.id]).length;

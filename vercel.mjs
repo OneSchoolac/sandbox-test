@@ -6,8 +6,11 @@ if (!apiOrigin || !/^https:\/\/[^/]+$/.test(apiOrigin)) {
 }
 
 export const config = {
-  rewrites: [
-    { source: "/api/:path*", destination: `${apiOrigin}/api/:path*` },
-    { source: "/(.*)", destination: "/index.html" },
+  // Vercel's programmatic rewrite validator rejects this deployment's
+  // source/destination array. Explicit routes use the supported src/dest form.
+  routes: [
+    { src: "/api/(.*)", dest: `${apiOrigin}/api/$1` },
+    { handle: "filesystem" },
+    { src: "/(.*)", dest: "/index.html" },
   ],
 };

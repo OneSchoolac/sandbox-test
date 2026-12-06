@@ -1,0 +1,37 @@
+import {
+  IconChartBar,
+  IconClipboardCheck,
+  IconLayoutDashboard,
+  IconSpeakerphone,
+  IconWallet,
+} from "@tabler/icons-react";
+import type { ConsoleConfig } from "./type";
+
+// Placeholder nav until the Guardian screens are designed (docs/auth/06 §Consoles).
+// Subtitle and user come from the active membership (see `useConsole`).
+export const guardianConsole: ConsoleConfig = {
+  role: "guardian",
+  subtitle: "",
+  searchPlaceholder: "Search notices, results or fees",
+  multiInstitute: true,
+  navGroups: [
+    {
+      label: "Overview",
+      items: [{ title: "Dashboard", icon: IconLayoutDashboard, to: "/" }],
+    },
+    {
+      label: "My children",
+      items: [
+        { title: "Attendance", icon: IconClipboardCheck },
+        { title: "Results", icon: IconChartBar },
+        { title: "Fees", icon: IconWallet },
+      ],
+    },
+    {
+      label: "Communication",
+      items: [{ title: "Notices", icon: IconSpeakerphone }],
+    },
+  ],
+  accountPath: "/account",
+  user: { name: "", initials: "" },
+};

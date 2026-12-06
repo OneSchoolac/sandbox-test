@@ -1,0 +1,104 @@
+// Mirrors the backend `Role` and `Permission` enums
+// (oneschool-dashboard-backend/src/application/auth/permissions.py).
+// Check in review that the two lists match until the repos share a generated file.
+
+export type Role =
+  | "owner"
+  | "admin"
+  | "staff"
+  | "teacher"
+  | "student"
+  | "guardian";
+
+export type Permission =
+  // Platform (Owner)
+  | "institutes:read"
+  | "institutes:manage"
+  | "form_templates:manage"
+  | "subjects_directory:manage"
+  | "payments:manage"
+  | "support:impersonate"
+  // Institute
+  | "institute_settings:manage"
+  | "billing:read"
+  | "billing:pay"
+  | "users:read"
+  | "users:manage"
+  | "reports:read"
+  | "students:read"
+  | "students:manage"
+  | "student_notes:read"
+  | "student_notes:write"
+  | "teachers:read"
+  | "teachers:manage"
+  | "classes_subjects:read"
+  | "classes_subjects:manage"
+  | "attendance:record"
+  | "attendance:read"
+  | "exams:read"
+  | "exams:manage"
+  | "marks:enter"
+  | "marks:read"
+  | "results:read"
+  | "results:publish"
+  | "admission_forms:manage"
+  | "admissions:read"
+  | "admissions:update"
+  | "notices:read"
+  | "notices:publish";
+
+export type MembershipReason =
+  | "membership_disabled"
+  | "institute_suspended"
+  | "role_disabled";
+
+export type MeMembership = {
+  id: string;
+  role: Role;
+  status: "invited" | "active" | "disabled";
+  institute: { id: string; name: string; logo_url: string | null } | null;
+  scope: string | null;
+  usable: boolean;
+  reason?: MembershipReason;
+  reason_text?: string;
+  unread: number;
+};
+
+export type Seats = Partial<
+  Record<Exclude<Role, "owner">, { used: number; limit: number | null }>
+>;
+
+export type Features = {
+  admission: boolean;
+  results: boolean;
+  users: boolean;
+  notices: boolean;
+  studentDashboard: boolean;
+  guardianDashboard: boolean;
+};
+
+/** `GET /auth/me` (docs/auth/05 §me payload). */
+export type Me = {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    phone_masked: string | null;
+    photo_url: string | null;
+    sign_in_code: boolean;
+  };
+  role: Role;
+  institute: {
+    id: string;
+    slug: string;
+    name: string;
+    status: "trial" | "active" | "suspended";
+    plan: string;
+    trial_ends_at: string | null;
+  } | null;
+  memberships: MeMembership[];
+  active_membership_id: string;
+  permissions: Permission[];
+  features: Features | null;
+  seats?: Seats;
+};

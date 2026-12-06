@@ -1,0 +1,48 @@
+import Button from "@/components/common/Button";
+import Dialog from "@/components/common/Dialog";
+import DialogContent from "@/components/common/Dialog/DialogContent";
+import DialogDescription from "@/components/common/Dialog/DialogDescription";
+import DialogFooter from "@/components/common/Dialog/DialogFooter";
+import DialogHeader from "@/components/common/Dialog/DialogHeader";
+import DialogTitle from "@/components/common/Dialog/DialogTitle";
+import { DropdownMenu } from "@/components/common/DropdownMenu";
+import { DropdownMenuContent } from "@/components/common/DropdownMenu/DropdownMenuContent";
+import DropdownMenuItem from "@/components/common/DropdownMenu/DropdownMenuItem";
+import DropdownMenuSeparator from "@/components/common/DropdownMenu/DropdownMenuSeparator";
+import { DropdownMenuTrigger } from "@/components/common/DropdownMenu/DropdownMenuTrigger";
+import { AuthContext } from "@/context/AuthProvider";
+import { IconLogout, IconSelector, IconUserCircle } from "@tabler/icons-react";
+import { useNavigate } from "@tanstack/react-router";
+import { useContext, useState } from "react";
+import type { ConsoleConfig } from "./consoles/type";
+import { AccountAvatar } from "./membership/AccountAvatar";
+
+type NavUserProps = Pick<ConsoleConfig, "user" | "institute" | "accountPath">;
+
+export function NavUser({ user, institute, accountPath }: NavUserProps) {
+  const { logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+
+  return <>
+    <div className="border-t pt-3">
+      <DropdownMenu>
+        <DropdownMenuTrigger className="hover:bg-sidebar-accent focus-visible:ring-ring/50 data-[state=open]:bg-sidebar-accent flex w-full items-center gap-3 rounded-lg p-2 text-left outline-none focus-visible:ring-[3px]">
+          <AccountAvatar account={user} institute={institute} />
+          <span className="min-w-0 flex-1 leading-normal"><span className="block truncate text-sm font-semibold">{user.name}</span>{user.email && <span className="text-muted-foreground block truncate text-xs">{user.email}</span>}</span>
+          <IconSelector className="text-muted-foreground size-4 shrink-0" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
+          {accountPath && <><DropdownMenuItem onSelect={() => navigate({ to: accountPath })}><IconUserCircle />Account</DropdownMenuItem><DropdownMenuSeparator /></>}
+          <DropdownMenuItem onSelect={() => setConfirmingSignOut(true)}><IconLogout />Sign out</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+    <Dialog open={confirmingSignOut} onOpenChange={setConfirmingSignOut}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Sign out?</DialogTitle><DialogDescription>You’ll need to sign in again to access OneSchool.</DialogDescription></DialogHeader>
+        <DialogFooter><Button variant="outline" onClick={() => setConfirmingSignOut(false)}>Cancel</Button><Button onClick={() => { setConfirmingSignOut(false); void logout(); }}>Sign out</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </>;
+}

@@ -15,7 +15,7 @@ export type Institute = {
   status: InstituteStatus;
   plan: InstitutePlan;
   /** null until the Admin student module exists (docs/adr/0001). */
-  students: number | null;
+  students: number;
   teachers: number;
   staff: number;
   onlineNow: number;

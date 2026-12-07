@@ -60,9 +60,7 @@ export const getInstituteColumns = ({
     header: () => <div className="text-right">Students</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium tabular-nums">
-        {row.original.students === null
-          ? "—"
-          : numberFormatter.format(row.original.students)}
+        {numberFormatter.format(row.original.students)}
       </div>
     ),
   },

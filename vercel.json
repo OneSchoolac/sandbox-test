@@ -1,13 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://oneschool-dashboard-backend.fastapicloud.dev/api/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/:path*", "destination": "https://oneschool-dashboard-backend.fastapicloud.dev/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

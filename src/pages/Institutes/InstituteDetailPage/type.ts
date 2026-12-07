@@ -26,22 +26,6 @@ export type LoginRecord = {
   day: "today" | "yesterday" | "earlier";
 };
 
-export type DepartmentClass = {
-  name: string;
-  sections: number;
-  students: number;
-  teacher: string;
-};
-
-export type Department = {
-  name: string;
-  classesLabel: string;
-  students: number;
-  teachers: number;
-  head: string;
-  classes: DepartmentClass[];
-};
-
 export type InvoiceStatus = "upcoming" | "paid" | "failed";
 
 export type Invoice = {

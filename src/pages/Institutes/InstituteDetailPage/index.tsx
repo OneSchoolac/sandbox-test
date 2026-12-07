@@ -90,7 +90,7 @@ function InstituteDetail() {
         <OverviewTab institute={institute} profile={profile} />
       )}
       {tab === "users" && <UsersTab institute={institute} />}
-      {tab === "departments" && <DepartmentsTab />}
+      {tab === "departments" && <DepartmentsTab instituteId={institute.id} />}
       {tab === "payments" && <PaymentsTab institute={institute} />}
       {tab === "features" && (
         <FeaturesTab institute={institute} profile={profile} />

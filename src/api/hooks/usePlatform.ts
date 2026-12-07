@@ -26,6 +26,8 @@ export const platformKeys = {
   institute: (id: string) => ["platform", "institutes", "detail", id] as const,
   overview: (id: string) => ["platform", "institutes", "detail", id, "overview"] as const,
   documents: (id: string) => ["platform", "institutes", "detail", id, "documents"] as const,
+  departments: (id: string) =>
+    ["platform", "institutes", "detail", id, "departments"] as const,
   billing: (id: string) => ["platform", "institutes", "detail", id, "billing"] as const,
   payments: ["platform", "payments"] as const,
   paymentList: (params: api.PaymentListParams) =>
@@ -134,6 +136,13 @@ export const useInstituteOverview = (id: string) =>
   useQuery({
     queryKey: platformKeys.overview(id),
     queryFn: () => api.getInstituteOverview(id),
+    staleTime: STALE,
+  });
+
+export const useInstituteDepartments = (id: string) =>
+  useQuery({
+    queryKey: platformKeys.departments(id),
+    queryFn: () => api.getInstituteDepartments(id),
     staleTime: STALE,
   });
 

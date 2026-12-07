@@ -103,8 +103,8 @@ export type ApiInstituteRow = {
   division: string | null;
   status: InstituteStatus;
   plan: ApiPlan["code"];
-  /** Admin-owned student table isn't built yet: null. */
-  students: number | null;
+  /** Students on the roll (not archived). */
+  students: number;
   teachers: number;
   staff: number;
   online_now: number;
@@ -161,8 +161,8 @@ export type InstituteKpis = {
   active_institutes: number;
   total_institutes: number;
   joined_this_month: number;
-  students: number | null;
-  exams: number | null;
+  students: number;
+  exams: number;
   teachers: number;
   staff: number;
   online_now: number;
@@ -334,6 +334,34 @@ export const listInstituteSubjects = (id: string) =>
   call<{ id: string; code: string; name: string; level: string }[]>(
     apiClient.get(`/platform/institutes/${id}/subjects`)
   );
+
+/** Detail › Departments: the Admin's class structure for the current year. */
+export type ApiDepartmentClass = {
+  id: string;
+  name: string;
+  sections: number;
+  students: number;
+  class_teachers: string[];
+};
+
+export type ApiDepartment = {
+  /** `null` groups the class levels that have no department. */
+  id: string | null;
+  name: string | null;
+  code: string | null;
+  students: number;
+  teachers: number | null;
+  head: string | null;
+  classes: ApiDepartmentClass[];
+};
+
+export type InstituteDepartments = {
+  academic_year: { id: string; name: string } | null;
+  items: ApiDepartment[];
+};
+
+export const getInstituteDepartments = (id: string) =>
+  call<InstituteDepartments>(apiClient.get(`/platform/institutes/${id}/departments`));
 
 export const getInstituteOverview = (id: string) =>
   call<InstituteOverview>(apiClient.get(`/platform/institutes/${id}/overview`));

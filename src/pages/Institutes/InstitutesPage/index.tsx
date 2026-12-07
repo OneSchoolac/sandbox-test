@@ -27,7 +27,7 @@ import {
 import { useInstituteFilters } from "./useInstituteFilters";
 
 const formatNumber = new Intl.NumberFormat("en-US").format;
-/** Counts the API can't give yet (students, exams) show as "—". */
+/** "—" while the KPIs load. */
 const n = (value: number | null | undefined) =>
   value === null || value === undefined ? "—" : formatNumber(value);
 
@@ -108,7 +108,7 @@ function InstitutesContent() {
         <StatCard
           label="Students"
           value={n(kpis?.students)}
-          hint="Counted once the student module is live"
+          hint="On the roll across all institutes"
           icon={IconSchool}
         />
         <StatCard

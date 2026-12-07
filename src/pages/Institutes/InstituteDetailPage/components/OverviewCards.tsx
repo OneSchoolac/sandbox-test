@@ -10,8 +10,12 @@ import { cn } from "@/lib/utils";
 import { toneTextClass } from "@/lib/tones";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis } from "recharts";
 import type { Institute } from "../../InstitutesPage/type";
+import { plural } from "../../shared/format";
 import { planMeta } from "../../shared/plans";
-import { useInstituteOverview } from "@/api/hooks/usePlatform";
+import {
+  useInstituteDepartments,
+  useInstituteOverview,
+} from "@/api/hooks/usePlatform";
 import { QueryState } from "@/components/QueryState";
 import { parseISO } from "date-fns";
 import { TabLink } from "./TabLink";
@@ -28,11 +32,8 @@ export function InstituteStatStrip({ institute }: { institute: Institute }) {
   const stats = [
     {
       label: "Students",
-      value: institute.students === null ? "—" : n(institute.students),
-      hint:
-        institute.students === null
-          ? "Counted once the student module is live"
-          : "Unlimited on plan",
+      value: n(institute.students),
+      hint: "On the roll · unlimited on plan",
     },
     {
       label: "Teachers",
@@ -71,21 +72,23 @@ export function InstituteStatStrip({ institute }: { institute: Institute }) {
   );
 }
 
-/**
- * Departments and classes are set up by the institute's Admin; that module
- * isn't built yet (docs/adr/0001), so the card says so instead of showing
- * invented numbers.
- */
+/** Departments at a glance; the full class table is on the Departments tab. */
 export function DepartmentsSummaryCard({
   instituteId,
 }: {
   instituteId: string;
 }) {
+  const query = useInstituteDepartments(instituteId);
+  const departments = query.data?.items ?? [];
+  const year = query.data?.academic_year;
+
   return (
     <Card className="gap-4 py-6 shadow-xs">
       <CardHeader className="gap-1">
         <CardTitle className="text-base">Departments</CardTitle>
-        <CardDescription>Set up by the institute admin</CardDescription>
+        <CardDescription>
+          Set up by the institute admin{year ? ` · ${year.name}` : ""}
+        </CardDescription>
         <CardAction>
           <TabLink instituteId={instituteId} tab="departments">
             View classes
@@ -93,10 +96,31 @@ export function DepartmentsSummaryCard({
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground text-sm">
-          Departments and classes appear here once the admin sets them up in
-          their console.
-        </p>
+        <QueryState query={query} label="departments" loadingClassName="h-16">
+          {departments.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No departments yet. They appear here once the admin sets up
+              classes in their console.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {departments.map((department) => (
+                <div
+                  key={department.id ?? "none"}
+                  className="bg-muted/50 rounded-lg px-4 py-3"
+                >
+                  <p className="truncate text-sm font-semibold">
+                    {department.name ?? "Other classes"}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {plural(department.classes.length, "class")} ·{" "}
+                    {plural(department.students, "student")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </QueryState>
       </CardContent>
     </Card>
   );
@@ -145,7 +169,11 @@ export function DailyLoginsCard({ instituteId }: { instituteId: string }) {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <QueryState query={overview} label="daily logins" loadingClassName="h-56">
+        <QueryState
+          query={overview}
+          label="daily logins"
+          loadingClassName="h-56"
+        >
           <ChartContainer config={chartConfig} className="aspect-auto h-56">
             <BarChart data={chartData} margin={{ top: 20, left: 0, right: 0 }}>
               <CartesianGrid vertical={false} />

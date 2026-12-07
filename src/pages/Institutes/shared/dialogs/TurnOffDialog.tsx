@@ -58,7 +58,7 @@ export function TurnOffDialog({
 
   if (!record) return null;
   const { institute } = record;
-  const users = (institute.students ?? 0) + institute.teachers + institute.staff;
+  const users = institute.students + institute.teachers + institute.staff;
   const isOther = form.watch("reason") === "other";
 
   const onSubmit = (values: TurnOffValues) =>

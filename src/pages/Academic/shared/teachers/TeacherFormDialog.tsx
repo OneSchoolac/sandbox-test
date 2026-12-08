@@ -280,7 +280,7 @@ export function TeacherFormDialog({
                 <FormTextField<TeacherValues> name="name" label="Full name (English)" required placeholder="e.g. Rahima Khatun" />
                 <FormTextField<TeacherValues> name="nameBn" label="Full name (Bangla)" placeholder="যেমন: রহিমা খাতুন" />
                 <FormSelectField<TeacherValues> name="gender" label="Gender" required placeholder="Choose" options={genderOptions} />
-                <FormTextField<TeacherValues> name="nid" label="NID number" required inputMode="numeric" placeholder="10 or 17 digits" />
+                <FormTextField<TeacherValues> name="nid" label="NID number" required inputMode="numeric" maxLength={17} placeholder="10 or 17 digits" />
                 <FormTextField<TeacherValues> name="mobile" label="Mobile" required type="tel" prefix="+880" placeholder="1XXX-XXXXXX" />
                 <FormTextField<TeacherValues> name="email" label="Email" type="email" placeholder="name@example.com" />
               </div>
@@ -295,7 +295,7 @@ export function TeacherFormDialog({
                 />
                 <FormTextField<TeacherValues> name="joined" label="Joining date" required type="date" />
                 {/* Not in the frame; the API needs a unique employee ID. */}
-                <FormTextField<TeacherValues> name="employeeNumber" label="Employee ID" required />
+                <FormTextField<TeacherValues> name="employeeNumber" label="Employee ID" required maxLength={40} />
               </div>
               <FormField
                 control={form.control}

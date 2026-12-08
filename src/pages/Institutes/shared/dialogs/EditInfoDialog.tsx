@@ -134,6 +134,7 @@ export function EditInfoDialog({
             <FormTextField<EditValues>
               name="eiin"
               label="EIIN number"
+              maxLength={6}
               type="text"
             />
             <FormSelectField<EditValues>
@@ -175,6 +176,7 @@ export function EditInfoDialog({
           <FormTextareaField<EditValues>
             name="note"
             label="Internal note"
+            maxLength={1000}
             description="Only Owners see this."
           />
         </div>

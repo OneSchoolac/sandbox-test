@@ -10,6 +10,7 @@ import { FieldLabel, type FormFieldBaseProps } from "./FormTextField";
 
 type FormTextareaFieldProps<T extends FieldValues> = FormFieldBaseProps<T> & {
   placeholder?: string;
+  maxLength?: number;
 };
 
 export function FormTextareaField<T extends FieldValues>({
@@ -19,6 +20,7 @@ export function FormTextareaField<T extends FieldValues>({
   required,
   className,
   placeholder,
+  maxLength,
 }: FormTextareaFieldProps<T>) {
   return (
     <FormField<T>
@@ -29,8 +31,16 @@ export function FormTextareaField<T extends FieldValues>({
           <FormControl>
             <Textarea
               placeholder={placeholder}
+              maxLength={maxLength}
               {...field}
               value={field.value ?? ""}
+              onChange={(event) =>
+                field.onChange(
+                  maxLength === undefined
+                    ? event.target.value
+                    : event.target.value.slice(0, maxLength)
+                )
+              }
               className="field-sizing-content min-h-28 resize-none"
             />
           </FormControl>

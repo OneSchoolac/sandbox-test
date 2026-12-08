@@ -132,6 +132,7 @@ export function PersonalFields({ required = true }: { required?: boolean }) {
           label="Birth registration no."
           required={required}
           inputMode="numeric"
+          maxLength={17}
           placeholder="17 digits"
         />
         <FormSelectField<PersonalValues>

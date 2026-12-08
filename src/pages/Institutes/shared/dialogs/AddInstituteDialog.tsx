@@ -267,6 +267,7 @@ export function AddInstituteDialog({ open, onOpenChange }: DialogStateProps) {
                 <FormTextField<AddValues>
                   name="eiin"
                   label="EIIN number"
+                  maxLength={6}
                   placeholder="6-digit EIIN"
                   description="From the education board. Must be unique."
                 />

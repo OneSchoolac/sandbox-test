@@ -213,6 +213,7 @@ export function CreateUserDialog({
             <FormTextField<CreateUserValues>
               name="title"
               label={role === "staff" ? "Duty" : "Title (optional)"}
+              maxLength={80}
               placeholder={role === "staff" ? "Admission desk" : "Principal"}
             />
           )}
@@ -221,6 +222,7 @@ export function CreateUserDialog({
           <FormTextField<CreateUserValues>
             name="name"
             label="Full name"
+            maxLength={80}
             autoComplete="off"
           />
           <div className="grid gap-5 sm:grid-cols-2">

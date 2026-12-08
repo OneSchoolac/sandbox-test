@@ -136,6 +136,7 @@ export default function SignupPage() {
           <FormTextField<SignupValues>
             name="institute_name"
             label={copy.instituteName}
+            maxLength={120}
             description={copy.instituteHelp}
             autoComplete="organization"
           />
@@ -143,6 +144,7 @@ export default function SignupPage() {
           <FormTextField<SignupValues>
             name="name"
             label={copy.fullName}
+            maxLength={80}
             autoComplete="name"
           />
           <FormTextField<SignupValues>

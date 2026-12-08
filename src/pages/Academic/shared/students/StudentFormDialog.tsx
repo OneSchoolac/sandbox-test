@@ -313,7 +313,7 @@ export function StudentFormDialog({
               )}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <FormTextField<StudentValues> name="admissionNumber" label="Admission number" placeholder="Optional" />
+                  <FormTextField<StudentValues> name="admissionNumber" label="Admission number" placeholder="Optional" maxLength={80} />
                   <NumberGuidance kind="admission" data={guidance.data} loading={guidance.isPending} error={guidance.isError} />
                 </div>
                 <FormSelectField<StudentValues>

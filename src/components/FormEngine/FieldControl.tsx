@@ -61,7 +61,10 @@ export function FieldControl({
           {...common}
           value={text}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
+          maxLength={field.validation?.maxLength}
+          onChange={(event) =>
+            onChange(event.target.value.slice(0, field.validation?.maxLength))
+          }
           className="min-h-24"
         />
       );
@@ -176,7 +179,10 @@ export function FieldControl({
           inputMode={field.type === "number" ? "decimal" : undefined}
           value={text}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
+          maxLength={field.validation?.maxLength}
+          onChange={(event) =>
+            onChange(event.target.value.slice(0, field.validation?.maxLength))
+          }
           className="h-11"
         />
       );

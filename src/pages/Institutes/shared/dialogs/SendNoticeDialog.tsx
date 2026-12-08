@@ -240,6 +240,7 @@ export function SendNoticeDialog({
           <FormTextareaField<NoticeValues>
             name="message"
             label="Message"
+            maxLength={1000}
             description={
               channels.includes("sms")
                 ? "SMS is sent in English. Long messages are split into parts of 160 characters."

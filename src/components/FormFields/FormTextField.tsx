@@ -45,6 +45,7 @@ type FormTextFieldProps<T extends FieldValues> = FormFieldBaseProps<T> & {
   readOnly?: boolean;
   autoComplete?: string;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  maxLength?: number;
 };
 
 /** Labelled text input bound to the surrounding react-hook-form <FormProvider>. */
@@ -61,6 +62,7 @@ export function FormTextField<T extends FieldValues>({
   readOnly,
   autoComplete,
   inputMode,
+  maxLength,
 }: FormTextFieldProps<T>) {
   return (
     <FormField<T>
@@ -84,8 +86,25 @@ export function FormTextField<T extends FieldValues>({
                 readOnly={readOnly}
                 autoComplete={autoComplete}
                 inputMode={inputMode}
+                maxLength={
+                  prefix === "+880" && type === "tel" ? undefined : maxLength
+                }
                 {...field}
                 value={field.value ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const localMobile = value.replace(/^0(?=1)/, "");
+                  field.onChange(
+                    prefix === "+880" && type === "tel"
+                      ? localMobile.slice(
+                          0,
+                          localMobile.includes("-") ? 11 : 10
+                        )
+                      : maxLength === undefined
+                        ? value
+                        : value.slice(0, maxLength)
+                  );
+                }}
                 className={cn(
                   "h-11",
                   prefix && "pl-14",

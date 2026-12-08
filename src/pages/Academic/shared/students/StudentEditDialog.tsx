@@ -117,7 +117,7 @@ export function StudentEditDialog({
           <PhotoPicker file={photo} currentUrl={photoUrl} onChange={setPhoto} />
           <PersonalFields required={false} />
           <div className="grid gap-2">
-            <FormTextField<StudentEditValues> name="admissionNumber" label="Admission number" placeholder="Optional" />
+            <FormTextField<StudentEditValues> name="admissionNumber" label="Admission number" placeholder="Optional" maxLength={80} />
             <NumberGuidance kind="admission" data={guidance.data} loading={guidance.isPending} error={guidance.isError} />
           </div>
         </div>

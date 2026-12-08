@@ -79,6 +79,7 @@ export function LeaveDialog({ open, onOpenChange, teacher }: LeaveDialogProps) {
           <FormTextareaField<LeaveValues>
             name="reason"
             label="Reason (optional)"
+            maxLength={500}
             placeholder="e.g. Medical leave"
           />
         </div>

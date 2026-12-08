@@ -140,6 +140,7 @@ export function boardTemplateSections(
       required: true,
       help: { en: "17 digits, from the birth certificate" },
       validation: {
+        maxLength: 17,
         pattern: "^\\d{17}$",
         patternMessage: "Birth registration numbers have 17 digits",
       },

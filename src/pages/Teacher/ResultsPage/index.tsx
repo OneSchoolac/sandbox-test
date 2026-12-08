@@ -38,6 +38,7 @@ import { RequestChangeDialog } from "@/components/ResultWorkflow/RequestChangeDi
 import { SubmitPaperDialog } from "@/components/ResultWorkflow/SubmitPaperDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounced } from "@/hooks/useDebounced";
+import { placeName } from "@/utils/sections";
 
 const route = getRouteApi("/results/");
 
@@ -56,7 +57,7 @@ function deadlineLabel(value: string | null) {
 }
 
 function paperTitle(paper: SelectedPaper) {
-  return `${paper.subject_name} · ${paper.class_level_name} ${paper.class_section_name}`;
+  return `${paper.subject_name} · ${placeName(paper.class_level_name, paper.class_section_name)}`;
 }
 
 /** Stored paper status first: a complete draft still needs the teacher to submit. */
@@ -248,7 +249,7 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
       <input id="paper-photo-upload" type="file" accept="image/jpeg,image/png" multiple className="hidden" onChange={e => { const files = Array.from(e.target.files ?? []); if (files.length) upload.mutate(files); e.target.value = ""; }} />
       <button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><IconArrowLeft className="size-4" />Result <span className="text-muted-foreground">/</span> {exam.name} <span className="text-muted-foreground">/</span> <strong className="text-foreground">{paperTitle(paper)}</strong></button>
       <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[30px] leading-[35px] font-semibold tracking-[-0.02em] text-foreground">{paper.subject_name} · {paper.class_level_name} {paper.class_section_name}</h1><StatusBadge tone={badge.tone} dot>{badge.label}</StatusBadge></div><p className="mt-1 text-sm text-muted-foreground">Full marks {Number(query.data?.exam_subject.full_marks ?? 0)} · Pass {Number(query.data?.exam_subject.pass_mark ?? 0)} · {activeParts.map((part) => `${part[0].toUpperCase()}${part.slice(1)} ${Number(parts?.[part].full_marks ?? 0)}`).join(" · ")}</p></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[30px] leading-[35px] font-semibold tracking-[-0.02em] text-foreground">{paper.subject_name} · {placeName(paper.class_level_name, paper.class_section_name)}</h1><StatusBadge tone={badge.tone} dot>{badge.label}</StatusBadge></div><p className="mt-1 text-sm text-muted-foreground">Full marks {Number(query.data?.exam_subject.full_marks ?? 0)} · Pass {Number(query.data?.exam_subject.pass_mark ?? 0)} · {activeParts.map((part) => `${part[0].toUpperCase()}${part.slice(1)} ${Number(parts?.[part].full_marks ?? 0)}`).join(" · ")}</p></div>
         <div className="flex items-center gap-2"><span className="mr-1 flex items-center gap-1.5 text-xs text-muted-foreground">{save.isPending ? <><span className="size-3 animate-spin rounded-full border-2 border-ring border-t-transparent" />Saving…</> : <><IconCircleCheck className={cn("size-4", toneTextClass.success)} />Saved to API</>}</span><Button variant="outline" onClick={() => { setUploadStudent(undefined); document.getElementById("paper-photo-upload")?.click(); }} disabled={readOnly || upload.isPending}><IconCloudUpload />Upload photos</Button>{readOnly ? <Button variant="outline" onClick={() => setDialog({ kind: "request" })}>Request a change</Button> : <Button disabled={complete !== rows.length} onClick={() => setDialog({ kind: "submit" })}><IconSend />{reopen ? "Submit corrections" : "Review & submit"}</Button>}</div>
       </div>
       {readOnly && <div className="flex gap-2 rounded-lg border border-border bg-card px-3.5 py-3 text-[13px] text-muted-foreground"><IconLock className="size-[18px] shrink-0" />{query.data?.exam_subject.submitted_at ? `Submitted ${new Date(query.data.exam_subject.submitted_at).toLocaleString()}${query.data.exam_subject.submitted_by_name ? ` by ${query.data.exam_subject.submitted_by_name}` : ""}. ` : ""}This paper is locked. Request a change for a student below.</div>}

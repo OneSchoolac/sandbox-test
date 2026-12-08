@@ -54,6 +54,7 @@ import {
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
+import { isHiddenSection, sectionCount } from "@/utils/sections";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const route = getRouteApi("/exams/");
@@ -535,8 +536,8 @@ function EntryProgressMatrix({ progress }: { progress: EntryProgressRow[] }) {
       {filtered.map((classGroup) => <div key={classGroup.id} className="grid min-w-0 md:grid-cols-[180px_minmax(0,1fr)]">
         <div className="border-b bg-muted/20 px-4 py-4 md:border-r md:border-b-0 lg:px-6">
           <p className="font-semibold">{classGroup.name}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{classGroup.sections.length} {classGroup.sections.length === 1 ? "section" : "sections"}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{classGroup.sections.join(", ")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{sectionCount(classGroup.sections)}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{classGroup.sections.filter((name) => !isHiddenSection(name)).join(", ")}</p>
         </div>
         <div className="min-w-0 overflow-x-auto p-3 lg:p-4">
           <div className="flex w-max min-w-full gap-3">
@@ -554,7 +555,7 @@ function SubjectProgressCard({ subject }: { subject: SubjectProgress }) {
   const teacherLabel = subject.teachers.length ? subject.teachers.join(", ") : "Teacher unassigned";
   return <article className="w-64 shrink-0 rounded-lg border bg-background p-3 shadow-xs">
     <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0"><p className="truncate font-semibold" title={subject.name}>{subject.name}</p><p className="mt-0.5 text-xs text-muted-foreground">{subject.code} · {subject.sections.length} {subject.sections.length === 1 ? "section" : "sections"}</p></div>
+      <div className="min-w-0"><p className="truncate font-semibold" title={subject.name}>{subject.name}</p><p className="mt-0.5 text-xs text-muted-foreground">{subject.code} · {sectionCount(subject.sections)}</p></div>
       <StatusBadge tone={tone}>{subject.percent}%</StatusBadge>
     </div>
     <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full", subject.percent === 100 ? "bg-emerald-500" : subject.percent > 0 ? "bg-blue-600" : "bg-amber-500")} style={{ width: `${subject.percent}%` }} /></div>

@@ -56,6 +56,8 @@ export type ApiClassLevel = {
   sort_order: number;
   department_id: string | null;
   seats_per_section: number | null;
+  /** False: taught as one group; its single yearly section is never shown. */
+  uses_sections: boolean;
 };
 
 export type ClassLevelBody = {
@@ -64,7 +66,9 @@ export type ClassLevelBody = {
   sort_order: number;
   department_id: string | null;
   seats_per_section: number | null;
+  uses_sections?: boolean;
 };
+
 
 /** A section of a class in one academic year. */
 export type ApiSection = {
@@ -140,6 +144,8 @@ export const deleteDepartment = (id: string) =>
 export const listClassLevels = () => all<ApiClassLevel>("/class-levels");
 export const createClassLevel = (body: ClassLevelBody) =>
   call<ApiClassLevel>(apiClient.post("/class-levels", body));
+export const updateClassLevel = (id: string, body: Partial<ClassLevelBody>) =>
+  call<ApiClassLevel>(apiClient.patch(`/class-levels/${id}`, body));
 export const listClassLevelSubjects = (classLevelId: string) =>
   call<{ class_level_id: string; items: ApiSectionSubject[] }>(
     apiClient.get(`/class-levels/${classLevelId}/subjects`)
@@ -160,6 +166,10 @@ export const listSections = (academicYearId?: string) =>
   all<ApiSection>("/class-sections", { academic_year_id: academicYearId });
 export const createSection = (body: Omit<ApiSection, "id" | "student_count">) =>
   call<ApiSection>(apiClient.post("/class-sections", body));
+export const renameSection = (id: string, name: string) =>
+  call<ApiSection>(apiClient.patch(`/class-sections/${id}`, { name }));
+export const deleteSection = (id: string) =>
+  call<void>(apiClient.delete(`/class-sections/${id}`));
 /** Class teacher from a date (history is kept); today or earlier applies now. */
 export const setClassTeacher = (
   sectionId: string,

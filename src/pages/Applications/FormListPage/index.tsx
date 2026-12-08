@@ -62,8 +62,8 @@ const FormsPage = () => {
   return (
     <FormProvider {...methods}>
       <CreateFormContext.Provider value={{ selectedForm, setSelectedForm }}>
-        <div className="container mx-auto py-6">
-          <div className="flex items-center justify-between mb-8">
+        <div className="mx-auto w-full max-w-none px-6 py-6">
+          <div className="flex items-start justify-between gap-4 mb-8">
             <div>
               <h1 className="text-3xl font-bold text-foreground">Admission forms</h1>
               <p className="text-muted-foreground mt-1">

@@ -15,6 +15,7 @@ import type {
   SubjectGroup,
   SubjectLevel,
 } from "@/api/services/schoolService";
+import { isHiddenSection } from "@/utils/sections";
 import { useMemo } from "react";
 
 // API-backed academic structure for the Academic pages (backend ARD 0004 §2,
@@ -29,6 +30,8 @@ export type ClassRow = {
   departmentId: string | null;
   seatsPerSection: number | null;
   sortOrder: number;
+  /** False: taught as one group; its one section is never named in the UI. */
+  usesSections: boolean;
   /** This year's sections, A → Z. */
   sections: ApiSection[];
 };
@@ -84,6 +87,7 @@ export function useClassStructure(): ClassStructure {
       departmentId: level.department_id,
       seatsPerSection: level.seats_per_section,
       sortOrder: level.sort_order,
+      usesSections: level.uses_sections ?? true,
       sections: sections
         .filter((section) => section.class_level_id === level.id)
         .sort((a, b) => a.name.localeCompare(b.name)),
@@ -148,8 +152,12 @@ export function codeFrom(name: string, taken: string[]) {
   return code;
 }
 
-/** "Class 9 · Science" + section "B" → "Class 9 B · Science". */
-export function sectionTitle(className: string, section: string) {
+/**
+ * "Class 9 · Science" + section "B" → "Class 9 B · Science"; a class without
+ * sections keeps its own name.
+ */
+export function sectionTitle(className: string, section: string, usesSections?: boolean) {
+  if (isHiddenSection(section, usesSections)) return className;
   const [base, ...rest] = className.split(" · ");
   return [`${base} ${section}`, ...rest].join(" · ");
 }

@@ -28,6 +28,7 @@ import { useRef } from "react";
 import { EntryBar } from "../../shared/EntryBar";
 import type { ClassStructure } from "../../shared/school";
 import { formatDate, tenure } from "../../shared/utils";
+import { placeName, sectionLabel } from "@/utils/sections";
 
 const thClassName =
   "text-muted-foreground h-10 px-3 text-left text-xs font-semibold tracking-wide uppercase first:pl-6 last:pr-6";
@@ -115,7 +116,9 @@ export function AssignedSubjectsCard({
                       {classOf(item.class_level_id)?.name.split(" · ")[0] ??
                         "—"}
                     </td>
-                    <td className={tdClassName}>{item.class_section_name}</td>
+                    <td className={tdClassName}>
+                      {sectionLabel(item.class_section_name) ?? "—"}
+                    </td>
                     <td className={tdClassName}>
                       {groupOf(item.class_level_id) ?? "—"}
                     </td>
@@ -142,7 +145,7 @@ export function AssignedSubjectsCard({
                       ) : (
                         <EntryBar
                           value={percent}
-                          label={`${item.subject_name} ${item.class_section_name}: marks entry`}
+                          label={`${item.subject_name} ${placeName(classOf(item.class_level_id)?.name.split(" · ")[0], item.class_section_name)}: marks entry`}
                         />
                       )}
                     </td>

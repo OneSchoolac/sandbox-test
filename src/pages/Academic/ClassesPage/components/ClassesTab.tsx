@@ -1,4 +1,9 @@
-import type { ApiDepartment } from "@/api/services/schoolService";
+import { useInstituteSubjects } from "@/api/hooks/useSchool";
+import type {
+  ApiDepartment,
+  ApiInstituteSubject,
+} from "@/api/services/schoolService";
+import Badge from "@/components/common/Badge";
 import Button from "@/components/common/Button";
 import Card from "@/components/common/Card";
 import { DropdownMenu } from "@/components/common/DropdownMenu";
@@ -11,7 +16,9 @@ import { StatCard } from "@/components/StatCard";
 import { cn } from "@/lib/utils";
 import {
   IconCalendarPlus,
+  IconBooks,
   IconDots,
+  IconLayoutColumns,
   IconPencil,
   IconPlus,
   IconTrash,
@@ -25,6 +32,8 @@ const formatNumber = new Intl.NumberFormat("en-US").format;
 const thClassName =
   "text-muted-foreground h-10 px-3 text-left text-xs font-semibold tracking-wide uppercase first:pl-5 last:pr-5";
 const tdClassName = "h-11 px-3 first:pl-5 last:pr-5";
+/** Subject names shown in a row before "+N". */
+const SUBJECT_PREVIEW = 2;
 
 type ClassesTabProps = {
   structure: ClassStructure;
@@ -39,8 +48,14 @@ export function ClassesTab({
   canManage,
 }: ClassesTabProps) {
   const { departments, classes, teachers, year, hasYear, query } = structure;
+  const instituteSubjects = useInstituteSubjects();
+  const subjectsOf = (row: ClassRow) =>
+    (instituteSubjects.data?.items ?? []).filter((subject) =>
+      subject.class_level_ids.includes(row.id)
+    );
+  // A class without sections has one hidden section; it doesn't count.
   const sectionIds = classes.flatMap((item) =>
-    item.sections.map((section) => section.id)
+    item.usesSections ? item.sections.map((section) => section.id) : []
   );
   const sizeOf = (row: ClassRow) =>
     row.sections.reduce((sum, section) => sum + section.student_count, 0);
@@ -63,6 +78,7 @@ export function ClassesTab({
       return levelCounts[level] > 1 ? `${label} ×${levelCounts[level]}` : label;
     })
     .join(", ");
+  const wholeClasses = classes.filter((row) => !row.usesSections).length;
   // Classes whose department was removed or never set.
   const unassigned = classes.filter(
     (row) =>
@@ -115,8 +131,14 @@ export function ClassesTab({
             value={sections}
             hint={
               sections
-                ? `${year?.name ?? ""} · average ${Math.round(students / sections)} students each`
-                : "None yet"
+                ? `${year?.name ?? ""} · average ${Math.round(
+                    classes
+                      .filter((row) => row.usesSections)
+                      .reduce((sum, row) => sum + sizeOf(row), 0) / sections
+                  )} students each${wholeClasses ? ` · ${wholeClasses} without` : ""}`
+                : wholeClasses
+                  ? `${wholeClasses} classes without sections`
+                  : "None yet"
             }
           />
           <StatCard
@@ -138,6 +160,7 @@ export function ClassesTab({
                 )}
                 structure={structure}
                 sizeOf={sizeOf}
+                subjectsOf={subjectsOf}
                 openDialog={openDialog}
                 canManage={canManage}
               />
@@ -147,6 +170,7 @@ export function ClassesTab({
                 rows={unassigned}
                 structure={structure}
                 sizeOf={sizeOf}
+                subjectsOf={subjectsOf}
                 openDialog={openDialog}
                 canManage={false}
               />
@@ -168,6 +192,7 @@ type DepartmentCardProps = {
   rows: ClassRow[];
   structure: ClassStructure;
   sizeOf: (row: ClassRow) => number;
+  subjectsOf: (row: ClassRow) => ApiInstituteSubject[];
   openDialog: (dialog: ClassesDialog) => void;
   canManage: boolean;
 };
@@ -177,6 +202,7 @@ function DepartmentCard({
   rows,
   structure,
   sizeOf,
+  subjectsOf,
   openDialog,
   canManage,
 }: DepartmentCardProps) {
@@ -266,7 +292,9 @@ function DepartmentCard({
         )}
       </div>
       {rows.length ? (
-        <div className="overflow-x-auto">
+        // Paint containment keeps a wide table from widening the page through
+        // the masonry columns (Chrome).
+        <div className="overflow-x-auto [contain:paint]">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-y">
               <tr>
@@ -274,6 +302,12 @@ function DepartmentCard({
                 <th className={thClassName}>Sections</th>
                 <th className={cn(thClassName, "text-right")}>Students</th>
                 <th className={thClassName}>Class teacher</th>
+                <th className={thClassName}>Subjects</th>
+                {canManage && (
+                  <th className={thClassName}>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -293,8 +327,12 @@ function DepartmentCard({
                       "text-muted-foreground whitespace-nowrap"
                     )}
                   >
-                    {row.sections.map((section) => section.name).join(" · ") ||
-                      "—"}
+                    {row.usesSections ? (
+                      row.sections.map((section) => section.name).join(" · ") ||
+                      "—"
+                    ) : (
+                      <span className="italic">No sections</span>
+                    )}
                   </td>
                   <td
                     className={cn(
@@ -307,6 +345,29 @@ function DepartmentCard({
                   <td className={cn(tdClassName, "text-muted-foreground")}>
                     {classTeacher(row)}
                   </td>
+                  <td className={tdClassName}>
+                    <SubjectPreview
+                      subjects={subjectsOf(row)}
+                      onOpen={
+                        canManage
+                          ? () =>
+                              openDialog({
+                                kind: "classSubjects",
+                                classId: row.id,
+                              })
+                          : undefined
+                      }
+                    />
+                  </td>
+                  {canManage && (
+                    <td className={cn(tdClassName, "w-10")}>
+                      <ClassRowMenu
+                        row={row}
+                        disabled={!structure.hasYear}
+                        openDialog={openDialog}
+                      />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -318,5 +379,99 @@ function DepartmentCard({
         </p>
       )}
     </Card>
+  );
+}
+
+/** First few subject names as badges, then "+N". */
+function SubjectPreview({
+  subjects,
+  onOpen,
+}: {
+  subjects: ApiInstituteSubject[];
+  onOpen?: () => void;
+}) {
+  if (!subjects.length) {
+    return onOpen ? (
+      <Button variant="link" size="sm" className="h-auto px-0" onClick={onOpen}>
+        Add subjects
+      </Button>
+    ) : (
+      <span className="text-muted-foreground">None yet</span>
+    );
+  }
+  const shown = subjects.slice(0, SUBJECT_PREVIEW);
+  const more = subjects.length - shown.length;
+  const badges = (
+    <span
+      aria-hidden={onOpen ? true : undefined}
+      className="flex items-center gap-1 whitespace-nowrap"
+    >
+      {shown.map((subject) => (
+        <Badge
+          key={subject.id}
+          variant="secondary"
+          className="block max-w-28 truncate"
+          title={subject.name_en}
+        >
+          {subject.name_en}
+        </Badge>
+      ))}
+      {more > 0 && <Badge variant="outline">+{more}</Badge>}
+    </span>
+  );
+  if (!onOpen) return badges;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="focus-visible:ring-ring/50 -m-1 rounded-md p-1 text-left outline-none hover:bg-accent focus-visible:ring-2"
+    >
+      {badges}
+      <span className="sr-only">
+        {`${subjects.length} subjects: ${subjects.map((subject) => subject.name_en).join(", ")}. Manage subjects`}
+      </span>
+    </button>
+  );
+}
+
+function ClassRowMenu({
+  row,
+  disabled,
+  openDialog,
+}: {
+  row: ClassRow;
+  disabled: boolean;
+  openDialog: (dialog: ClassesDialog) => void;
+}) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="size-8">
+          <IconDots />
+          <span className="sr-only">More actions for {row.name}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56 p-1.5">
+        <DropdownMenuItem
+          className="py-2"
+          onSelect={() =>
+            openDialog({ kind: "classSubjects", classId: row.id })
+          }
+        >
+          <IconBooks />
+          Manage subjects
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="py-2"
+          disabled={disabled}
+          onSelect={() =>
+            openDialog({ kind: "classSections", classId: row.id })
+          }
+        >
+          <IconLayoutColumns />
+          {row.usesSections ? "Edit sections" : "Sections"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -26,6 +26,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { RequestChangeDialog } from "@/components/ResultWorkflow/RequestChangeDialog";
 import { SubmitPaperDialog } from "@/components/ResultWorkflow/SubmitPaperDialog";
 import { canLock, canReopen, canRequestChange, changeStatusTone, paperKey, paperName, paperStatusLabel, partLabel, valueLabel } from "./paperStatus";
+import { placeName } from "@/utils/sections";
 
 type PaperFilter = "all" | "waiting" | "submitted" | "reopened";
 type Dialog =
@@ -136,7 +137,7 @@ function ChangeRequests({ examId, focus, actor, onDecide }: { examId: string; fo
       : items.length === 0 ? <p className="text-muted-foreground p-8 text-center text-sm">{filter === "pending" ? "No requests are waiting." : "No change requests for this exam."}</p>
       : <ul className="divide-y">{items.map((item) => <li key={item.id} className="flex flex-wrap items-start gap-4 px-6 py-4 text-sm">
         <div className="min-w-0 flex-1">
-          <p><strong>{item.student_name ?? "Student"}</strong>{item.roll_number !== null && <span className="text-muted-foreground"> · Roll {item.roll_number}</span>}{item.subject_name && <span className="text-muted-foreground"> · {item.class_level_name} {item.class_section_name} · {item.subject_name}</span>}</p>
+          <p><strong>{item.student_name ?? "Student"}</strong>{item.roll_number !== null && <span className="text-muted-foreground"> · Roll {item.roll_number}</span>}{item.subject_name && <span className="text-muted-foreground"> · {placeName(item.class_level_name, item.class_section_name)} · {item.subject_name}</span>}</p>
           <p className="mt-1">{partLabel[item.part]}: <span className="tabular-nums">{valueLabel(item.current_value)}</span> → <strong className="tabular-nums">{valueLabel(item.proposed_value)}</strong>{item.proposed_total !== null && <span className="text-muted-foreground"> · new total {Number(item.proposed_total)}{item.proposed_grade ? ` (${item.proposed_grade})` : ""}</span>}</p>
           <p className="text-muted-foreground mt-1">“{item.reason}” — {item.requested_by_name ?? "Teacher"}, {new Date(item.requested_at).toLocaleString()}</p>
           {item.status !== "pending" && <p className="text-muted-foreground mt-1">{item.status === "approved" ? "Approved" : "Rejected"} by {item.decided_by_name ?? "an admin"}{item.decision_note ? `: ${item.decision_note}` : ""}</p>}

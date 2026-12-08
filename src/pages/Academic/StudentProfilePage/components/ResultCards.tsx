@@ -6,12 +6,13 @@ import CardHeader from "@/components/common/Card/CardHeader";
 import CardTitle from "@/components/common/Card/CardTitle";
 import { QueryState } from "@/components/QueryState";
 import { formatDate } from "../../shared/utils";
+import { sectionLabel } from "@/utils/sections";
 
 type Exam = {
   id: string;
   name: string;
   publishedAt: string | null;
-  section: string;
+  section: string | null;
   rows: ApiResultRow[];
 };
 
@@ -25,7 +26,7 @@ function byExam(rows: ApiResultRow[]): Exam[] {
         id: row.exam_id,
         name: row.exam_name,
         publishedAt: row.published_at,
-        section: row.class_section_name,
+        section: sectionLabel(row.class_section_name),
         rows: [],
       };
       exams.push(exam);
@@ -59,7 +60,7 @@ export function ResultsCard({ results }: { results: ResultsQuery }) {
         </CardTitle>
         <CardDescription>
           {latest
-            ? `Published ${latest.publishedAt ? formatDate(latest.publishedAt.slice(0, 10)) : ""} · section ${latest.section}`
+            ? `Published ${latest.publishedAt ? formatDate(latest.publishedAt.slice(0, 10)) : ""} ${latest.section ? ` · ${latest.section}` : ""}`
             : "Published exam marks show here."}
         </CardDescription>
       </CardHeader>
@@ -100,7 +101,8 @@ export function ResultsCard({ results }: { results: ResultsQuery }) {
                       <li key={exam.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                         <span className="font-medium">{exam.name}</span>
                         <span className="text-muted-foreground">
-                          {exam.rows.length} subjects · section {exam.section}
+                          {exam.rows.length} subjects
+                          {exam.section && ` · ${exam.section}`}
                         </span>
                       </li>
                     ))}

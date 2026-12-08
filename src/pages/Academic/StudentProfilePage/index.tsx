@@ -32,6 +32,7 @@ import {
 import { StudentHeader } from "./components/StudentHeader";
 import { StudentNotes } from "./components/StudentNotes";
 import { StudentDocuments } from "./components/StudentDocuments";
+import { sectionLabel } from "@/utils/sections";
 
 const route = getRouteApi("/students/$studentId");
 
@@ -68,21 +69,21 @@ export default function StudentProfilePage() {
     const sectionById = new Map(
       (sections.data?.items ?? []).map((section) => [section.id, section])
     );
-    const className = new Map(
-      structure.classes.map((item) => [item.id, item.name])
-    );
+    const classById = new Map(structure.classes.map((item) => [item.id, item]));
     return (
       (detail.data?.enrollments ?? [])
         .map((enrollment) => {
           const section = sectionById.get(enrollment.class_section_id);
-          const name = section
-            ? className.get(section.class_level_id)
+          const schoolClass = section
+            ? classById.get(section.class_level_id)
             : undefined;
+          const name = schoolClass?.name;
+          const place = sectionLabel(section?.name, schoolClass?.usesSections);
           return {
             enrollment,
             year: yearName.get(enrollment.academic_year_id),
             label: name
-              ? `${name.split(" · ")[0]} · Section ${section?.name}`
+              ? [name.split(" · ")[0], place].filter(Boolean).join(" · ")
               : "Class removed",
           };
         })

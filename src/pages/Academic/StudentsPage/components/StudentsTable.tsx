@@ -18,6 +18,7 @@ import {
   type StudentRoster,
 } from "../useStudentRoster";
 import { getStudentColumns } from "./columns";
+import { sectionLabel } from "@/utils/sections";
 
 const formatNumber = new Intl.NumberFormat("en-US").format;
 
@@ -71,9 +72,9 @@ export function StudentsTable({
   ];
   const sectionOptions: FilterOption[] = [
     { value: "all", label: "All sections", short: "All" },
-    ...(schoolClass?.sections ?? []).map((section) => ({
+    ...(schoolClass?.usesSections ? schoolClass.sections : []).map((section) => ({
       value: section.id,
-      label: `Section ${section.name}`,
+      label: sectionLabel(section.name) ?? section.name,
       short: section.name,
     })),
   ];

@@ -8,6 +8,7 @@ import { fullName } from "../../shared/school";
 import { StudentActionsMenu } from "../../shared/students/StudentActionsMenu";
 import type { StudentDialog } from "../../shared/students/StudentDialogs";
 import type { RosterRow } from "../useStudentRoster";
+import { sectionLabel } from "@/utils/sections";
 
 type ColumnOptions = {
   openDialog: (dialog: StudentDialog) => void;
@@ -92,7 +93,7 @@ export const getStudentColumns = ({
     header: "Section",
     cell: ({ row }) => (
       <span className="whitespace-nowrap">
-        {row.original.sectionName ? `Section ${row.original.sectionName}` : "—"}
+        {sectionLabel(row.original.sectionName) ?? "—"}
       </span>
     ),
   },

@@ -5,6 +5,8 @@ import type { ClassStructure } from "../../shared/school";
 import type { DialogState } from "../../shared/useDialogState";
 import type { ClassesDialog } from "../type";
 import { ClassDialog } from "./ClassDialog";
+import { ClassSubjectsSheet } from "./ClassSubjectsSheet";
+import { EditSectionsDialog } from "./EditSectionsDialog";
 import { DepartmentDialog } from "./DepartmentDialog";
 import { PassMarkDialog } from "./PassMarkDialog";
 import { ManageSubjectClassesDialog } from "./ManageSubjectClassesDialog";
@@ -66,6 +68,16 @@ export function ClassesDialogs({ state, structure }: ClassesDialogsProps) {
           departmentId={dialog.departmentId}
         />
       );
+    case "classSubjects": {
+      const row = structure.classes.find((item) => item.id === dialog.classId);
+      if (!row) return null;
+      return <ClassSubjectsSheet key={session} {...shared} row={row} structure={structure} />;
+    }
+    case "classSections": {
+      const row = structure.classes.find((item) => item.id === dialog.classId);
+      if (!row) return null;
+      return <EditSectionsDialog key={session} {...shared} row={row} structure={structure} />;
+    }
     case "pick":
       return <PickSubjectsDialog key={session} {...shared} />;
     case "passMark": {

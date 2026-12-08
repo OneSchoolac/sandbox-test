@@ -10,6 +10,8 @@ export type ClassesDialog =
   | { kind: "department"; id?: string }
   | { kind: "deleteDepartment"; id: string }
   | { kind: "class"; departmentId?: string }
+  | { kind: "classSubjects"; classId: string }
+  | { kind: "classSections"; classId: string }
   | { kind: "pick" }
   | { kind: "passMark"; subjectId: string }
   | { kind: "manageSubjectClasses"; subjectId: string }

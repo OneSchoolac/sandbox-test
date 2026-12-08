@@ -18,6 +18,8 @@ export const schoolKeys = {
   years: ["school", "years"] as const,
   departments: ["school", "departments"] as const,
   classLevels: ["school", "class-levels"] as const,
+  classLevelSubjects: (id: string) =>
+    ["school", "class-levels", id, "subjects"] as const,
   sections: (yearId: string | undefined) =>
     ["school", "sections", yearId ?? "all"] as const,
   subjects: ["school", "subjects"] as const,
@@ -125,6 +127,14 @@ export const useSections = (yearId: string | undefined, enabled = true) =>
     queryKey: schoolKeys.sections(yearId),
     queryFn: () => api.listSections(yearId),
     enabled,
+    staleTime: STALE,
+  });
+
+/** The subjects a class teaches (what its sections inherit). */
+export const useClassLevelSubjects = (classLevelId: string) =>
+  useQuery({
+    queryKey: schoolKeys.classLevelSubjects(classLevelId),
+    queryFn: () => api.listClassLevelSubjects(classLevelId),
     staleTime: STALE,
   });
 
@@ -270,7 +280,10 @@ export const usePreviewStudentPromotions = () =>
   });
 
 export const useApplyStudentPromotions = () =>
-  useSchoolMutation<api.PromotionBatchBody & { idempotency_key: string }, api.PromotionResult>({
+  useSchoolMutation<
+    api.PromotionBatchBody & { idempotency_key: string },
+    api.PromotionResult
+  >({
     mutationFn: api.applyStudentPromotions,
     invalidate: [schoolKeys.all],
     success: (result) => `${result.promoted} students promoted`,

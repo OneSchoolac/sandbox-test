@@ -2,6 +2,7 @@ import type { EntryProgressRow, ExamDetail, MarkChangeRequest, PaperStatus } fro
 
 export { partLabel, valueLabel } from "@/components/ResultWorkflow/labels";
 import type { Tone } from "@/lib/tones";
+import { placeName } from "@/utils/sections";
 
 export const paperStatusLabel: Record<PaperStatus, { label: string; tone: Tone }> = {
   not_started: { label: "Not started", tone: "danger" },
@@ -19,7 +20,7 @@ export const changeStatusTone: Record<MarkChangeRequest["status"], Tone> = {
 export const paperKey = (row: Pick<EntryProgressRow, "class_section_id" | "subject_id">) => `${row.class_section_id}:${row.subject_id}`;
 
 export const paperName = (row: Pick<EntryProgressRow, "class_level_name" | "class_section_name" | "subject_name">) =>
-  `${row.class_level_name} ${row.class_section_name} · ${row.subject_name}`;
+  `${placeName(row.class_level_name, row.class_section_name)} · ${row.subject_name}`;
 
 /** A paper the admin can reopen: a submitted one, or (after publication) any
  * paper not already open. Teachers still edit unsubmitted papers themselves

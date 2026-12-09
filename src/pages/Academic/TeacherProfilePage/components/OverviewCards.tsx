@@ -5,6 +5,7 @@ import {
 } from "@/api/hooks/useSchool";
 import {
   attachTeacherDocument,
+  uploadMyTeacherDocument,
   uploadSchoolFile,
   type ApiResultsEntryRow,
   type ApiTeacherDetail,
@@ -221,16 +222,21 @@ export function ServiceSummaryCard({
 }
 
 // Figma A03.03 · "Documents" (+ Upload: POST /files/school → /teachers/{id}/documents).
+// `own`: the teacher's own profile — upload through /me/teacher-profile/documents;
+// there is no edit or remove for anyone in this card.
 export function DocumentsCard({
   detail,
   canManage,
+  own = false,
 }: {
   detail: ApiTeacherDetail;
   canManage: boolean;
+  own?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useSchoolMutation({
     mutationFn: async (file: File) => {
+      if (own) return uploadMyTeacherDocument(file);
       const uploaded = await uploadSchoolFile(file);
       return attachTeacherDocument(detail.teacher.id, {
         file_id: uploaded.id,
@@ -238,7 +244,7 @@ export function DocumentsCard({
         detail: file.name,
       });
     },
-    invalidate: [schoolKeys.teacher(detail.teacher.id)],
+    invalidate: [own ? schoolKeys.myTeacherProfile : schoolKeys.teacher(detail.teacher.id)],
     success: (_, file) => `${file.name} was uploaded`,
   });
 
@@ -246,7 +252,7 @@ export function DocumentsCard({
     <Card className="gap-2 py-6 shadow-xs">
       <CardHeader>
         <CardTitle className="text-base">Documents</CardTitle>
-        {canManage && (
+        {(canManage || own) && (
           <CardAction>
             <Button
               variant="link"

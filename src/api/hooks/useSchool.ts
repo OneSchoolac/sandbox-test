@@ -29,6 +29,7 @@ export const schoolKeys = {
   teacherList: (params: api.TeacherListParams) =>
     ["school", "teachers", "list", params] as const,
   teacher: (id: string) => ["school", "teachers", "detail", id] as const,
+  myTeacherProfile: ["school", "teachers", "me"] as const,
   teacherAssignments: (id: string) =>
     ["school", "teachers", "detail", id, "assignments"] as const,
   resultsEntry: (id: string) =>
@@ -174,6 +175,14 @@ export const useTeacher = (id: string) =>
     queryKey: schoolKeys.teacher(id),
     queryFn: () => api.getTeacher(id),
     staleTime: STALE,
+  });
+
+export const useMyTeacherProfile = () =>
+  useQuery({
+    queryKey: schoolKeys.myTeacherProfile,
+    queryFn: api.getMyTeacherProfile,
+    staleTime: STALE,
+    retry: false,
   });
 
 export const useTeacherResultsEntry = (id: string, enabled: boolean) =>

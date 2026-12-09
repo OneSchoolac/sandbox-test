@@ -19,6 +19,7 @@ import { useInstituteSubjects } from "@/api/hooks/usePlatform";
 import { QueryState } from "@/components/QueryState";
 import { useFeatureToggle } from "../useFeatureToggle";
 import { AdmissionFormCard } from "./OverviewSideCards";
+import { DashboardRefreshCard } from "./DashboardRefreshCard";
 import { RoutineRulesCard } from "./RoutineRulesCard";
 
 type FeaturesTabProps = { institute: Institute; profile: InstituteProfile };
@@ -76,6 +77,7 @@ export function FeaturesTab({ institute, profile }: FeaturesTabProps) {
       <div className="flex flex-col gap-6">
       <AdmissionFormCard institute={institute} profile={profile} />
       <RoutineRulesCard institute={institute} />
+      <DashboardRefreshCard institute={institute} />
       <Card className="gap-4 py-6 shadow-xs">
         <CardHeader className="gap-1">
           <CardTitle className="text-base">Subjects in use</CardTitle>

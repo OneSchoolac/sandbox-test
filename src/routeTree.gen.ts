@@ -28,6 +28,7 @@ import { Route as RoutinesIndexImport } from './routes/routines/index'
 import { Route as ResultsIndexImport } from './routes/results/index'
 import { Route as PaymentsIndexImport } from './routes/payments/index'
 import { Route as NoticesIndexImport } from './routes/notices/index'
+import { Route as MyProfileIndexImport } from './routes/my-profile/index'
 import { Route as MyClassesIndexImport } from './routes/my-classes/index'
 import { Route as InstitutesIndexImport } from './routes/institutes/index'
 import { Route as ExamsIndexImport } from './routes/exams/index'
@@ -144,6 +145,12 @@ const PaymentsIndexRoute = PaymentsIndexImport.update({
 const NoticesIndexRoute = NoticesIndexImport.update({
   id: '/notices/',
   path: '/notices/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const MyProfileIndexRoute = MyProfileIndexImport.update({
+  id: '/my-profile/',
+  path: '/my-profile/',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -377,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyClassesIndexImport
       parentRoute: typeof rootRoute
     }
+    '/my-profile/': {
+      id: '/my-profile/'
+      path: '/my-profile'
+      fullPath: '/my-profile'
+      preLoaderRoute: typeof MyProfileIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/notices/': {
       id: '/notices/'
       path: '/notices'
@@ -480,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/exams': typeof ExamsIndexRoute
   '/institutes': typeof InstitutesIndexRoute
   '/my-classes': typeof MyClassesIndexRoute
+  '/my-profile': typeof MyProfileIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
   '/results': typeof ResultsIndexRoute
@@ -514,6 +529,7 @@ export interface FileRoutesByTo {
   '/exams': typeof ExamsIndexRoute
   '/institutes': typeof InstitutesIndexRoute
   '/my-classes': typeof MyClassesIndexRoute
+  '/my-profile': typeof MyProfileIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
   '/results': typeof ResultsIndexRoute
@@ -549,6 +565,7 @@ export interface FileRoutesById {
   '/exams/': typeof ExamsIndexRoute
   '/institutes/': typeof InstitutesIndexRoute
   '/my-classes/': typeof MyClassesIndexRoute
+  '/my-profile/': typeof MyProfileIndexRoute
   '/notices/': typeof NoticesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
   '/results/': typeof ResultsIndexRoute
@@ -585,6 +602,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/institutes'
     | '/my-classes'
+    | '/my-profile'
     | '/notices'
     | '/payments'
     | '/results'
@@ -618,6 +636,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/institutes'
     | '/my-classes'
+    | '/my-profile'
     | '/notices'
     | '/payments'
     | '/results'
@@ -651,6 +670,7 @@ export interface FileRouteTypes {
     | '/exams/'
     | '/institutes/'
     | '/my-classes/'
+    | '/my-profile/'
     | '/notices/'
     | '/payments/'
     | '/results/'
@@ -686,6 +706,7 @@ export interface RootRouteChildren {
   ExamsIndexRoute: typeof ExamsIndexRoute
   InstitutesIndexRoute: typeof InstitutesIndexRoute
   MyClassesIndexRoute: typeof MyClassesIndexRoute
+  MyProfileIndexRoute: typeof MyProfileIndexRoute
   NoticesIndexRoute: typeof NoticesIndexRoute
   PaymentsIndexRoute: typeof PaymentsIndexRoute
   ResultsIndexRoute: typeof ResultsIndexRoute
@@ -720,6 +741,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamsIndexRoute: ExamsIndexRoute,
   InstitutesIndexRoute: InstitutesIndexRoute,
   MyClassesIndexRoute: MyClassesIndexRoute,
+  MyProfileIndexRoute: MyProfileIndexRoute,
   NoticesIndexRoute: NoticesIndexRoute,
   PaymentsIndexRoute: PaymentsIndexRoute,
   ResultsIndexRoute: ResultsIndexRoute,
@@ -763,6 +785,7 @@ export const routeTree = rootRoute
         "/exams/",
         "/institutes/",
         "/my-classes/",
+        "/my-profile/",
         "/notices/",
         "/payments/",
         "/results/",
@@ -835,6 +858,9 @@ export const routeTree = rootRoute
     },
     "/my-classes/": {
       "filePath": "my-classes/index.tsx"
+    },
+    "/my-profile/": {
+      "filePath": "my-profile/index.tsx"
     },
     "/notices/": {
       "filePath": "notices/index.tsx"

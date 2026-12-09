@@ -728,6 +728,23 @@ export const createTeacherAccount = (id: string, email: string) =>
     apiClient.post(`/teachers/${id}/account`, { email, send_link: true })
   );
 
+/** The signed-in teacher's own profile (sprint-scope.md §D): overview data only;
+ * `service_records` holds just the current designation. 404 without a teacher record. */
+export const getMyTeacherProfile = () =>
+  call<ApiTeacherDetail>(apiClient.get("/me/teacher-profile"));
+
+/** A teacher adds a document to their own record (upload + attach in one step). */
+export function uploadMyTeacherDocument(file: File, title?: string) {
+  const body = new FormData();
+  body.append("file", file);
+  if (title) body.append("title", title);
+  return call<{ file_id: string; title: string; detail: string }>(
+    apiClient.post("/me/teacher-profile/documents", body, {
+      headers: { "Content-Type": "multipart/form-data" },
+    })
+  );
+}
+
 /** Institute document upload (teacher documents, notices, …): `POST /files/school`. */
 export function uploadSchoolFile(file: File) {
   const body = new FormData();

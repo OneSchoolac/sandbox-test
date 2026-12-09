@@ -66,6 +66,7 @@ export function useConsole(): ConsoleConfig {
         multiInstitute: false,
         institute: undefined,
         accountPath: undefined,
+        profilePath: undefined,
       };
     }
     const base = consoles[consoleRole(me?.role ?? "admin")];

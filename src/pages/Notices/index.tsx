@@ -9,7 +9,11 @@ import PageHeader from "@/components/Page/PageHeader";
 import Button from "@/components/common/Button";
 import { QueryState } from "@/components/QueryState";
 import { DialogShell } from "@/components/DialogShell";
-type Notice = { id: string; title: string; body: string; audience: string; status: string; expires_on: string | null };
+import { formatDate } from "@/pages/Academic/shared/utils";
+type Notice = { id: string; title: string; body: string; audience: string; status: string; published_on: string | null; expires_on: string | null };
+// Readers (teachers, students, guardians) only ever get current notices for their audience
+// from the API, so they see when it was posted and until when, not audience/status.
+const readerMeta = (n: Notice) => [n.published_on && `Posted ${formatDate(n.published_on)}`, n.expires_on && `Until ${formatDate(n.expires_on)}`].filter(Boolean).join(" · ");
 export default function NoticesPage() {
   const { can } = useAuth();
   const manage = can("notices:publish");
@@ -17,8 +21,8 @@ export default function NoticesPage() {
   const [editor, setEditor] = useState<Notice | "new" | null>(null);
   const query = useQuery({ queryKey: ["school", "notices", page], queryFn: () => call<{ items: Notice[]; total: number }>(apiClient.get("/notices", { params: { page, page_size: 20 } })) });
   const action = useSchoolMutation({ mutationFn: ({ id, action }: { id: string; action: "publish" | "archive" }) => call(apiClient.post(`/notices/${id}/${action}`, {})), invalidate: [["school", "notices"], schoolKeys.dashboard], success: (_, variables) => variables.action === "publish" ? "Notice published" : "Notice archived" });
-  return <Page><PageHeader title="Notices" description="School announcements for students, families and staff." actions={manage && <Button onClick={() => setEditor("new")}>Create notice</Button>} />
-    <QueryState query={query} label="notices"><div className="grid gap-4">{query.data?.items.map(n => <article key={n.id} className="rounded-xl border p-6"><h2 className="text-lg font-semibold">{n.title}</h2><p className="text-muted-foreground mb-3 text-sm">{n.audience} · {n.status}{n.expires_on ? ` · expires ${n.expires_on}` : ""}</p><p className="whitespace-pre-wrap">{n.body}</p>{manage && <div className="mt-4 flex gap-2">{n.status === "draft" && <><Button variant="outline" onClick={() => setEditor(n)}>Edit draft</Button><Button disabled={action.isPending} onClick={() => action.mutate({ id: n.id, action: "publish" })}>Publish now</Button></>}{n.status !== "archived" && <Button variant="outline" disabled={action.isPending} onClick={() => action.mutate({ id: n.id, action: "archive" })}>Archive</Button>}</div>}</article>)}{!query.data?.items.length && <p>No notices to show.</p>}</div>
+  return <Page><PageHeader title="Notices" description={manage ? "School announcements for students, families and staff." : "Current announcements from your school."} actions={manage && <Button onClick={() => setEditor("new")}>Create notice</Button>} />
+    <QueryState query={query} label="notices"><div className="grid gap-4">{query.data?.items.map(n => <article key={n.id} className="rounded-xl border p-6"><h2 className="text-lg font-semibold">{n.title}</h2><p className="text-muted-foreground mb-3 text-sm">{manage ? <>{n.audience} · {n.status}{n.expires_on ? ` · expires ${n.expires_on}` : ""}</> : readerMeta(n)}</p><p className="whitespace-pre-wrap">{n.body}</p>{manage && <div className="mt-4 flex gap-2">{n.status === "draft" && <><Button variant="outline" onClick={() => setEditor(n)}>Edit draft</Button><Button disabled={action.isPending} onClick={() => action.mutate({ id: n.id, action: "publish" })}>Publish now</Button></>}{n.status !== "archived" && <Button variant="outline" disabled={action.isPending} onClick={() => action.mutate({ id: n.id, action: "archive" })}>Archive</Button>}</div>}</article>)}{!query.data?.items.length && <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">{manage ? "No notices to show." : "No current notices from your school."}</p>}</div>
     <div className="flex items-center gap-3"><Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button><span>Page {page}</span><Button variant="outline" disabled={page * 20 >= (query.data?.total ?? 0)} onClick={() => setPage(page + 1)}>Next</Button></div></QueryState>
     {editor && <Editor key={editor === "new" ? "new" : editor.id} notice={editor === "new" ? undefined : editor} close={() => setEditor(null)} />}
   </Page>;

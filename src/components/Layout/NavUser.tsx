@@ -11,15 +11,15 @@ import DropdownMenuItem from "@/components/common/DropdownMenu/DropdownMenuItem"
 import DropdownMenuSeparator from "@/components/common/DropdownMenu/DropdownMenuSeparator";
 import { DropdownMenuTrigger } from "@/components/common/DropdownMenu/DropdownMenuTrigger";
 import { AuthContext } from "@/context/AuthProvider";
-import { IconLogout, IconSelector, IconUserCircle } from "@tabler/icons-react";
+import { IconLogout, IconSelector, IconId, IconUserCircle } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useContext, useState } from "react";
 import type { ConsoleConfig } from "./consoles/type";
 import { AccountAvatar } from "./membership/AccountAvatar";
 
-type NavUserProps = Pick<ConsoleConfig, "user" | "institute" | "accountPath">;
+type NavUserProps = Pick<ConsoleConfig, "user" | "institute" | "accountPath" | "profilePath">;
 
-export function NavUser({ user, institute, accountPath }: NavUserProps) {
+export function NavUser({ user, institute, accountPath, profilePath }: NavUserProps) {
   const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
@@ -33,7 +33,9 @@ export function NavUser({ user, institute, accountPath }: NavUserProps) {
           <IconSelector className="text-muted-foreground size-4 shrink-0" />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
-          {accountPath && <><DropdownMenuItem onSelect={() => navigate({ to: accountPath })}><IconUserCircle />Account</DropdownMenuItem><DropdownMenuSeparator /></>}
+          {profilePath && <DropdownMenuItem onSelect={() => navigate({ to: profilePath })}><IconId />My profile</DropdownMenuItem>}
+          {accountPath && <DropdownMenuItem onSelect={() => navigate({ to: accountPath })}><IconUserCircle />Account</DropdownMenuItem>}
+          {(profilePath || accountPath) && <DropdownMenuSeparator />}
           <DropdownMenuItem onSelect={() => setConfirmingSignOut(true)}><IconLogout />Sign out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

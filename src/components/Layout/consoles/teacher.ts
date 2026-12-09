@@ -33,9 +33,10 @@ export const teacherConsole: ConsoleConfig = {
     },
     {
       label: "Communication",
-      items: [{ title: "Notices", icon: IconSpeakerphone }],
+      items: [{ title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" }],
     },
   ],
   accountPath: "/account",
+  profilePath: "/my-profile",
   user: { name: "", initials: "" },
 };

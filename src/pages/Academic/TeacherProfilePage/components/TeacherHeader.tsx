@@ -31,6 +31,8 @@ type TeacherHeaderProps = {
   departmentNames: string;
   canManage: boolean;
   openDialog: (dialog: TeacherDialog) => void;
+  /** Off on the teacher's own profile (/my-profile): the other tabs are admin pages. */
+  showTabs?: boolean;
 };
 
 // Figma A03.03 · profile header + tab bar.
@@ -42,6 +44,7 @@ export function TeacherHeader({
   departmentNames,
   canManage,
   openDialog,
+  showTabs = true,
 }: TeacherHeaderProps) {
   const status = teacherStatusMeta[teacher.employment_status];
   const email = teacher.account?.email ?? teacher.email;
@@ -125,7 +128,7 @@ export function TeacherHeader({
           </div>
         )}
       </div>
-      <nav
+      {showTabs && <nav
         aria-label="Teacher profile sections"
         className="flex gap-7 overflow-x-auto border-t px-6"
       >
@@ -155,7 +158,7 @@ export function TeacherHeader({
             </Link>
           )
         )}
-      </nav>
+      </nav>}
     </Card>
   );
 }

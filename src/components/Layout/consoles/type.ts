@@ -69,6 +69,8 @@ export type ConsoleConfig = {
   institute?: MembershipInstitute;
   /** The user's own Account page, offered in the sidebar user menu. */
   accountPath?: string;
+  /** The user's own role profile (teacher: /my-profile), offered next to Account. */
+  profilePath?: string;
   /** Filled from `me.user` by `useConsole()`. */
   user: { name: string; email?: string; initials: string; photoUrl?: string };
 };

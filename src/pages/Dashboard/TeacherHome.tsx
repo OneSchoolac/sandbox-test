@@ -1,22 +1,30 @@
+import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { IconAward, IconFileText, IconUsersGroup } from "@tabler/icons-react";
 import { apiClient } from "@/api/clients/apiClient";
 import { useMe } from "@/api/hooks/useMe";
+import { useWeek } from "@/api/hooks/useRoutine";
 import { useTeachingOverview } from "@/api/hooks/useSchool";
 import { getTeacherResults } from "@/api/services/assessmentsService";
+import { dashboardSettingsKeys, getMyDashboardSettings } from "@/api/services/dashboardSettingsService";
 import { call } from "@/api/services/identityService";
 import Button from "@/components/common/Button";
 import { QueryState } from "@/components/QueryState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { toneDotClass, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
+import { FinishToday } from "./MyToday/FinishToday";
+import { MyTodayPanel } from "./MyToday/MyTodayPanel";
+import { StillHereDialog } from "./MyToday/StillHereDialog";
+import { useLiveRefresh } from "./MyToday/useLiveRefresh";
+import { DEFAULT_REFRESH_SECONDS, finishItems, IDLE_AFTER_MS } from "./MyToday/utils";
 
 type Bell = { items: { id: string; text: string; tone: "info" | "success" | "warning" | "danger"; href: string | null; created_at: string; read_at: string | null }[]; unread_count: number };
 
-/** Interim teacher home: there is no teacher dashboard frame yet, so this
- * shows only what a teacher can read — their result work and their bell —
- * instead of the admin dashboard (whose data a teacher may not load). */
+/** Teacher home. No Figma frame: "My Today" (today's periods, cover, what's
+ * next) leads, per docs/hackathons/teacher-dashboard-01/sprint-scope.md; the
+ * classes summary, result work and bell follow. Only teacher-readable data. */
 export function TeacherHome({ greeting }: { greeting: string }) {
   const { data: me } = useMe();
   const navigate = useNavigate();
@@ -25,12 +33,32 @@ export function TeacherHome({ greeting }: { greeting: string }) {
   // Same key as the topbar bell, so both share one request.
   const bell = useQuery({ queryKey: ["school-notifications", me?.active_membership_id], enabled: !!me, queryFn: () => call<Bell>(apiClient.get("/notifications")) });
   const exams = results.data?.exams ?? [];
+  const toFinish = finishItems(exams);
+  const week = useWeek("me");
+  const { refetch: refetchWeek } = week;
+  const { refetch: refetchResults } = results;
+  const { refetch: refetchBell } = bell;
+  // Owner-configured: the school's override, else the platform default.
+  const settings = useQuery({ queryKey: dashboardSettingsKeys.me, queryFn: getMyDashboardSettings, staleTime: 10 * 60_000 });
+  const live = useLiveRefresh({
+    intervalSeconds: settings.data?.refresh_seconds ?? DEFAULT_REFRESH_SECONDS,
+    idleMs: IDLE_AFTER_MS,
+    onRefresh: useCallback(() => {
+      void refetchWeek();
+      void refetchResults();
+      void refetchBell();
+    }, [refetchWeek, refetchResults, refetchBell]),
+  });
 
   return <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
     <header>
       <h1 className="text-2xl font-semibold tracking-tight">{greeting}</h1>
-      <p className="text-muted-foreground mt-1 text-sm">Your classes and result work at {me?.institute?.name || "your school"}.</p>
+      <p className="text-muted-foreground mt-1 text-sm">Your day at {me?.institute?.name || "your school"}.</p>
     </header>
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+      <div className={cn("min-w-0", toFinish.length ? "xl:col-span-2" : "xl:col-span-3")}><MyTodayPanel week={week} now={live.now} paused={live.paused} onResume={live.resume} /></div>
+      {toFinish.length > 0 && <FinishToday items={toFinish} />}
+    </div>
     <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
       <div>
         <h2 className="flex items-center gap-2 font-semibold"><IconUsersGroup className="size-5" />My classes</h2>
@@ -71,5 +99,6 @@ export function TeacherHome({ greeting }: { greeting: string }) {
         </QueryState>
       </section>
     </div>
+    <StillHereDialog open={live.askIdle} onContinue={live.resume} onDismiss={live.dismiss} />
   </div>;
 }

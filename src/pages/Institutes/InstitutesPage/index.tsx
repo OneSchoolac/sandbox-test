@@ -20,6 +20,7 @@ import { useInstituteDialogs } from "../shared/dialogs/context";
 import { FeatureUsageCard } from "./components/FeatureUsageCard";
 import { InstitutesTable } from "./components/InstitutesTable";
 import { LiveActivityCard } from "./components/LiveActivityCard";
+import { PlatformDashboardButton } from "./components/PlatformDashboardButton";
 import {
   useInstituteKpis,
   usePaymentsSummary,
@@ -63,6 +64,7 @@ function InstitutesContent() {
         description="Every school and college on OneSchool. Add institutes, switch subscriptions and see who is using what."
         actions={
           <>
+            <PlatformDashboardButton />
             <Button
               variant="outline"
               size="lg"

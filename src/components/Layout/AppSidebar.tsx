@@ -58,6 +58,7 @@ export function AppSidebar({ config, ...props }: AppSidebarProps) {
           user={config.user}
           institute={config.institute}
           accountPath={config.accountPath}
+          profilePath={config.profilePath}
         />
       </SidebarFooter>
     </Sidebar>

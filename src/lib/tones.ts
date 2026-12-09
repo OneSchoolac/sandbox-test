@@ -69,3 +69,15 @@ export const toneSolidClass: Record<Tone, string> = {
   pink: "bg-pink-600 text-white",
   teal: "bg-teal-600 text-white",
 };
+
+/** Inset ring, e.g. a drop target saying yes (success) or no (danger) while dragging. */
+export const toneRingClass: Record<Tone, string> = {
+  neutral: "ring-muted-foreground",
+  brand: "ring-blue-600",
+  success: "ring-emerald-500",
+  warning: "ring-orange-500",
+  danger: "ring-destructive",
+  purple: "ring-violet-500",
+  pink: "ring-pink-500",
+  teal: "ring-teal-500",
+};

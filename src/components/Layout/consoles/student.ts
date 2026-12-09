@@ -27,7 +27,12 @@ export const studentConsole: ConsoleConfig = {
           requires: "attendance:read",
         },
         { title: "Result", icon: IconChartBar, requires: "results:read" },
-        { title: "Class routine", icon: IconCalendarWeek },
+        {
+          title: "Class routine",
+          icon: IconCalendarWeek,
+          to: "/routines",
+          requires: "routine:read",
+        },
         { title: "Notices", icon: IconSpeakerphone, requires: "notices:read" },
       ],
     },

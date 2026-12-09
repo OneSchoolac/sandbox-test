@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { IconAward, IconFileText } from "@tabler/icons-react";
+import { IconAward, IconFileText, IconUsersGroup } from "@tabler/icons-react";
 import { apiClient } from "@/api/clients/apiClient";
 import { useMe } from "@/api/hooks/useMe";
+import { useTeachingOverview } from "@/api/hooks/useSchool";
 import { getTeacherResults } from "@/api/services/assessmentsService";
 import { call } from "@/api/services/identityService";
 import Button from "@/components/common/Button";
@@ -20,6 +21,7 @@ export function TeacherHome({ greeting }: { greeting: string }) {
   const { data: me } = useMe();
   const navigate = useNavigate();
   const results = useQuery({ queryKey: ["teacher-results"], queryFn: () => getTeacherResults() });
+  const teaching = useTeachingOverview();
   // Same key as the topbar bell, so both share one request.
   const bell = useQuery({ queryKey: ["school-notifications", me?.active_membership_id], enabled: !!me, queryFn: () => call<Bell>(apiClient.get("/notifications")) });
   const exams = results.data?.exams ?? [];
@@ -27,8 +29,19 @@ export function TeacherHome({ greeting }: { greeting: string }) {
   return <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
     <header>
       <h1 className="text-2xl font-semibold tracking-tight">{greeting}</h1>
-      <p className="text-muted-foreground mt-1 text-sm">Your result work at {me?.institute?.name || "your school"}.</p>
+      <p className="text-muted-foreground mt-1 text-sm">Your classes and result work at {me?.institute?.name || "your school"}.</p>
     </header>
+    <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
+      <div>
+        <h2 className="flex items-center gap-2 font-semibold"><IconUsersGroup className="size-5" />My classes</h2>
+        <p className="text-muted-foreground mt-1 text-sm">
+          {teaching.data?.year
+            ? `${teaching.data.classes.length} ${teaching.data.classes.length === 1 ? "class" : "classes"} · ${teaching.data.classes.filter((item) => item.is_class_teacher).length} as class teacher${teaching.data.departments.length ? ` · Head of ${teaching.data.departments.map((item) => item.name).join(", ")}` : ""}`
+            : teaching.isError ? "Couldn’t load your classes." : "See your teaching and class-teacher assignments."}
+        </p>
+      </div>
+      <Button variant="outline" size="sm" asChild><Link to="/my-classes">View my classes</Link></Button>
+    </section>
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <section className="bg-card rounded-xl border xl:col-span-2">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b p-5">

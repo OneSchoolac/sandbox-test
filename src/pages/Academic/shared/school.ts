@@ -15,6 +15,7 @@ import type {
   SubjectGroup,
   SubjectLevel,
 } from "@/api/services/schoolService";
+import { useAuth } from "@/hooks/useAuth";
 import { isHiddenSection } from "@/utils/sections";
 import { useMemo } from "react";
 
@@ -76,7 +77,9 @@ export function useClassStructure(): ClassStructure {
   const levelsQuery = useClassLevels();
   const sectionsQuery = useSections(year?.id, !!year);
   // Every status, so a head who left still shows by name (≤ 100 teachers).
-  const teachersQuery = useTeachers({ page_size: 100 });
+  // Teachers can't list teachers; names then come from per-section reads.
+  const canReadTeachers = useAuth().can("teachers:read");
+  const teachersQuery = useTeachers({ page_size: 100 }, canReadTeachers);
 
   const classes = useMemo<ClassRow[]>(() => {
     const sections = sectionsQuery.data?.items ?? [];
@@ -111,11 +114,13 @@ export function useClassStructure(): ClassStructure {
     teachers,
     teacherName: (id) => (id ? names.get(id) : undefined),
     // Sections only load once a current year exists.
-    query: combineQueries(
-      year
-        ? [yearsQuery, departmentsQuery, levelsQuery, sectionsQuery, teachersQuery]
-        : [yearsQuery, departmentsQuery, levelsQuery, teachersQuery]
-    ),
+    query: combineQueries([
+      yearsQuery,
+      departmentsQuery,
+      levelsQuery,
+      ...(year ? [sectionsQuery] : []),
+      ...(canReadTeachers ? [teachersQuery] : []),
+    ]),
     hasYear: !!year,
   };
 }

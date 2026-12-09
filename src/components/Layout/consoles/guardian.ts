@@ -1,4 +1,5 @@
 import {
+  IconCalendarWeek,
   IconChartBar,
   IconClipboardCheck,
   IconLayoutDashboard,
@@ -23,6 +24,12 @@ export const guardianConsole: ConsoleConfig = {
       label: "My children",
       items: [
         { title: "Attendance", icon: IconClipboardCheck },
+        {
+          title: "Class routine",
+          icon: IconCalendarWeek,
+          to: "/routines",
+          requires: "routine:read",
+        },
         { title: "Results", icon: IconChartBar },
         { title: "Fees", icon: IconWallet },
       ],

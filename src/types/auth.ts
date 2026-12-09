@@ -33,6 +33,7 @@ export type Permission =
   | "teachers:manage"
   | "classes_subjects:read"
   | "classes_subjects:manage"
+  | "routine:read"
   | "attendance:record"
   | "attendance:read"
   | "exams:read"

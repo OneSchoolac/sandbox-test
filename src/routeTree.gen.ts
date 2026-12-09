@@ -24,9 +24,11 @@ import { Route as UsersIndexImport } from './routes/users/index'
 import { Route as TeachersIndexImport } from './routes/teachers/index'
 import { Route as SubjectsIndexImport } from './routes/subjects/index'
 import { Route as StudentsIndexImport } from './routes/students/index'
+import { Route as RoutinesIndexImport } from './routes/routines/index'
 import { Route as ResultsIndexImport } from './routes/results/index'
 import { Route as PaymentsIndexImport } from './routes/payments/index'
 import { Route as NoticesIndexImport } from './routes/notices/index'
+import { Route as MyClassesIndexImport } from './routes/my-classes/index'
 import { Route as InstitutesIndexImport } from './routes/institutes/index'
 import { Route as ExamsIndexImport } from './routes/exams/index'
 import { Route as ClassesIndexImport } from './routes/classes/index'
@@ -35,6 +37,7 @@ import { Route as AccountIndexImport } from './routes/account/index'
 import { Route as TeachersTeacherIdImport } from './routes/teachers/$teacherId'
 import { Route as StudentsStudentIdImport } from './routes/students/$studentId'
 import { Route as InstitutesInstituteIdImport } from './routes/institutes/$instituteId'
+import { Route as ClassesClassIdImport } from './routes/classes/$classId'
 import { Route as ApplicationsOverviewImport } from './routes/applications/overview'
 import { Route as ApplicationsFormsIndexImport } from './routes/applications/forms/index'
 import { Route as ApplicationsFormsIdImport } from './routes/applications/forms/$id'
@@ -120,6 +123,12 @@ const StudentsIndexRoute = StudentsIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const RoutinesIndexRoute = RoutinesIndexImport.update({
+  id: '/routines/',
+  path: '/routines/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const ResultsIndexRoute = ResultsIndexImport.update({
   id: '/results/',
   path: '/results/',
@@ -135,6 +144,12 @@ const PaymentsIndexRoute = PaymentsIndexImport.update({
 const NoticesIndexRoute = NoticesIndexImport.update({
   id: '/notices/',
   path: '/notices/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const MyClassesIndexRoute = MyClassesIndexImport.update({
+  id: '/my-classes/',
+  path: '/my-classes/',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -183,6 +198,12 @@ const StudentsStudentIdRoute = StudentsStudentIdImport.update({
 const InstitutesInstituteIdRoute = InstitutesInstituteIdImport.update({
   id: '/institutes/$instituteId',
   path: '/institutes/$instituteId',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const ClassesClassIdRoute = ClassesClassIdImport.update({
+  id: '/classes/$classId',
+  path: '/classes/$classId',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -286,6 +307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplicationsOverviewImport
       parentRoute: typeof rootRoute
     }
+    '/classes/$classId': {
+      id: '/classes/$classId'
+      path: '/classes/$classId'
+      fullPath: '/classes/$classId'
+      preLoaderRoute: typeof ClassesClassIdImport
+      parentRoute: typeof rootRoute
+    }
     '/institutes/$instituteId': {
       id: '/institutes/$instituteId'
       path: '/institutes/$instituteId'
@@ -342,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstitutesIndexImport
       parentRoute: typeof rootRoute
     }
+    '/my-classes/': {
+      id: '/my-classes/'
+      path: '/my-classes'
+      fullPath: '/my-classes'
+      preLoaderRoute: typeof MyClassesIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/notices/': {
       id: '/notices/'
       path: '/notices'
@@ -361,6 +396,13 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/results'
       preLoaderRoute: typeof ResultsIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/routines/': {
+      id: '/routines/'
+      path: '/routines'
+      fullPath: '/routines'
+      preLoaderRoute: typeof RoutinesIndexImport
       parentRoute: typeof rootRoute
     }
     '/students/': {
@@ -428,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/classes/$classId': typeof ClassesClassIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -436,9 +479,11 @@ export interface FileRoutesByFullPath {
   '/classes': typeof ClassesIndexRoute
   '/exams': typeof ExamsIndexRoute
   '/institutes': typeof InstitutesIndexRoute
+  '/my-classes': typeof MyClassesIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
   '/results': typeof ResultsIndexRoute
+  '/routines': typeof RoutinesIndexRoute
   '/students': typeof StudentsIndexRoute
   '/subjects': typeof SubjectsIndexRoute
   '/teachers': typeof TeachersIndexRoute
@@ -459,6 +504,7 @@ export interface FileRoutesByTo {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/classes/$classId': typeof ClassesClassIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -467,9 +513,11 @@ export interface FileRoutesByTo {
   '/classes': typeof ClassesIndexRoute
   '/exams': typeof ExamsIndexRoute
   '/institutes': typeof InstitutesIndexRoute
+  '/my-classes': typeof MyClassesIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
   '/results': typeof ResultsIndexRoute
+  '/routines': typeof RoutinesIndexRoute
   '/students': typeof StudentsIndexRoute
   '/subjects': typeof SubjectsIndexRoute
   '/teachers': typeof TeachersIndexRoute
@@ -491,6 +539,7 @@ export interface FileRoutesById {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/classes/$classId': typeof ClassesClassIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -499,9 +548,11 @@ export interface FileRoutesById {
   '/classes/': typeof ClassesIndexRoute
   '/exams/': typeof ExamsIndexRoute
   '/institutes/': typeof InstitutesIndexRoute
+  '/my-classes/': typeof MyClassesIndexRoute
   '/notices/': typeof NoticesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
   '/results/': typeof ResultsIndexRoute
+  '/routines/': typeof RoutinesIndexRoute
   '/students/': typeof StudentsIndexRoute
   '/subjects/': typeof SubjectsIndexRoute
   '/teachers/': typeof TeachersIndexRoute
@@ -524,6 +575,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/classes/$classId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
     | '/teachers/$teacherId'
@@ -532,9 +584,11 @@ export interface FileRouteTypes {
     | '/classes'
     | '/exams'
     | '/institutes'
+    | '/my-classes'
     | '/notices'
     | '/payments'
     | '/results'
+    | '/routines'
     | '/students'
     | '/subjects'
     | '/teachers'
@@ -554,6 +608,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/classes/$classId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
     | '/teachers/$teacherId'
@@ -562,9 +617,11 @@ export interface FileRouteTypes {
     | '/classes'
     | '/exams'
     | '/institutes'
+    | '/my-classes'
     | '/notices'
     | '/payments'
     | '/results'
+    | '/routines'
     | '/students'
     | '/subjects'
     | '/teachers'
@@ -584,6 +641,7 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/classes/$classId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
     | '/teachers/$teacherId'
@@ -592,9 +650,11 @@ export interface FileRouteTypes {
     | '/classes/'
     | '/exams/'
     | '/institutes/'
+    | '/my-classes/'
     | '/notices/'
     | '/payments/'
     | '/results/'
+    | '/routines/'
     | '/students/'
     | '/subjects/'
     | '/teachers/'
@@ -616,6 +676,7 @@ export interface RootRouteChildren {
   SetPasswordRoute: typeof SetPasswordRoute
   SignupRoute: typeof SignupRoute
   ApplicationsOverviewRoute: typeof ApplicationsOverviewRoute
+  ClassesClassIdRoute: typeof ClassesClassIdRoute
   InstitutesInstituteIdRoute: typeof InstitutesInstituteIdRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
   TeachersTeacherIdRoute: typeof TeachersTeacherIdRoute
@@ -624,9 +685,11 @@ export interface RootRouteChildren {
   ClassesIndexRoute: typeof ClassesIndexRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
   InstitutesIndexRoute: typeof InstitutesIndexRoute
+  MyClassesIndexRoute: typeof MyClassesIndexRoute
   NoticesIndexRoute: typeof NoticesIndexRoute
   PaymentsIndexRoute: typeof PaymentsIndexRoute
   ResultsIndexRoute: typeof ResultsIndexRoute
+  RoutinesIndexRoute: typeof RoutinesIndexRoute
   StudentsIndexRoute: typeof StudentsIndexRoute
   SubjectsIndexRoute: typeof SubjectsIndexRoute
   TeachersIndexRoute: typeof TeachersIndexRoute
@@ -647,6 +710,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetPasswordRoute: SetPasswordRoute,
   SignupRoute: SignupRoute,
   ApplicationsOverviewRoute: ApplicationsOverviewRoute,
+  ClassesClassIdRoute: ClassesClassIdRoute,
   InstitutesInstituteIdRoute: InstitutesInstituteIdRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,
   TeachersTeacherIdRoute: TeachersTeacherIdRoute,
@@ -655,9 +719,11 @@ const rootRouteChildren: RootRouteChildren = {
   ClassesIndexRoute: ClassesIndexRoute,
   ExamsIndexRoute: ExamsIndexRoute,
   InstitutesIndexRoute: InstitutesIndexRoute,
+  MyClassesIndexRoute: MyClassesIndexRoute,
   NoticesIndexRoute: NoticesIndexRoute,
   PaymentsIndexRoute: PaymentsIndexRoute,
   ResultsIndexRoute: ResultsIndexRoute,
+  RoutinesIndexRoute: RoutinesIndexRoute,
   StudentsIndexRoute: StudentsIndexRoute,
   SubjectsIndexRoute: SubjectsIndexRoute,
   TeachersIndexRoute: TeachersIndexRoute,
@@ -687,6 +753,7 @@ export const routeTree = rootRoute
         "/set-password",
         "/signup",
         "/applications/overview",
+        "/classes/$classId",
         "/institutes/$instituteId",
         "/students/$studentId",
         "/teachers/$teacherId",
@@ -695,9 +762,11 @@ export const routeTree = rootRoute
         "/classes/",
         "/exams/",
         "/institutes/",
+        "/my-classes/",
         "/notices/",
         "/payments/",
         "/results/",
+        "/routines/",
         "/students/",
         "/subjects/",
         "/teachers/",
@@ -737,6 +806,9 @@ export const routeTree = rootRoute
     "/applications/overview": {
       "filePath": "applications/overview.tsx"
     },
+    "/classes/$classId": {
+      "filePath": "classes/$classId.tsx"
+    },
     "/institutes/$instituteId": {
       "filePath": "institutes/$instituteId.tsx"
     },
@@ -761,6 +833,9 @@ export const routeTree = rootRoute
     "/institutes/": {
       "filePath": "institutes/index.tsx"
     },
+    "/my-classes/": {
+      "filePath": "my-classes/index.tsx"
+    },
     "/notices/": {
       "filePath": "notices/index.tsx"
     },
@@ -769,6 +844,9 @@ export const routeTree = rootRoute
     },
     "/results/": {
       "filePath": "results/index.tsx"
+    },
+    "/routines/": {
+      "filePath": "routines/index.tsx"
     },
     "/students/": {
       "filePath": "students/index.tsx"

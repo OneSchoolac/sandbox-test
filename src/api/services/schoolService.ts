@@ -506,6 +506,35 @@ export type ApiTeacherAssignment = {
   subject_name: string;
 };
 
+export type TeachingClass = {
+  section_id: string;
+  class_name: string;
+  section_name: string;
+  department_name: string | null;
+  student_count: number;
+  is_class_teacher: boolean;
+  subjects: { id: string; code: string; name: string }[];
+};
+
+export type TeachingOverview = {
+  year: { id: string; name: string } | null;
+  classes: TeachingClass[];
+  departments: {
+    id: string;
+    name: string;
+    teachers: {
+      id: string;
+      name: string;
+      designation: string | null;
+      employment_status: TeacherStatus;
+      classes: TeachingClass[];
+    }[];
+  }[];
+};
+
+export const getTeachingOverview = () =>
+  call<TeachingOverview>(apiClient.get("/me/teaching-overview"));
+
 export type ApiServiceRecord = {
   id: string;
   designation: string;

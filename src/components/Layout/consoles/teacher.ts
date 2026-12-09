@@ -24,11 +24,11 @@ export const teacherConsole: ConsoleConfig = {
     {
       label: "Teaching",
       items: [
-        { title: "My classes", icon: IconUsersGroup },
+        { title: "My classes", icon: IconUsersGroup, to: "/my-classes", requires: "classes_subjects:read" },
         { title: "Attendance", icon: IconClipboardCheck },
         { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
         { title: "Result", icon: IconAward, to: "/results", requires: "marks:enter" },
-        { title: "Class routine", icon: IconCalendarWeek },
+        { title: "Class routine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
       ],
     },
     {

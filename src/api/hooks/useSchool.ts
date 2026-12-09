@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { errorMessage } from "../errors";
+import { useMe } from "./useMe";
 import * as api from "../services/schoolService";
 
 export const schoolKeys = {
@@ -33,6 +34,8 @@ export const schoolKeys = {
   resultsEntry: (id: string) =>
     ["school", "teachers", "detail", id, "results-entry"] as const,
   dashboard: ["school", "dashboard"] as const,
+  teachingOverview: (membershipId?: string) =>
+    ["school", "teaching-overview", membershipId] as const,
   students: ["school", "students"] as const,
   numberGuidance: (sectionId?: string) =>
     ["school", "number-guidance", sectionId ?? "all"] as const,
@@ -205,6 +208,16 @@ export const useDashboardSummary = (enabled: boolean) =>
     enabled,
     staleTime: STALE,
   });
+
+export const useTeachingOverview = (enabled = true) => {
+  const { data: me } = useMe();
+  return useQuery({
+    queryKey: schoolKeys.teachingOverview(me?.active_membership_id),
+    queryFn: api.getTeachingOverview,
+    enabled: enabled && !!me?.active_membership_id,
+    staleTime: STALE,
+  });
+};
 
 export const useStudents = (params: api.StudentListParams, enabled = true) =>
   useQuery({

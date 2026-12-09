@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import {
   IconCalendarPlus,
   IconBooks,
+  IconChevronRight,
   IconDots,
   IconLayoutColumns,
   IconPencil,
@@ -24,6 +25,7 @@ import {
   IconTrash,
   IconUserStar,
 } from "@tabler/icons-react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { ClassRow, ClassStructure } from "../../shared/school";
 import { levelLabels } from "../../shared/utils";
 import type { ClassesDialog } from "../type";
@@ -32,6 +34,8 @@ const formatNumber = new Intl.NumberFormat("en-US").format;
 const thClassName =
   "text-muted-foreground h-10 px-3 text-left text-xs font-semibold tracking-wide uppercase first:pl-5 last:pr-5";
 const tdClassName = "h-11 px-3 first:pl-5 last:pr-5";
+/** Columns left for the class page on phones. */
+const wideOnly = "hidden md:table-cell";
 /** Subject names shown in a row before "+N". */
 const SUBJECT_PREVIEW = 2;
 
@@ -149,8 +153,7 @@ export function ClassesTab({
         </div>
 
         {departments.length || unassigned.length ? (
-          // Two masonry columns on wide screens, like the design.
-          <div className="gap-6 xl:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid">
+          <div className="flex flex-col gap-6">
             {departments.map((department) => (
               <DepartmentCard
                 key={department.id}
@@ -209,6 +212,7 @@ function DepartmentCard({
   const students = rows.reduce((sum, row) => sum + sizeOf(row), 0);
   const head = structure.teacherName(department?.head_teacher_profile_id);
   const title = department?.name ?? "No department";
+  const navigate = useNavigate();
 
   /** One name when every section shares the class teacher, else per section. */
   const classTeacher = (row: ClassRow) => {
@@ -292,38 +296,52 @@ function DepartmentCard({
         )}
       </div>
       {rows.length ? (
-        // Paint containment keeps a wide table from widening the page through
-        // the masonry columns (Chrome).
-        <div className="overflow-x-auto [contain:paint]">
+        <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-y">
               <tr>
                 <th className={thClassName}>Class</th>
-                <th className={thClassName}>Sections</th>
+                <th className={cn(thClassName, wideOnly)}>Sections</th>
                 <th className={cn(thClassName, "text-right")}>Students</th>
-                <th className={thClassName}>Class teacher</th>
-                <th className={thClassName}>Subjects</th>
-                {canManage && (
-                  <th className={thClassName}>
-                    <span className="sr-only">Actions</span>
-                  </th>
-                )}
+                <th className={cn(thClassName, wideOnly)}>Class teacher</th>
+                <th className={cn(thClassName, wideOnly)}>Subjects</th>
+                <th className={cn(thClassName, "w-10")}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {rows.map((row) => (
-                <tr key={row.id}>
+                // The whole row opens the class; the name is the keyboard link.
+                <tr
+                  key={row.id}
+                  className="hover:bg-muted/50 cursor-pointer"
+                  onClick={() =>
+                    navigate({
+                      to: "/classes/$classId",
+                      params: { classId: row.id },
+                    })
+                  }
+                >
                   <td
                     className={cn(
                       tdClassName,
                       "font-semibold whitespace-nowrap"
                     )}
                   >
-                    {row.name}
+                    <Link
+                      to="/classes/$classId"
+                      params={{ classId: row.id }}
+                      className="focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-2"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {row.name}
+                    </Link>
                   </td>
                   <td
                     className={cn(
                       tdClassName,
+                      wideOnly,
                       "text-muted-foreground whitespace-nowrap"
                     )}
                   >
@@ -342,10 +360,19 @@ function DepartmentCard({
                   >
                     {sizeOf(row)}
                   </td>
-                  <td className={cn(tdClassName, "text-muted-foreground")}>
+                  <td
+                    className={cn(
+                      tdClassName,
+                      wideOnly,
+                      "text-muted-foreground"
+                    )}
+                  >
                     {classTeacher(row)}
                   </td>
-                  <td className={tdClassName}>
+                  <td
+                    className={cn(tdClassName, wideOnly)}
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <SubjectPreview
                       subjects={subjectsOf(row)}
                       onOpen={
@@ -359,15 +386,27 @@ function DepartmentCard({
                       }
                     />
                   </td>
-                  {canManage && (
-                    <td className={cn(tdClassName, "w-10")}>
-                      <ClassRowMenu
-                        row={row}
-                        disabled={!structure.hasYear}
-                        openDialog={openDialog}
-                      />
-                    </td>
-                  )}
+                  <td
+                    className={cn(tdClassName, "w-10")}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {canManage && (
+                      <span className="hidden md:inline-flex">
+                        <ClassRowMenu
+                          row={row}
+                          disabled={!structure.hasYear}
+                          openDialog={openDialog}
+                        />
+                      </span>
+                    )}
+                    <IconChevronRight
+                      aria-hidden
+                      className={cn(
+                        "text-muted-foreground size-4",
+                        canManage && "md:hidden"
+                      )}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

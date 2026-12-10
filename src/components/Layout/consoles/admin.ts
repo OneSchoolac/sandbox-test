@@ -3,6 +3,7 @@ import { searchAdminConsole } from "./adminData";
 import {
   IconAward,
   IconBook,
+  IconCalendarEvent,
   IconCalendarWeek,
   IconChartBar,
   IconClipboardCheck,
@@ -41,6 +42,7 @@ export const adminConsole: ConsoleConfig = {
       { title: "Teachers", icon: IconPresentation, to: "/teachers", requires: "teachers:read" },
       { title: "Classes & Subjects", icon: IconBook, to: "/classes", requires: "classes_subjects:read" },
       { title: "Class routine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
+      { title: "Academic calendar", icon: IconCalendarEvent, to: "/calendar", requires: "classes_subjects:read" },
       { title: "Attendance", icon: IconClipboardCheck, requires: "attendance:read" },
       { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
       { title: "Result", icon: IconAward, requires: "results:read" },

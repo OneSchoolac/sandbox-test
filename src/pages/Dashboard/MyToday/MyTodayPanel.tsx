@@ -11,6 +11,7 @@ import { QuoteCard } from "./QuoteCard";
 import { quoteFor } from "./quotes";
 import {
   buildDay,
+  closedDay,
   dayState,
   formatDay,
   nextClass,
@@ -142,10 +143,17 @@ function Headline({ period, isNow, minutes }: { period: TodayPeriod; isNow: bool
 /** After the last period, or on a day without classes. */
 function Closing({ week, date, hadClasses }: { week: ApiWeek; date: string; hadClasses: boolean }) {
   const upcoming = nextClass(week, date);
+  const closed = closedDay(week, date);
   return (
     <div className="grid gap-4">
       <div>
-        <p className="font-semibold">{hadClasses ? "That's a wrap for today." : "No classes today."}</p>
+        <p className="font-semibold">
+          {hadClasses
+            ? "That's a wrap for today."
+            : closed?.title
+              ? `No classes today · ${closed.title}${closed.tentative ? " (tentative)" : ""}`
+              : "No classes today."}
+        </p>
         <p className="text-muted-foreground mt-0.5 text-sm">
           {upcoming
             ? `${upcoming.isTomorrow ? "Tomorrow" : formatDay(upcoming.date)}: ${subjectName(upcoming.period.entry)} · ${upcoming.period.sectionLabels.join(" + ")} at ${upcoming.period.entry.starts_at}${upcoming.period.entry.room ? ` · ${upcoming.period.entry.room.name}` : ""}`

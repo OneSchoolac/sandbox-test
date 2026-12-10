@@ -9,6 +9,7 @@ import { SelectItem } from "@/components/common/Select/SelectItem";
 import { SelectTrigger } from "@/components/common/Select/SelectTrigger";
 import { SelectValue } from "@/components/common/Select/SelectValue";
 import { QueryState } from "@/components/QueryState";
+import { toneSurfaceClass } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 import { IconChevronLeft, IconChevronRight, IconPencil, IconUserShare } from "@tabler/icons-react";
 import { addDays, format, parseISO } from "date-fns";
@@ -43,6 +44,8 @@ export function CoverBoard({ school, onDate, onDateChange, onArrange }: CoverBoa
     ).entries(),
   ].sort((a, b) => a[1].localeCompare(b[1]));
   const onLeave = new Set((board.data?.on_leave ?? []).map((t) => t.id));
+  const day = board.data?.calendar_day;
+  const closed = day && day.in_year && !day.is_school_day && !day.weekend ? day : undefined;
   const shown = absent === ALL ? entries : entries.filter((e) => e.teacher?.id === absent);
   const step = (days: number) => onDateChange(isoDate(addDays(parseISO(onDate), days)));
   const date = parseISO(onDate);
@@ -104,6 +107,16 @@ export function CoverBoard({ school, onDate, onDateChange, onArrange }: CoverBoa
                 { label: "Arranged", value: String(new Set(subs.keys()).size) },
               ]}
             />
+            {closed && (
+              <p
+                role="status"
+                className={cn("mx-6 mt-3 rounded-lg border px-4 py-3 text-sm sm:mx-10", toneSurfaceClass.warning)}
+              >
+                <span className="font-semibold">No school on this date</span>
+                {closed.title && ` · ${closed.title}${closed.tentative ? " (tentative)" : ""}`}. The academic
+                calendar closes it, so cover is usually not needed.
+              </p>
+            )}
             {board.data.on_leave.length > 0 && (
               <p className="px-6 pt-3 text-sm sm:px-10">
                 <span className="font-semibold">On leave:</span>{" "}

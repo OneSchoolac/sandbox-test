@@ -1,5 +1,6 @@
 import {
   IconAward,
+  IconCalendarEvent,
   IconCalendarWeek,
   IconFileText,
   IconClipboardCheck,
@@ -29,6 +30,7 @@ export const teacherConsole: ConsoleConfig = {
         { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
         { title: "Result", icon: IconAward, to: "/results", requires: "marks:enter" },
         { title: "Class routine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
+        { title: "School calendar", icon: IconCalendarEvent, to: "/my-calendar", requires: "calendar:read" },
       ],
     },
     {

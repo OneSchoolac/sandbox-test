@@ -4,6 +4,7 @@
 // needs `classes_subjects:manage`.
 // Weekdays use 0 = Monday … 6 = Sunday, like the school profile.
 import { apiClient } from "../clients/apiClient";
+import type { BriefDay } from "./calendarService";
 import { call } from "./identityService";
 
 export type PeriodKind = "class" | "break";
@@ -149,6 +150,8 @@ export type CoverBoard = {
   on_date: string;
   weekday: number;
   academic_year: { id: string; name: string } | null;
+  /** The date as the published calendar sees it for everyone. */
+  calendar_day: BriefDay;
   entries: ApiRoutineEntry[];
   substitutions: ApiSubstitution[];
   on_leave: { id: string; name: string }[];
@@ -195,6 +198,8 @@ export type ApiWeek = {
   weekdays: number[];
   entries: ApiRoutineEntry[];
   changes: ApiSubstitution[];
+  /** Teacher weeks only: the next 14 days as the calendar resolves them for staff. */
+  calendar?: BriefDay[];
 };
 
 export type EntryBody = {

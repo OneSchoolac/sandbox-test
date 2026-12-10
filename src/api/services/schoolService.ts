@@ -2,6 +2,7 @@
 // subjects and students. The institute always comes from the session; no
 // route takes an institute id.
 import { apiClient } from "../clients/apiClient";
+import type { Amendment } from "./calendarService";
 import { call } from "./identityService";
 import { downloadCsv } from "./platformService";
 import type { ApiUser, LoginRow } from "./usersService";
@@ -15,12 +16,30 @@ export type ListPage<T> = {
 
 // ---------------------------------------------------------------- academic
 
+export type YearStatus = "draft" | "published" | "closed";
+
 export type ApiAcademicYear = {
   id: string;
   name: string;
   starts_on: string;
   ends_on: string;
   is_current: boolean;
+  /** Calendar status (docs/prd/dashboard/10-academic-calendar.md). */
+  status: YearStatus;
+  /** Latest published revision; null while a draft. */
+  revision: number | null;
+  published_at: string | null;
+  closed_at: string | null;
+  /** School days for everyone, by the calendar (draft entries included for drafts). */
+  school_days: number;
+  rolled_from_id?: string | null;
+};
+
+export type YearPatch = {
+  name?: string;
+  starts_on?: string;
+  ends_on?: string;
+  amendment?: Amendment;
 };
 
 export type DepartmentLevel = "primary" | "secondary" | "higher";
@@ -128,8 +147,10 @@ const all = <T>(path: string, params?: Record<string, unknown>) =>
 
 export const listAcademicYears = () => all<ApiAcademicYear>("/academic-years");
 export const createAcademicYear = (
-  body: Omit<ApiAcademicYear, "id" | "is_current">
+  body: Pick<ApiAcademicYear, "name" | "starts_on" | "ends_on">
 ) => call<ApiAcademicYear>(apiClient.post("/academic-years", body));
+export const updateAcademicYear = (id: string, body: YearPatch) =>
+  call<ApiAcademicYear>(apiClient.patch(`/academic-years/${id}`, body));
 export const makeYearCurrent = (id: string) =>
   call<ApiAcademicYear>(apiClient.post(`/academic-years/${id}/make-current`));
 

@@ -1,3 +1,4 @@
+import type { BriefDay } from "@/api/services/calendarService";
 import type {
   ApiRoutineEntry,
   ApiSubstitution,
@@ -105,6 +106,8 @@ export const isTeaching = (p: TodayPeriod) => p.kind === "own" || p.kind === "co
  * Combined classes (same `combine_id`) collapse to one row.
  */
 export function buildDay(week: ApiWeek, date: string): TodayPeriod[] {
+  // Holidays and closures in the published calendar hide the routine.
+  if (closedDay(week, date)) return [];
   const weekday = weekdayOf(date);
   const myId = week.of.id;
   const changes = week.changes.filter((c) => c.on_date === date);
@@ -161,6 +164,16 @@ export function buildDay(week: ApiWeek, date: string): TodayPeriod[] {
   return [...groups.values()].sort(
     (a, b) => a.startsAt - b.startsAt || a.sectionLabels[0].localeCompare(b.sectionLabels[0])
   );
+}
+
+/**
+ * The calendar day that closes `date` for staff (holiday, vacation, closure),
+ * from the next 14 days `/me/routine` carries. Dates outside a published
+ * year fall back to the weekly routine.
+ */
+export function closedDay(week: ApiWeek, date: string): BriefDay | undefined {
+  const day = week.calendar?.find((d) => d.date === date);
+  return day && day.in_year && !day.is_school_day && !day.weekend ? day : undefined;
 }
 
 export type DayState = {

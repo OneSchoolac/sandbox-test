@@ -1,3 +1,4 @@
+import type { DateSettings } from "@/lib/dates";
 // Mirrors the backend `Role` and `Permission` enums
 // (oneschool-dashboard-backend/src/application/auth/permissions.py).
 // Check in review that the two lists match until the repos share a generated file.
@@ -16,6 +17,7 @@ export type Permission =
   | "institutes:manage"
   | "form_templates:manage"
   | "subjects_directory:manage"
+  | "holiday_templates:manage"
   | "payments:manage"
   | "support:impersonate"
   // Institute
@@ -34,6 +36,7 @@ export type Permission =
   | "classes_subjects:read"
   | "classes_subjects:manage"
   | "routine:read"
+  | "calendar:read"
   | "attendance:record"
   | "attendance:read"
   | "exams:read"
@@ -102,4 +105,6 @@ export type Me = {
   permissions: Permission[];
   features: Features | null;
   seats?: Seats;
+  /** How the active institute shows dates (D12); absent for the Owner. */
+  date_settings?: DateSettings;
 };

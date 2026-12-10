@@ -1,4 +1,5 @@
 import {
+  IconCalendarEvent,
   IconCalendarWeek,
   IconChartBar,
   IconClipboardCheck,
@@ -32,6 +33,12 @@ export const studentConsole: ConsoleConfig = {
           icon: IconCalendarWeek,
           to: "/routines",
           requires: "routine:read",
+        },
+        {
+          title: "School calendar",
+          icon: IconCalendarEvent,
+          to: "/my-calendar",
+          requires: "calendar:read",
         },
         { title: "Notices", icon: IconSpeakerphone, requires: "notices:read" },
       ],

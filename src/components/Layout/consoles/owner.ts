@@ -1,6 +1,7 @@
 import {
   IconBook2,
   IconBuilding,
+  IconCalendarEvent,
   IconFileText,
   IconUser,
   IconWallet,
@@ -31,6 +32,7 @@ export const ownerConsole: ConsoleConfig = {
           to: "/admission-forms",
         },
         { title: "Subjects Directory", icon: IconBook2, to: "/subjects" },
+        { title: "Holiday lists", icon: IconCalendarEvent, to: "/holiday-templates" },
         {
           title: "Payments",
           icon: IconWallet,

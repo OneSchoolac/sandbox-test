@@ -38,7 +38,9 @@ export function navFor(
     .map((group) => ({
       ...group,
       items: group.items.filter(
-        (item) => !item.requires || allowed.has(item.requires)
+        (item) =>
+          (!item.requires || allowed.has(item.requires)) &&
+          (!item.teachingOnly || !!me?.teaches)
       ),
     }))
     .filter((group) => group.items.length > 0);

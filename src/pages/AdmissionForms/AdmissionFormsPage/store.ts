@@ -18,7 +18,11 @@ import type {
 import { useMemo } from "react";
 import { toast } from "react-toastify";
 import { defaultSettings } from "./data";
-import { blankSections, boardTemplateSections } from "./templates";
+import {
+  blankSections,
+  boardTemplateSections,
+  levelSettings,
+} from "./templates";
 
 // Owner admission form templates API (docs/db-design/03) behind the names the
 // mock store had. The builder edits the cached draft optimistically and saves
@@ -195,6 +199,7 @@ export const useCreateForm = () =>
       level: FormLevel;
       source: NewFormSource;
       copyFromId?: string;
+      versionShift?: boolean;
     }) =>
       api.createForm({
         name: input.name,
@@ -204,9 +209,11 @@ export const useCreateForm = () =>
           : {
               sections:
                 input.source === "board"
-                  ? boardTemplateSections(input.level)
+                  ? boardTemplateSections(input.level, {
+                      versionShift: input.versionShift,
+                    })
                   : blankSections(),
-              settings: defaultSettings,
+              settings: levelSettings(input.level),
             }),
       }),
     invalidate: () => formKeys(),

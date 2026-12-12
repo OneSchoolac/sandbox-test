@@ -85,7 +85,13 @@ export type FormSectionDef = {
   fields: FormFieldDef[];
 };
 
-export type FormLevel = "primary" | "school" | "college" | "school-college";
+export type FormLevel =
+  | "primary"
+  | "school"
+  | "college"
+  | "school-college"
+  | "madrasah"
+  | "english-medium";
 
 export type FormStatus = "draft" | "published" | "archived";
 

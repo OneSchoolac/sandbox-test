@@ -8,6 +8,7 @@ export const PUBLIC_ROUTES = [
   "/check-result",
   "/confirm-email",
   "/register",
+  "/apply",
 ];
 
 // Public routes a signed-in person may still open: a signed-in teacher must be
@@ -16,7 +17,12 @@ export const PUBLIC_ROUTES_ALLOW_SIGNED_IN = [
   "/set-password",
   "/join",
   "/confirm-email",
+  // Staff open their own institute's form to test it while signed in.
+  "/apply",
 ];
+
+// Public admission pages (pilot D2/D9) with their own parent-facing shell.
+export const APPLICANT_ROUTES = ["/apply"];
 
 export const matchesRoute = (pathname: string, routes: string[]) =>
   routes.some(

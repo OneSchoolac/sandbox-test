@@ -22,6 +22,8 @@ export type ConsoleNavItem = {
   /** Hidden unless `me.permissions` has it (docs/auth/06). Staff see the Admin
    * console minus what they can't open. */
   requires?: Permission;
+  /** Shown only to an admin who also teaches (`me.teaches`). */
+  teachingOnly?: boolean;
 };
 
 export type ConsoleNavGroup = {

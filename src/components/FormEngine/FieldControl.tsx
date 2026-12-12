@@ -13,7 +13,7 @@ import type { FormFieldDef, Locale } from "@/types/formBuilder";
 import { IconPaperclip, IconPhoto } from "@tabler/icons-react";
 import type { AnswerValue } from "./answers";
 import { fieldTypes } from "./fieldTypes";
-import { localize } from "./utils";
+import { isNumberLike, localize, shrinkPhoto, toAsciiDigits } from "./utils";
 
 type FieldControlProps = {
   field: FormFieldDef;
@@ -165,7 +165,14 @@ export function FieldControl({
             type="file"
             accept={accept}
             className="sr-only"
-            onChange={(event) => onChange(event.target.files?.[0] ?? null)}
+            onChange={async (event) => {
+              const picked = event.target.files?.[0] ?? null;
+              onChange(
+                picked && field.type === "photo"
+                  ? await shrinkPhoto(picked)
+                  : picked
+              );
+            }}
           />
         </label>
       );
@@ -180,9 +187,12 @@ export function FieldControl({
           value={text}
           placeholder={placeholder}
           maxLength={field.validation?.maxLength}
-          onChange={(event) =>
-            onChange(event.target.value.slice(0, field.validation?.maxLength))
-          }
+          onChange={(event) => {
+            const typed = isNumberLike(field)
+              ? toAsciiDigits(event.target.value)
+              : event.target.value;
+            onChange(typed.slice(0, field.validation?.maxLength));
+          }}
           className="h-11"
         />
       );

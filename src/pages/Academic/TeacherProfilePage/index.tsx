@@ -17,6 +17,7 @@ import {
   type TeacherDialog,
 } from "../shared/teachers/TeacherDialogs";
 import { useDialogState } from "../shared/useDialogState";
+import { AdminLinkCard } from "./components/AdminLinkCard";
 import { LoginsTab } from "./components/LoginsTab";
 import {
   AssignedSubjectsCard,
@@ -124,7 +125,7 @@ export default function TeacherProfilePage() {
       {tab === "service" && (
         <ServiceTab detail={detail.data} structure={structure} />
       )}
-      {tab === "logins" && <LoginsTab teacher={teacher} />}
+      {tab === "logins" && <div className="flex flex-col gap-6">{can("teachers:manage") && teacher.employment_status === "active" && <AdminLinkCard teacher={teacher} />}<LoginsTab teacher={teacher} /></div>}
 
       <TeacherDialogs state={dialogs} structure={structure} />
     </Page>

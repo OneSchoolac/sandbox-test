@@ -353,7 +353,10 @@ export type ApiStudentNote = {
 export type ApiResultRow = {
   exam_id: string;
   exam_name: string;
+  exam_type: "annual" | "half_yearly" | "term" | "test" | "model_test" | null;
+  exam_starts_on: string | null;
   academic_year_id: string;
+  /** When this paper's class was published (results publish per class). */
   published_at: string | null;
   class_section_id: string;
   class_section_name: string;
@@ -361,7 +364,12 @@ export type ApiResultRow = {
   subject_code: string;
   subject_name: string;
   marks_obtained: number | null;
+  full_marks: number;
+  pass_mark: number;
+  entry_status: "entered" | "absent" | "exempt" | "pending";
+  outcome: "pass" | "fail" | "absent" | "exempt" | "pending";
   grade: string | null;
+  grade_point: number | null;
 };
 
 export type StudentListParams = {
@@ -511,6 +519,8 @@ export type ApiTeacher = {
   department_ids: string[];
   account: {
     membership_id: string;
+    /** "admin" when an admin who also teaches is linked (owner decision 2026-12-12). */
+    role?: "admin" | "teacher" | null;
     status: "invited" | "active" | "disabled" | null;
     email: string | null;
     last_login_at: string | null;
@@ -744,6 +754,9 @@ export const attachTeacherDocument = (
   body: { file_id: string; title: string; detail?: string | null }
 ) =>
   call<{ file_id: string }>(apiClient.post(`/teachers/${id}/documents`, body));
+/** Link an admin's login to this teacher profile (null unlinks): a principal who teaches. */
+export const linkTeacherAdmin = (id: string, membershipId: string | null) =>
+  call<unknown>(apiClient.put(`/teachers/${id}/admin-link`, { membership_id: membershipId }));
 export const createTeacherAccount = (id: string, email: string) =>
   call<{ teacher_profile_id: string; account: ApiUser }>(
     apiClient.post(`/teachers/${id}/account`, { email, send_link: true })

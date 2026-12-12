@@ -49,7 +49,8 @@ export type Permission =
   | "admissions:read"
   | "admissions:update"
   | "notices:read"
-  | "notices:publish";
+  | "notices:publish"
+  | "messages:send";
 
 export type MembershipReason =
   | "membership_disabled"
@@ -103,6 +104,8 @@ export type Me = {
   memberships: MeMembership[];
   active_membership_id: string;
   permissions: Permission[];
+  /** Admin whose login is linked to a teacher profile: the Admin console adds "My teaching". */
+  teaches?: boolean;
   features: Features | null;
   seats?: Seats;
   /** How the active institute shows dates (D12); absent for the Owner. */

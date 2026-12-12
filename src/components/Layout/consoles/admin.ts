@@ -10,11 +10,13 @@ import {
   IconFileText,
   IconInbox,
   IconLayoutDashboard,
+  IconMessage2,
   IconPresentation,
   IconSchool,
   IconSettings,
   IconSpeakerphone,
   IconUsers,
+  IconUsersGroup,
 } from "@tabler/icons-react";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import type { ConsoleConfig } from "./type";
@@ -47,12 +49,18 @@ export const adminConsole: ConsoleConfig = {
       { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
       { title: "Result", icon: IconAward, requires: "results:read" },
     ] },
+    // An admin who also teaches (owner decision 2026-12-12): their own classes and papers.
+    { label: "My teaching", items: [
+      { title: "My classes", icon: IconUsersGroup, to: "/my-classes", requires: "classes_subjects:read", teachingOnly: true },
+      { title: "Marks entry", icon: IconAward, to: "/results", requires: "marks:enter", teachingOnly: true },
+    ] },
     { label: "Admission", items: [
       { title: "Forms", icon: IconFileText, to: "/applications/forms", requires: "admission_forms:manage" },
       { title: "Admission Management", icon: IconInbox, to: "/applications/overview", requires: "admissions:read" },
     ] },
     { label: "Communication", items: [
       { title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" },
+      { title: "Messages", icon: IconMessage2, to: "/messages", requires: "messages:send" },
       { title: "Reports & Analytics", icon: IconChartBar, requires: "reports:read" },
     ] },
     { label: "Administration", items: [

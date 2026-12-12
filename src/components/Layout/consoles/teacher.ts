@@ -5,6 +5,7 @@ import {
   IconFileText,
   IconClipboardCheck,
   IconLayoutDashboard,
+  IconMessage2,
   IconSpeakerphone,
   IconUsersGroup,
 } from "@tabler/icons-react";
@@ -35,7 +36,10 @@ export const teacherConsole: ConsoleConfig = {
     },
     {
       label: "Communication",
-      items: [{ title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" }],
+      items: [
+        { title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" },
+        { title: "Messages", icon: IconMessage2, to: "/messages", requires: "messages:send" },
+      ],
     },
   ],
   accountPath: "/account",

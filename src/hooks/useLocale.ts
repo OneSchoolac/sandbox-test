@@ -40,3 +40,22 @@ export const useLocale = () => useSyncExternalStore(subscribe, () => locale);
 export function useCopy<T>(copy: Record<Locale, T>): T {
   return copy[useLocale()];
 }
+
+/** Whether the person picked a language themselves (then a page's default
+ * language must not override it). */
+export function hasChosenLocale() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Show `next` for this visit without remembering it, unless the person
+ * already picked a language (a form's default language, pilot D7). */
+export function suggestLocale(next: Locale) {
+  if (hasChosenLocale() || locale === next) return;
+  locale = next;
+  document.documentElement.lang = next;
+  listeners.forEach((listener) => listener());
+}

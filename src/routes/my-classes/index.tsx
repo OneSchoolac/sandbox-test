@@ -5,7 +5,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 export const Route = createFileRoute("/my-classes/")({
   beforeLoad: ({ context }) => {
     requirePermission(context.me, "classes_subjects:read");
-    if (context.me?.role !== "teacher") throw notFound();
+    // Teachers, and admins who also teach (owner decision 2026-12-12).
+    if (context.me?.role !== "teacher" && !context.me?.teaches) throw notFound();
   },
   component: MyClassesPage,
 });

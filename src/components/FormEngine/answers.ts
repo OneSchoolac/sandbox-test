@@ -1,4 +1,4 @@
-import type { FormFieldDef } from "@/types/formBuilder";
+import type { FormFieldDef, Locale } from "@/types/formBuilder";
 import { z } from "zod";
 
 export type AnswerValue = string | string[] | boolean | File | null;
@@ -53,35 +53,62 @@ export function isFieldVisible(
   }
 }
 
-const REQUIRED = "Required";
+/** Applicant-facing messages; the form's own `patternMessage` stays as written. */
+const MESSAGES = {
+  en: {
+    required: "Required",
+    atLeast: (n: number) => `At least ${n} characters`,
+    atMost: (n: number) => `At most ${n} characters`,
+    email: "Enter a valid email address",
+    mobile: "Enter a Bangladeshi mobile number",
+    number: "Enter a number",
+    format: "Check the format",
+    between: (min: string, max: string) =>
+      `Enter a value between ${min} and ${max}`,
+    date: "Enter a valid date",
+    option: "Choose one of the options",
+    chooseOne: "Choose at least one",
+    fileSize: (mb: number) => `Must be ${mb} MB or smaller`,
+    fileType: "This file type isn’t accepted",
+  },
+  bn: {
+    required: "আবশ্যক",
+    atLeast: (n: number) => `কমপক্ষে ${n} অক্ষর`,
+    atMost: (n: number) => `সর্বোচ্চ ${n} অক্ষর`,
+    email: "সঠিক ইমেইল ঠিকানা লিখুন",
+    mobile: "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন",
+    number: "একটি সংখ্যা লিখুন",
+    format: "ফরম্যাট ঠিক করুন",
+    between: (min: string, max: string) => `${min} থেকে ${max} এর মধ্যে লিখুন`,
+    date: "সঠিক তারিখ দিন",
+    option: "একটি অপশন বেছে নিন",
+    chooseOne: "অন্তত একটি বেছে নিন",
+    fileSize: (mb: number) => `ফাইল ${mb} MB বা তার কম হতে হবে`,
+    fileType: "এই ধরনের ফাইল গ্রহণযোগ্য নয়",
+  },
+};
+type Messages = (typeof MESSAGES)["en"];
 
-function textSchema(field: FormFieldDef) {
+function textSchema(field: FormFieldDef, m: Messages) {
   const rules = field.validation ?? {};
   let schema = z.string().trim();
   if (rules.minLength) {
-    schema = schema.min(
-      rules.minLength,
-      `At least ${rules.minLength} characters`
-    );
+    schema = schema.min(rules.minLength, m.atLeast(rules.minLength));
   }
   if (rules.maxLength) {
-    schema = schema.max(
-      rules.maxLength,
-      `At most ${rules.maxLength} characters`
-    );
+    schema = schema.max(rules.maxLength, m.atMost(rules.maxLength));
   }
-  if (field.type === "email")
-    schema = schema.email("Enter a valid email address");
+  if (field.type === "email") schema = schema.email(m.email);
   if (field.type === "phone") {
-    schema = schema.regex(MOBILE_PATTERN, "Enter a Bangladeshi mobile number");
+    schema = schema.regex(MOBILE_PATTERN, m.mobile);
   }
   if (field.type === "number") {
-    schema = schema.regex(NUMBER_PATTERN, "Enter a number");
+    schema = schema.regex(NUMBER_PATTERN, m.number);
   }
   if (rules.pattern) {
     schema = schema.regex(
       new RegExp(rules.pattern),
-      rules.patternMessage ?? "Check the format"
+      rules.patternMessage ?? m.format
     );
   }
 
@@ -98,36 +125,33 @@ function textSchema(field: FormFieldDef) {
           (rules.max === undefined || n <= rules.max)
         );
       },
-      `Enter a value between ${rules.min ?? "−∞"} and ${rules.max ?? "∞"}`
+      m.between(String(rules.min ?? "−∞"), String(rules.max ?? "∞"))
     );
   }
   if (field.type === "date") {
     refined = schema.refine(
       (value) => !value || !Number.isNaN(Date.parse(value)),
-      "Enter a valid date"
+      m.date
     );
   }
   if (field.type === "dropdown" || field.type === "radio") {
     const allowed = new Set(field.options?.map((option) => option.value));
-    refined = schema.refine(
-      (value) => !value || allowed.has(value),
-      "Choose one of the options"
-    );
+    refined = schema.refine((value) => !value || allowed.has(value), m.option);
   }
 
   return field.required
-    ? z.string().trim().min(1, REQUIRED).pipe(refined)
+    ? z.string().trim().min(1, m.required).pipe(refined)
     : z.literal("").or(refined);
 }
 
-function fileSchema(field: FormFieldDef) {
+function fileSchema(field: FormFieldDef, m: Messages) {
   const { maxSizeMB, accept } = field.validation ?? {};
   return z
     .custom<File | null>((value) => value === null || value instanceof File)
-    .refine((value) => !field.required || value instanceof File, REQUIRED)
+    .refine((value) => !field.required || value instanceof File, m.required)
     .refine(
       (value) => !value || !maxSizeMB || value.size <= maxSizeMB * 1024 * 1024,
-      `Must be ${maxSizeMB} MB or smaller`
+      m.fileSize(maxSizeMB ?? 0)
     )
     .refine(
       (value) =>
@@ -139,33 +163,42 @@ function fileSchema(field: FormFieldDef) {
             : value.type === type ||
               (type.endsWith("/*") && value.type.startsWith(type.slice(0, -1)))
         ),
-      "This file type isn’t accepted"
+      m.fileType
     );
 }
 
 /** Zod schema for one field's answer. */
-export function fieldSchema(field: FormFieldDef): z.ZodTypeAny {
+export function fieldSchema(
+  field: FormFieldDef,
+  locale: Locale = "en"
+): z.ZodTypeAny {
+  const m = MESSAGES[locale];
   switch (field.type) {
     case "checkbox":
       if (field.multiple) {
         const list = z.array(z.string());
-        return field.required ? list.min(1, "Choose at least one") : list;
+        return field.required ? list.min(1, m.chooseOne) : list;
       }
       return field.required
-        ? z.boolean().refine((value) => value, REQUIRED)
+        ? z.boolean().refine((value) => value, m.required)
         : z.boolean();
     case "photo":
     case "file":
-      return fileSchema(field);
+      return fileSchema(field, m);
     default:
-      return textSchema(field);
+      return textSchema(field, m);
   }
 }
 
 /** Schema for the given (visible) fields, keyed by answer key. */
-export const buildAnswerSchema = (fields: FormFieldDef[]) =>
+export const buildAnswerSchema = (
+  fields: FormFieldDef[],
+  locale: Locale = "en"
+) =>
   z.object(
-    Object.fromEntries(fields.map((field) => [field.key, fieldSchema(field)]))
+    Object.fromEntries(
+      fields.map((field) => [field.key, fieldSchema(field, locale)])
+    )
   );
 
 export function emptyAnswer(field: FormFieldDef): AnswerValue {

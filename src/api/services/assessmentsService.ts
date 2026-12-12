@@ -24,10 +24,22 @@ export type ExamListRow = {
   status: ExamStatus;
   phase: ExamPhase;
   published_at: string | null;
-  class_levels: { id: string; name: string; section_scope?: "all" | "selected" }[];
+  class_levels: { id: string; name: string; section_scope?: "all" | "selected"; published_at?: string | null }[];
   class_section_count: number;
+  /** Classes whose results are out (per-class publishing, 2026-12-12). */
+  published_class_count: number;
   subject_count: number;
   marks_entry: ExamProgress | null;
+};
+
+export type ClassResultProgress = {
+  entered: number;
+  total: number;
+  percent: number;
+  pending_required: number;
+  unsubmitted_required: number;
+  papers: number;
+  ready: boolean;
 };
 
 export type ExamClass = {
@@ -35,6 +47,9 @@ export type ExamClass = {
   class_level_name: string;
   section_scope: "all" | "selected";
   sections: { id: string; name: string }[];
+  published_at: string | null;
+  /** null before marks entry opens. */
+  result: ClassResultProgress | null;
 };
 
 export type ExamRule = {
@@ -361,7 +376,51 @@ export const getGradeBands = () => call<GradeBands>(apiClient.get("/exams/grade-
 export const getPublishedResults = (examId: string, params: { class_section_id?: string; subject_id?: string; q?: string; outcome?: "pass" | "fail" | "absent" | "exempt"; page?: number; page_size?: number }) =>
   call<PublishedResults>(apiClient.get(`/exams/${examId}/results`, { params }));
 export const remindTeachers = (id: string) => call<{ message_count: number; recipients: unknown[]; unassigned_papers: number; next_allowed_at: string }>(apiClient.post(`/exams/${id}/reminders`, {}));
-export const publishResults = (id: string) => call<ExamDetail>(apiClient.post(`/exams/${id}/publish-results`));
+export type MessageChannel = "sms" | "whatsapp" | "email";
+export type PublishNotify = { notify: boolean; channels: MessageChannel[]; language: "en" | "bn" };
+export type PublishNotice =
+  | { sent: true; message_id: string; unreachable: number; quota_ok: boolean; stats: { queued: number; skipped: number } }
+  | { sent: false; error: string; message: string };
+export type PublishResponse = ExamDetail & { notice?: PublishNotice };
+export const publishResults = (id: string, notify?: PublishNotify) =>
+  call<PublishResponse>(apiClient.post(`/exams/${id}/publish-results`, notify ?? null));
+export const publishClassResults = (id: string, classLevelId: string, notify?: PublishNotify) =>
+  call<PublishResponse>(apiClient.post(`/exams/${id}/classes/${classLevelId}/publish-results`, notify ?? null));
+
+export type TabulationCell = {
+  marks_obtained: number | null;
+  parts: MarkParts | null;
+  entry_status: MarkEntryStatus;
+  passed: boolean | null;
+  grade: string | null;
+  grade_point: number | null;
+};
+export type TabulationRow = {
+  student_id: string;
+  name: string;
+  admission_number: string | null;
+  class_section_id: string;
+  class_section_name: string;
+  roll_number: number | null;
+  marks: Record<string, TabulationCell>;
+  total_obtained: number;
+  total_full: number;
+  percent: number | null;
+  failed_subjects: number;
+  pending_subjects: number;
+  outcome: "pass" | "fail" | "pending";
+};
+export type Tabulation = {
+  exam_id: string;
+  class_level_id: string;
+  published_at: string | null;
+  sections: { id: string; name: string }[];
+  subjects: { id: string; code: string; name: string; full_marks: number; pass_mark: number }[];
+  items: TabulationRow[];
+  summary: { students: number; pass: number; fail: number; pending: number; average_percent: number | null; highest_percent: number | null };
+};
+export const getTabulation = (examId: string, classLevelId: string, classSectionId?: string) =>
+  call<Tabulation>(apiClient.get(`/exams/${examId}/classes/${classLevelId}/tabulation`, { params: { class_section_id: classSectionId } }));
 
 const paperPath = (examId: string, sectionId: string, subjectId: string) => `/exams/${examId}/sections/${sectionId}/subjects/${subjectId}`;
 export type TeacherPaperParams = {

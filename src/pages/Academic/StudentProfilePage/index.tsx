@@ -24,6 +24,7 @@ import {
 } from "../shared/students/StudentDialogs";
 import { useDialogState } from "../shared/useDialogState";
 import { ResultsCard } from "./components/ResultCards";
+import { ResultsHistory } from "./components/ResultsHistory";
 import {
   AccountsCard,
   RollHistoryCard,
@@ -56,6 +57,7 @@ export default function StudentProfilePage() {
   const [activeTab, setActiveTab] = useState(routeSearch.tab ?? "Overview");
   const enabledTabs = [
     "Overview",
+    ...(can("results:read") ? ["Results"] : []),
     "Documents",
     ...(can("student_notes:read") ? ["Notes"] : []),
   ];
@@ -203,6 +205,7 @@ export default function StudentProfilePage() {
           </div>
         </div>
       ) : null}
+      {activeTab === "Results" && can("results:read") ? <ResultsHistory results={results} /> : null}
       {activeTab === "Documents" ? (
         <StudentDocuments studentId={studentId} canManage={canManage} />
       ) : null}

@@ -1,3 +1,4 @@
+import { CheckboxField } from "@/components/CheckboxField";
 import { ChoiceCards, type ChoiceOption } from "@/components/ChoiceCards";
 import Button from "@/components/common/Button";
 import { FormField } from "@/components/common/Form/context";
@@ -19,6 +20,7 @@ const newFormSchema = z
     source: z.enum(["blank", "copy", "board"]),
     copyFromId: z.string(),
     level: z.enum(levels),
+    versionShift: z.boolean(),
   })
   .refine((values) => values.source !== "copy" || values.copyFromId, {
     path: ["copyFromId"],
@@ -41,7 +43,7 @@ const sourceOptions: ChoiceOption<NewFormSource>[] = [
   {
     value: "board",
     title: "Board template",
-    description: "Fields used by most Bangladeshi schools",
+    description: "Fields most Bangladeshi institutes of the level ask for",
   },
 ];
 
@@ -73,6 +75,7 @@ export function NewFormDialog({
       source: "blank",
       copyFromId: "",
       level: "school",
+      versionShift: false,
     },
   });
   const source = form.watch("source");
@@ -140,6 +143,20 @@ export function NewFormDialog({
             label="Level"
             options={levelOptions}
           />
+          {source === "board" && (
+            <FormField
+              control={form.control}
+              name="versionShift"
+              render={({ field }) => (
+                <CheckboxField
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  label="Ask for version and shift"
+                  description="For institutes that run Bangla and English versions or morning and day shifts."
+                />
+              )}
+            />
+          )}
         </div>
       </FormProvider>
     </DialogShell>

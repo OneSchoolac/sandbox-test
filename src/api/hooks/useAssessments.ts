@@ -12,7 +12,15 @@ export const assessmentKeys = {
   marks: (examId: string, sectionId: string, subjectId: string) => ["assessments", "marks", examId, sectionId, subjectId] as const,
   gradeBands: ["assessments", "grade-bands"] as const,
   results: (examId: string, params: object) => ["assessments", "results", examId, params] as const,
+  tabulation: (examId: string, classLevelId: string, sectionId: string) => ["assessments", "tabulation", examId, classLevelId, sectionId] as const,
 };
+
+export const useTabulation = (examId: string, classLevelId: string | null, sectionId: string) => useQuery({
+  queryKey: assessmentKeys.tabulation(examId, classLevelId ?? "none", sectionId),
+  queryFn: () => api.getTabulation(examId, classLevelId!, sectionId || undefined),
+  enabled: !!classLevelId,
+  placeholderData: keepPreviousData,
+});
 
 export const useExams = (params: Parameters<typeof api.listExams>[0]) => useQuery({
   queryKey: assessmentKeys.list(params), queryFn: () => api.listExams(params), placeholderData: keepPreviousData,
@@ -66,7 +74,14 @@ export const useDuplicateExam = () => useExamMutation(({ id, academicYearId }: {
 });
 export const useOpenMarksEntry = () => useExamMutation(api.openMarksEntry, "Marks entry opened");
 export const useRemindTeachers = () => useExamMutation(api.remindTeachers, (data) => `${data.message_count} reminder message${data.message_count === 1 ? "" : "s"} queued`);
-export const usePublishResults = () => useExamMutation(api.publishResults, "Results published");
+const publishedToast = (data: api.PublishResponse) => {
+  const notice = data.notice;
+  if (!notice) return "Results published";
+  if (!notice.sent) return `Results published. Result SMS not sent: ${notice.message}`;
+  return `Results published. ${notice.stats.queued} result message${notice.stats.queued === 1 ? "" : "s"} queued${notice.quota_ok ? "" : " (SMS quota used up; email only)"}`;
+};
+export const usePublishResults = () => useExamMutation(({ id, notify }: { id: string; notify?: api.PublishNotify }) => api.publishResults(id, notify), publishedToast);
+export const usePublishClassResults = () => useExamMutation(({ id, classLevelId, notify }: { id: string; classLevelId: string; notify?: api.PublishNotify }) => api.publishClassResults(id, classLevelId, notify), publishedToast);
 export const useSaveMarks = () => {
   const client = useQueryClient();
   return useMutation({

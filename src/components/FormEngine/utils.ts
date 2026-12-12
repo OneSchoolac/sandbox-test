@@ -75,3 +75,45 @@ export const cloneSections = (sections: FormSectionDef[]): FormSectionDef[] =>
       })),
     })),
   }));
+
+const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/** "০১৭১১" → "01711": parents often type on a Bangla keyboard (pilot D6). */
+export const toAsciiDigits = (value: string) =>
+  value.replace(/[০-৯]/g, (digit) => String(BANGLA_DIGITS.indexOf(digit)));
+
+/** Fields whose answer is a number, phone, date or patterned code. */
+export const isNumberLike = (field: FormFieldDef) =>
+  field.type === "number" ||
+  field.type === "phone" ||
+  !!field.validation?.pattern;
+
+/**
+ * Shrinks a phone photo to at most `maxSide` px (JPEG) before upload, so a
+ * 5 MB camera picture fits the 2 MB limit on slow mobile data (pilot D3).
+ * Small images and anything the browser can't decode are returned as they are.
+ */
+export async function shrinkPhoto(file: File, maxSide = 600): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= 512 * 1024) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.fillStyle = "white"; // PNG transparency becomes white, not black
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85)
+    );
+    if (!blob) return file;
+    const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([blob], name, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}

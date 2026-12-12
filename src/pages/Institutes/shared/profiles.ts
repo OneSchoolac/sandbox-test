@@ -6,6 +6,8 @@ export const instituteTypeLabels: Record<InstituteType, string> = {
   school: "School",
   college: "College",
   "school-college": "School & College",
+  madrasah: "Madrasah (Aliya)",
+  "english-medium": "English medium",
 };
 
 export const featureMeta: Record<

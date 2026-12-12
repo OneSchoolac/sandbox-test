@@ -2,6 +2,7 @@
 // failures throw `ApiError` (see `call`). Shapes mirror the backend services in
 // `oneschool-dashboard-backend/src/application/services/platform/`.
 import type { FormSectionDef, FormSettings, FormLevel } from "@/types/formBuilder";
+import type { InstituteType } from "@/pages/Institutes/InstitutesPage/type";
 import { apiClient } from "../clients/apiClient";
 import { isAxiosError } from "axios";
 import { call, toApiError } from "./identityService";
@@ -116,7 +117,7 @@ export type ApiInstituteRow = {
 };
 
 export type ApiInstitute = ApiInstituteRow & {
-  type: "school" | "college" | "school-college";
+  type: InstituteType;
   address: string | null;
   principal: string | null;
   principal_phone: string | null;

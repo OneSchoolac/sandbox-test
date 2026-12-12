@@ -6,7 +6,7 @@ import type {
   FormSettings,
   Locale,
 } from "@/types/formBuilder";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   buildAnswerSchema,
@@ -27,7 +27,29 @@ type FormRendererProps = {
   header?: React.ReactNode;
   /** Label of the final button. */
   completeLabel?: string;
+  /** Disables the final button while the answers are being sent. */
+  submitting?: boolean;
+  /** Field errors from the server ({ answer key: message }); the form jumps to
+   * the first step that has one. Pass a new object to show them again. */
+  serverErrors?: Record<string, string>;
   onComplete: (answers: Answers) => void;
+};
+
+const COPY = {
+  en: {
+    next: "Next",
+    back: "Back",
+    step: (n: number, of: number) => `Step ${n} of ${of}`,
+    submit: "Submit application",
+    sending: "Sending…",
+  },
+  bn: {
+    next: "পরবর্তী",
+    back: "পেছনে",
+    step: (n: number, of: number) => `ধাপ ${n} / ${of}`,
+    submit: "আবেদন জমা দিন",
+    sending: "পাঠানো হচ্ছে…",
+  },
 };
 
 /**
@@ -41,9 +63,12 @@ export function FormRenderer({
   context,
   locale = "en",
   header,
-  completeLabel = "Submit application",
+  completeLabel,
+  submitting = false,
+  serverErrors,
   onComplete,
 }: FormRendererProps) {
+  const copy = COPY[locale];
   const formId = useId();
   const stepped = settings.layout === "steps" && sections.length > 1;
   const [step, setStep] = useState(0);
@@ -62,7 +87,9 @@ export function FormRenderer({
   const validatePage = () => {
     const fields = visible(pageSections.flatMap((section) => section.fields));
     form.clearErrors();
-    const result = buildAnswerSchema(fields).safeParse(form.getValues());
+    const result = buildAnswerSchema(fields, locale).safeParse(
+      form.getValues()
+    );
     if (result.success) return true;
     for (const issue of result.error.issues) {
       form.setError(String(issue.path[0]), { message: issue.message });
@@ -87,6 +114,21 @@ export function FormRenderer({
   };
 
   const isLast = !stepped || step === sections.length - 1;
+
+  // Server-side field errors: show them and open the step that holds the first.
+  useEffect(() => {
+    if (!serverErrors) return;
+    const keys = Object.keys(serverErrors);
+    if (!keys.length) return;
+    const target = sections.findIndex((section) =>
+      section.fields.some((field) => keys.includes(field.key))
+    );
+    if (stepped && target >= 0) {
+      setStep(target);
+      setReached((value) => Math.max(value, target));
+    }
+    for (const key of keys) form.setError(key, { message: serverErrors[key] });
+  }, [serverErrors, sections, stepped, form]);
 
   return (
     <form
@@ -198,7 +240,7 @@ export function FormRenderer({
       <div className="flex items-center gap-3 border-t px-5 py-4">
         {stepped && (
           <p className="text-muted-foreground flex-1 text-sm">
-            Step {step + 1} of {sections.length}
+            {copy.step(step + 1, sections.length)}
           </p>
         )}
         <div className="ml-auto flex gap-2">
@@ -210,11 +252,15 @@ export function FormRenderer({
               disabled={step === 0}
               onClick={() => setStep((value) => value - 1)}
             >
-              Back
+              {copy.back}
             </Button>
           )}
-          <Button type="submit" size="lg">
-            {isLast ? completeLabel : "Next"}
+          <Button type="submit" size="lg" disabled={isLast && submitting}>
+            {!isLast
+              ? copy.next
+              : submitting
+                ? copy.sending
+                : (completeLabel ?? copy.submit)}
           </Button>
         </div>
       </div>

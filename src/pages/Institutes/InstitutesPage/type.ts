@@ -30,7 +30,12 @@ export type Institute = {
   subscriptionOn: boolean;
 };
 
-export type InstituteType = "school" | "college" | "school-college";
+export type InstituteType =
+  | "school"
+  | "college"
+  | "school-college"
+  | "madrasah"
+  | "english-medium";
 
 export type InstituteFeature =
   | "admission"

@@ -1,7 +1,12 @@
 import { AuthContext } from "@/context/AuthProvider";
-import { matchesRoute, PUBLIC_ROUTES } from "@/utils/settings";
+import {
+  APPLICANT_ROUTES,
+  matchesRoute,
+  PUBLIC_ROUTES,
+} from "@/utils/settings";
 import { useLocation } from "@tanstack/react-router";
 import { useContext, type FC } from "react";
+import ApplicantLayout from "./ApplicantLayout";
 import PrivateLayout from "./PrivateLayout";
 import PublicLayout from "./PublicLayout";
 
@@ -15,6 +20,9 @@ const Layout: FC<LayoutProps> = ({ children }) => {
   const { isAuthenticated } = useContext(AuthContext);
   const { pathname } = useLocation();
 
+  if (matchesRoute(pathname, APPLICANT_ROUTES)) {
+    return <ApplicantLayout>{children}</ApplicantLayout>;
+  }
   return isAuthenticated && !matchesRoute(pathname, PUBLIC_ROUTES) ? (
     <PrivateLayout>{children}</PrivateLayout>
   ) : (

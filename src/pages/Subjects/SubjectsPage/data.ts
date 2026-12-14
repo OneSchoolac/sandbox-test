@@ -1,15 +1,17 @@
-import type { Subject, SubjectGroup, SubjectLevel, SubjectType } from "./type";
+import type { Subject, SubjectCurriculum, SubjectGroup, SubjectLevel, SubjectType } from "./type";
 
 // Mock data from Figma "03 · Subjects Directory" (nodes 34:9133 – 35:11784).
 // The list lives in ./store.ts so add / edit / remove / import persist in a session.
 
 export const levelLabels: Record<SubjectLevel, string> = {
+  "pre-primary": "Pre-primary",
   primary: "Primary",
   secondary: "Secondary",
   "higher-secondary": "Higher Secondary",
 };
 
 export const levelBreakdownLabels: Record<SubjectLevel, string> = {
+  "pre-primary": "Pre-primary (Play – KG)",
   primary: "Primary (Class 1–5)",
   secondary: "Secondary (Class 6–10)",
   "higher-secondary": "Higher Secondary (HSC)",
@@ -20,6 +22,14 @@ export const groupLabels: Record<SubjectGroup, string> = {
   science: "Science",
   business: "Business",
   humanities: "Humanities",
+  general: "General (madrasah)",
+  mujabbid: "Mujabbid (madrasah)",
+};
+
+export const curriculumLabels: Record<SubjectCurriculum, string> = {
+  nctb: "NCTB (general)",
+  madrasah: "Madrasah",
+  english_medium: "English medium",
 };
 
 export const typeLabels: Record<SubjectType, string> = {
@@ -159,6 +169,7 @@ export const initialSubjects: Subject[] = seeds.map(
     level,
     group,
     type,
+    curriculum: "nctb",
     fullMarks: 100,
     passMark: 33,
     practicalMarks,

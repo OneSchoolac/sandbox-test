@@ -104,6 +104,13 @@ export type FormSettings = {
   applicationFee?: number;
 };
 
+export type FormAssignment = {
+  instituteId: string;
+  institute: string;
+  classes: string[];
+  isOpen: boolean;
+};
+
 export type AdmissionFormDefinition = {
   id: string;
   name: string;
@@ -111,6 +118,8 @@ export type AdmissionFormDefinition = {
   status: FormStatus;
   /** "custom" forms are built for a single institute. */
   kind: "standard" | "custom";
+  /** Re-admission forms are for current students (PRD 12 §4.5). */
+  purpose?: "admission" | "readmission";
   ownerInstituteId?: string;
   /** Last published version; 0 when never published. */
   version: number;
@@ -119,6 +128,8 @@ export type AdmissionFormDefinition = {
   publishedSections?: FormSectionDef[];
   settings: FormSettings;
   assignedInstituteIds: string[];
+  /** Per institute: the classes it uses the form for and whether it's open. */
+  assignments?: FormAssignment[];
   applicationsThisSession: number;
   /** Field count from the API list, where `sections` isn't loaded. */
   fieldsCount?: number;

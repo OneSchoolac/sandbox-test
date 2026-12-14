@@ -2,6 +2,7 @@ export const instituteTabs = [
   "overview",
   "users",
   "departments",
+  "admission",
   "payments",
   "features",
   "documents",

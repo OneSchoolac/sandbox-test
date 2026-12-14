@@ -8,14 +8,23 @@ import CardContent from "@/components/common/Card/CardContent";
 import CardDescription from "@/components/common/Card/CardDescription";
 import CardHeader from "@/components/common/Card/CardHeader";
 import CardTitle from "@/components/common/Card/CardTitle";
+import { SortHeader } from "@/components/DataTable/SortHeader";
 import { InitialsAvatar } from "@/components/InitialsAvatar";
 import { QueryState } from "@/components/QueryState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/hooks/useAuth";
+import { useRollSort } from "@/hooks/useRollSort";
+import { compareRoll } from "@/lib/rollSort";
 import { initialsOf } from "@/lib/identity";
 import { IconCalendarWeek, IconChevronRight } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import { fullName, type ClassRow, type ClassStructure } from "../../shared/school";
+import { useState } from "react";
+import { BulkSubjectsDialog } from "./BulkSubjectsDialog";
+import {
+  fullName,
+  type ClassRow,
+  type ClassStructure,
+} from "../../shared/school";
 
 /** Enough for one section; the API caps a page at 100. */
 const ROSTER_SIZE = 100;
@@ -38,18 +47,25 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
     page_size: ROSTER_SIZE,
   });
   const teaching = useTeachingOverview(isTeacher);
+  const [bulkOpen, setBulkOpen] = useState(false);
   // Subjects the signed-in teacher teaches here; empty for everyone else.
   const mine = isTeacher
     ? teaching.data?.classes.find((item) => item.section_id === section.id)
     : undefined;
   const mySubjects = new Set(mine?.subjects.map((subject) => subject.id));
 
-  const students = [...(roster.data?.items ?? [])].sort(
-    (a, b) =>
-      (a.enrollment?.roll_number ?? Infinity) -
-        (b.enrollment?.roll_number ?? Infinity) ||
+  // Roll order (unrolled students last, by name); the list header flips it.
+  const byName = [...(roster.data?.items ?? [])].sort((a, b) =>
+    compareRoll(
+      a.enrollment?.roll_number,
+      b.enrollment?.roll_number,
+      "asc",
       fullName(a.student).localeCompare(fullName(b.student))
+    )
   );
+  const rollSort = useRollSort(byName, (s) => s.enrollment?.roll_number);
+  const students = rollSort.sorted;
+  const missingChoices = students.filter((s) => s.subjects_incomplete).length;
   const classTeacher =
     routine.data?.section.class_teacher?.name ??
     structure.teacherName(section.class_teacher_profile_id);
@@ -64,11 +80,39 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
           <CardDescription>
             {section.student_count} enrolled
             {row.seatsPerSection ? ` · ${row.seatsPerSection} seats` : ""}
+            {missingChoices > 0 && (
+              <span className="text-destructive font-medium">
+                {` · ${missingChoices} missing subject choices`}
+              </span>
+            )}
           </CardDescription>
+          {can("students:manage") && students.length > 0 && (
+            <CardAction>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setBulkOpen(true)}
+              >
+                Set subjects
+              </Button>
+            </CardAction>
+          )}
         </CardHeader>
-        <QueryState query={roster} label="students" loadingClassName="h-64 rounded-none">
+        <QueryState
+          query={roster}
+          label="students"
+          loadingClassName="h-64 rounded-none"
+        >
           {students.length ? (
             <ul className="divide-y">
+              <li className="text-muted-foreground bg-muted/40 flex items-center gap-3 px-6 py-2 text-xs font-medium">
+                <SortHeader
+                  label="Roll"
+                  direction={rollSort.direction}
+                  onToggle={rollSort.toggle}
+                />
+                <span>Student</span>
+              </li>
               {students.map(({ student, enrollment }) => {
                 const name = fullName(student);
                 const body = (
@@ -76,8 +120,13 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
                     <span className="text-muted-foreground w-8 shrink-0 text-right text-sm tabular-nums">
                       {enrollment?.roll_number ?? "—"}
                     </span>
-                    <InitialsAvatar initials={initialsOf(name)} className="size-8" />
-                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+                    <InitialsAvatar
+                      initials={initialsOf(name)}
+                      className="size-8"
+                    />
+                    <span className="min-w-0 flex-1 truncate font-medium">
+                      {name}
+                    </span>
                     {student.gender && (
                       <span className="text-muted-foreground hidden text-sm sm:inline">
                         {genderLabel[student.gender]}
@@ -98,7 +147,9 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
                         <IconChevronRight className="text-muted-foreground size-4 shrink-0" />
                       </Link>
                     ) : (
-                      <div className="flex items-center gap-3 px-6 py-2.5">{body}</div>
+                      <div className="flex items-center gap-3 px-6 py-2.5">
+                        {body}
+                      </div>
                     )}
                   </li>
                 );
@@ -114,14 +165,27 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
         </QueryState>
       </Card>
 
+      <BulkSubjectsDialog
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        classLevelId={row.id}
+        students={students}
+      />
+
       <div className="flex min-w-0 flex-col gap-6">
-        <QueryState query={routine} label="subjects and routine" loadingClassName="h-72">
+        <QueryState
+          query={routine}
+          label="subjects and routine"
+          loadingClassName="h-72"
+        >
           {routine.data && (
             <>
               <Card className="gap-3 py-4 shadow-xs">
                 <CardHeader className="px-5">
                   <CardDescription>Class teacher</CardDescription>
-                  <CardTitle className="text-base">{classTeacher ?? "Not set"}</CardTitle>
+                  <CardTitle className="text-base">
+                    {classTeacher ?? "Not set"}
+                  </CardTitle>
                   {mine?.is_class_teacher && (
                     <CardAction>
                       <StatusBadge tone="brand">You</StatusBadge>
@@ -141,9 +205,14 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
                   {routine.data.subjects.length ? (
                     <ul className="divide-y">
                       {routine.data.subjects.map((subject) => (
-                        <li key={subject.id} className="flex items-center gap-3 px-5 py-2.5">
+                        <li
+                          key={subject.id}
+                          className="flex items-center gap-3 px-5 py-2.5"
+                        >
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">{subject.name}</p>
+                            <p className="truncate font-medium">
+                              {subject.name}
+                            </p>
                             <p className="text-muted-foreground truncate text-sm">
                               {subject.teacher?.name ?? "No teacher assigned"}
                             </p>
@@ -179,7 +248,10 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
                 {(status || can("classes_subjects:manage")) && (
                   <CardContent className="px-5">
                     <Button asChild variant="outline" className="w-full">
-                      <Link to="/routines" search={{ view: "class", id: section.id }}>
+                      <Link
+                        to="/routines"
+                        search={{ view: "class", id: section.id }}
+                      >
                         {status ? "Open routine" : "Make routine"}
                       </Link>
                     </Button>

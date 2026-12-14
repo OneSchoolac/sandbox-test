@@ -37,7 +37,7 @@ export const guardianConsole: ConsoleConfig = {
           to: "/my-calendar",
           requires: "calendar:read",
         },
-        { title: "Results", icon: IconChartBar },
+        { title: "Results", icon: IconChartBar, to: "/results", requires: "results:read" },
         { title: "Fees", icon: IconWallet },
       ],
     },

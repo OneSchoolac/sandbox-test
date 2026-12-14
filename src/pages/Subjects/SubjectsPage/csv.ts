@@ -14,11 +14,12 @@ export const CSV_COLUMNS = [
   "full_marks",
   "pass_mark",
   "practical_marks",
+  "curriculum",
 ] as const;
 
 export const CSV_TEMPLATE = [
   CSV_COLUMNS.join(","),
-  "147,Physical Education & Health,শারীরিক শিক্ষা ও স্বাস্থ্য,secondary,common,compulsory,100,33,0",
+  "147,Physical Education & Health,শারীরিক শিক্ষা ও স্বাস্থ্য,secondary,common,compulsory,100,33,0,nctb",
 ].join("\n");
 
 /** Minimal RFC 4180 parser: commas, quoted fields, "" escapes, CRLF. */
@@ -103,6 +104,7 @@ export function previewImport(text: string): ImportRow[] {
       level,
       group: get("group", "common"),
       type: get("type", "compulsory"),
+      curriculum: get("curriculum", "nctb"),
       fullMarks: get("full_marks", "100"),
       passMark: get("pass_mark", "33"),
       practicalMarks: get("practical_marks", "0"),
@@ -127,6 +129,7 @@ export function previewImport(text: string): ImportRow[] {
         level: values.level,
         group: values.group,
         type: values.type,
+        curriculum: values.curriculum,
         fullMarks: Number(values.fullMarks),
         passMark: Number(values.passMark),
         practicalMarks: Number(values.practicalMarks),

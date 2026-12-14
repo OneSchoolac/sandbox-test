@@ -74,7 +74,9 @@ export type ApiErrorCode =
   | "paper_not_reopened"
   | "change_request_pending"
   | "change_request_decided"
-  | "change_request_stale";
+  | "change_request_stale"
+  | "year_end_invalid"
+  | "year_end_pending";
 
 export class ApiError extends Error {
   status: number;

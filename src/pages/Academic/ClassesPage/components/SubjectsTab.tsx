@@ -87,7 +87,12 @@ export function SubjectsTab({ openDialog, canManage }: SubjectsTabProps) {
         header: "Subject",
         cell: ({ row }) => (
           <div className="min-w-48">
-            <p className="font-semibold">{row.original.name_en}</p>
+            <p className="font-semibold">
+              {row.original.name_en}
+              {row.original.custom && (
+                <span className="text-muted-foreground ml-2 text-xs font-normal">Own subject</span>
+              )}
+            </p>
             {row.original.name_bn && (
               <p className="text-muted-foreground text-xs">
                 {row.original.name_bn}

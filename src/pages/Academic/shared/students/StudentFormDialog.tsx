@@ -4,7 +4,7 @@ import {
   useSchoolMutation,
   useNumberGuidance,
 } from "@/api/hooks/useSchool";
-import { createStudent, uploadStudentFile } from "@/api/services/schoolService";
+import { createStudent, uploadStudentFile, type Religion } from "@/api/services/schoolService";
 import { CheckboxField } from "@/components/CheckboxField";
 import { NumberGuidance } from "@/components/NumberGuidance";
 import Button from "@/components/common/Button";
@@ -25,7 +25,7 @@ import { PersonalFields, PhotoPicker, SectionHeading } from "./StudentFields";
 const steps: { label: string; fields: FieldPath<StudentValues>[] }[] = [
   {
     label: "Student info",
-    fields: ["name", "nameBn", "dob", "gender", "birthReg", "bloodGroup"],
+    fields: ["name", "nameBn", "dob", "gender", "birthReg", "bloodGroup", "religion"],
   },
   {
     label: "Guardian & account",
@@ -105,6 +105,7 @@ export function StudentFormDialog({
     gender: "",
     birthReg: "",
     bloodGroup: "",
+    religion: "",
     classId,
     admissionNumber: "",
     section: classes.find((item) => item.id === classId)?.sections[0]?.id ?? "",
@@ -172,6 +173,7 @@ export function StudentFormDialog({
         gender: values.gender as "male" | "female" | "other",
         birth_registration_number: values.birthReg,
         blood_group: values.bloodGroup || null,
+        religion: (values.religion || null) as Religion | null,
         photo_file_id: photoFile?.id ?? null,
         admitted_on: format(new Date(), "yyyy-MM-dd"),
         enrollment: {

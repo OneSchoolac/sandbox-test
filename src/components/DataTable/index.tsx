@@ -1,7 +1,7 @@
 import Card from "@/components/common/Card";
 import Table from "@/components/common/Table";
 import { cn } from "@/lib/utils";
-import type { Table as TableType } from "@tanstack/react-table";
+import type { Row, Table as TableType } from "@tanstack/react-table";
 
 type DataTableProps<TData> = {
   table: TableType<TData>;
@@ -13,6 +13,9 @@ type DataTableProps<TData> = {
   /** Text for the empty row ("No results" by default). */
   emptyMessage?: React.ReactNode;
   className?: string;
+  /** Whole-row click (e.g. open the detail page). Keep a real link in the row
+   * for keyboard and screen-reader users. */
+  onRowClick?: (row: Row<TData>, event: React.MouseEvent<HTMLElement>) => void;
 };
 
 /**
@@ -27,6 +30,7 @@ function DataTable<TData>({
   isLoading,
   emptyMessage,
   className,
+  onRowClick,
 }: DataTableProps<TData>) {
   return (
     <Card className={cn("gap-0 overflow-hidden py-0 shadow-xs", className)}>
@@ -39,6 +43,7 @@ function DataTable<TData>({
         table={table}
         isLoading={isLoading}
         emptyMessage={emptyMessage}
+        onRowClick={onRowClick}
         className={cn(
           "[&_thead_tr]:bg-muted/50 [&_thead_tr]:hover:bg-muted/50",
           "[&_th]:text-muted-foreground [&_th]:h-11 [&_th]:px-3 [&_th]:text-xs [&_th]:font-semibold [&_th]:tracking-wide [&_th]:uppercase",

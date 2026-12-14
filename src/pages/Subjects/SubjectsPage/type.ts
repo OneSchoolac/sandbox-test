@@ -1,8 +1,21 @@
-export type SubjectLevel = "primary" | "secondary" | "higher-secondary";
+export type SubjectLevel =
+  | "pre-primary"
+  | "primary"
+  | "secondary"
+  | "higher-secondary";
 
 export type SubjectType = "compulsory" | "group" | "fourth" | "optional";
 
-export type SubjectGroup = "common" | "science" | "business" | "humanities";
+export type SubjectGroup =
+  | "common"
+  | "science"
+  | "business"
+  | "humanities"
+  | "general"
+  | "mujabbid";
+
+/** Which syllabus a subject belongs to (names repeat across them). */
+export type SubjectCurriculum = "nctb" | "madrasah" | "english_medium";
 
 export type Subject = {
   /** API id; absent on rows parsed from a CSV that aren't saved yet. */
@@ -14,6 +27,7 @@ export type Subject = {
   level: SubjectLevel;
   group: SubjectGroup;
   type: SubjectType;
+  curriculum: SubjectCurriculum;
   fullMarks: number;
   /** Default pass mark; admins can change it per exam. */
   passMark: number;

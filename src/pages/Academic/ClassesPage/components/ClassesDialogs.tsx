@@ -11,6 +11,7 @@ import { DepartmentDialog } from "./DepartmentDialog";
 import { PassMarkDialog } from "./PassMarkDialog";
 import { ManageSubjectClassesDialog } from "./ManageSubjectClassesDialog";
 import { PickSubjectsDialog } from "./PickSubjectsDialog";
+import { CustomSubjectDialog } from "./CustomSubjectDialog";
 import { YearDialog } from "./YearDialog";
 
 type ClassesDialogsProps = {
@@ -80,6 +81,8 @@ export function ClassesDialogs({ state, structure }: ClassesDialogsProps) {
     }
     case "pick":
       return <PickSubjectsDialog key={session} {...shared} />;
+    case "customSubject":
+      return <CustomSubjectDialog key={session} {...shared} />;
     case "passMark": {
       const subject = subjects.data?.items.find((item) => item.id === dialog.subjectId);
       if (!subject) return null;

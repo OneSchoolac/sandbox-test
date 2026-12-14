@@ -16,6 +16,7 @@ export function NumberGuidance({ kind, data, loading, error }: NumberGuidancePro
     <p className="text-muted-foreground text-xs">
       {kind === "roll" ? "Recent rolls in this section" : "Recent admission numbers"}: {recent.length ? recent.join(", ") : "None yet"}.
       {kind === "roll" && data.suggested_roll_number !== null ? ` Next available after the highest: ${data.suggested_roll_number}.` : ""}
+      {kind === "admission" && data.suggested_admission_number ? ` Next: ${data.suggested_admission_number}.` : ""}
     </p>
   );
 }

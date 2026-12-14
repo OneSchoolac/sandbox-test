@@ -74,7 +74,7 @@ export function TeacherHome({ greeting }: { greeting: string }) {
       <section className="bg-card rounded-xl border xl:col-span-2">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b p-5">
           <div><h2 className="font-semibold">Result entry</h2><p className="text-muted-foreground mt-1 text-sm">Exams with papers you mark. Submit each paper when every mark is in.</p></div>
-          <div className="flex gap-2"><Button variant="outline" size="sm" asChild><Link to="/exams"><IconFileText />Exams</Link></Button><Button size="sm" asChild><Link to="/results"><IconAward />Enter marks</Link></Button></div>
+          <div className="flex gap-2"><Button variant="outline" size="sm" asChild><Link to="/exams"><IconFileText />Exams</Link></Button><Button size="sm" asChild><Link to="/marks-entry"><IconAward />Enter marks</Link></Button></div>
         </div>
         <QueryState query={results} label="result entry" loadingClassName="h-40">
           {exams.length === 0 ? <p className="text-muted-foreground p-8 text-center text-sm">No exam has papers for you yet.</p> : <ul className="divide-y">{exams.slice(0, 5).map((exam) => {

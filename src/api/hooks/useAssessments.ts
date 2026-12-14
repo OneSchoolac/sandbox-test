@@ -12,6 +12,7 @@ export const assessmentKeys = {
   marks: (examId: string, sectionId: string, subjectId: string) => ["assessments", "marks", examId, sectionId, subjectId] as const,
   gradeBands: ["assessments", "grade-bands"] as const,
   results: (examId: string, params: object) => ["assessments", "results", examId, params] as const,
+  views: (examId: string, params: object) => ["assessments", "views", examId, params] as const,
   tabulation: (examId: string, classLevelId: string, sectionId: string) => ["assessments", "tabulation", examId, classLevelId, sectionId] as const,
 };
 
@@ -19,6 +20,12 @@ export const useTabulation = (examId: string, classLevelId: string | null, secti
   queryKey: assessmentKeys.tabulation(examId, classLevelId ?? "none", sectionId),
   queryFn: () => api.getTabulation(examId, classLevelId!, sectionId || undefined),
   enabled: !!classLevelId,
+  placeholderData: keepPreviousData,
+});
+
+export const useResultViews = (examId: string, params: Parameters<typeof api.getResultViews>[1]) => useQuery({
+  queryKey: assessmentKeys.views(examId, params),
+  queryFn: () => api.getResultViews(examId, params),
   placeholderData: keepPreviousData,
 });
 

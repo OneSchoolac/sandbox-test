@@ -38,11 +38,18 @@ export function toDefinition(
     level: summary.level,
     status: summary.status,
     kind: summary.kind,
+    purpose: summary.purpose,
     version: summary.version,
     sections: detail?.sections ?? [],
     publishedSections: detail?.published_sections ?? undefined,
     settings: detail?.settings ?? defaultSettings,
     assignedInstituteIds: summary.assigned_institute_ids,
+    assignments: summary.assignments.map((item) => ({
+      instituteId: item.institute_id,
+      institute: item.institute,
+      classes: item.classes,
+      isOpen: item.is_open,
+    })),
     applicationsThisSession: summary.applications_this_session,
     fieldsCount: detail ? undefined : summary.fields_count,
     updatedAt: summary.updated_at,
@@ -108,7 +115,10 @@ function editSections(
           base_updated_at: current?.updated_at,
         });
         queryClient.setQueryData(key, saved);
-        void queryClient.invalidateQueries({ queryKey: platformKeys.forms, exact: true });
+        void queryClient.invalidateQueries({
+          queryKey: platformKeys.forms,
+          exact: true,
+        });
       } catch (err) {
         // Roll back to what the server has and say why.
         await queryClient.invalidateQueries({ queryKey: key });
@@ -120,7 +130,11 @@ function editSections(
 }
 
 /** Insert or replace a field in a section. */
-export const saveField = (formId: string, sectionId: string, field: FormFieldDef) =>
+export const saveField = (
+  formId: string,
+  sectionId: string,
+  field: FormFieldDef
+) =>
   editSections(formId, (sections) =>
     sections.map((section) => {
       if (section.id !== sectionId) {
@@ -200,10 +214,12 @@ export const useCreateForm = () =>
       source: NewFormSource;
       copyFromId?: string;
       versionShift?: boolean;
+      purpose?: "admission" | "readmission";
     }) =>
       api.createForm({
         name: input.name,
         level: input.level,
+        purpose: input.purpose,
         ...(input.source === "copy" && input.copyFromId
           ? { copy_from_id: input.copyFromId }
           : {
@@ -222,7 +238,8 @@ export const useCreateForm = () =>
 
 export const useDuplicateForm = () =>
   usePlatformMutation({
-    mutationFn: (source: AdmissionFormDefinition) => api.duplicateForm(source.id),
+    mutationFn: (source: AdmissionFormDefinition) =>
+      api.duplicateForm(source.id),
     invalidate: () => formKeys(),
     success: (_, source) => `Draft created from “${source.name}”`,
   });
@@ -231,7 +248,9 @@ export const usePublishForm = () =>
   usePlatformMutation({
     mutationFn: async (form: AdmissionFormDefinition) => {
       // Publish what the server has: wait for queued draft saves first.
-      await (saveChains.get(form.id) ?? Promise.resolve()).catch(() => undefined);
+      await (saveChains.get(form.id) ?? Promise.resolve()).catch(
+        () => undefined
+      );
       return api.publishForm(form.id);
     },
     invalidate: (form) => [...formKeys(form.id), platformKeys.institutes],
@@ -250,7 +269,9 @@ export const useArchiveForm = () =>
       const { moved, merged, needs_review } = result.result;
       const base = `“${vars.form.name}” archived`;
       const movedText =
-        moved + merged ? ` · ${moved + merged} institute${moved + merged === 1 ? "" : "s"} moved` : "";
+        moved + merged
+          ? ` · ${moved + merged} institute${moved + merged === 1 ? "" : "s"} moved`
+          : "";
       const review = needs_review.length
         ? `. Check the classes at ${needs_review.join(", ")}: another open form covers them.`
         : "";
@@ -260,9 +281,14 @@ export const useArchiveForm = () =>
 
 export const useAssignForm = () =>
   usePlatformMutation({
-    mutationFn: (vars: { form: AdmissionFormDefinition; instituteIds: string[] }) =>
-      api.setFormAssignments(vars.form.id, vars.instituteIds),
-    invalidate: (_, vars) => [...formKeys(vars.form.id), platformKeys.institutes],
+    mutationFn: (vars: {
+      form: AdmissionFormDefinition;
+      instituteIds: string[];
+    }) => api.setFormAssignments(vars.form.id, vars.instituteIds),
+    invalidate: (_, vars) => [
+      ...formKeys(vars.form.id),
+      platformKeys.institutes,
+    ],
     success: (result) => {
       const total = result.assigned_institute_ids.length;
       return `Assigned to ${total} institute${total === 1 ? "" : "s"}`;

@@ -20,6 +20,7 @@ const newFormSchema = z
     source: z.enum(["blank", "copy", "board"]),
     copyFromId: z.string(),
     level: z.enum(levels),
+    purpose: z.enum(["admission", "readmission"]),
     versionShift: z.boolean(),
   })
   .refine((values) => values.source !== "copy" || values.copyFromId, {
@@ -44,6 +45,20 @@ const sourceOptions: ChoiceOption<NewFormSource>[] = [
     value: "board",
     title: "Board template",
     description: "Fields most Bangladeshi institutes of the level ask for",
+  },
+];
+
+const purposeOptions: ChoiceOption<"admission" | "readmission">[] = [
+  {
+    value: "admission",
+    title: "Admission",
+    description: "New applicants, on the public admission page",
+  },
+  {
+    value: "readmission",
+    title: "Re-admission",
+    description:
+      "Current students moving up (পুনঃভর্তি), found by student ID + mobile",
   },
 ];
 
@@ -75,6 +90,7 @@ export function NewFormDialog({
       source: "blank",
       copyFromId: "",
       level: "school",
+      purpose: "admission",
       versionShift: false,
     },
   });
@@ -111,6 +127,22 @@ export function NewFormDialog({
             label="Form name"
             placeholder="e.g. Class 6 Admission 2027"
           />
+          <div className="grid gap-2">
+            <span className="text-sm font-semibold">Used for</span>
+            <FormField
+              control={form.control}
+              name="purpose"
+              render={({ field }) => (
+                <ChoiceCards
+                  aria-label="Used for"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={purposeOptions}
+                  className="sm:grid-cols-2"
+                />
+              )}
+            />
+          </div>
           <div className="grid gap-2">
             <span className="text-sm font-semibold">Start from</span>
             <FormField

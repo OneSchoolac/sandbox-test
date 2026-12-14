@@ -2,11 +2,12 @@ import Button from "@/components/common/Button";
 import Checkbox from "@/components/common/Checkbox";
 import { DialogShell } from "@/components/DialogShell";
 import { InitialsAvatar } from "@/components/InitialsAvatar";
+import { StatusBadge } from "@/components/StatusBadge";
 import { SearchInput } from "@/components/SearchInput";
 import { useInstitutes } from "@/pages/Institutes/shared/store";
 import type { AdmissionFormDefinition } from "@/types/formBuilder";
 import { useMemo, useState } from "react";
-import { plural } from "../summary";
+import { assignmentStatus, plural } from "../summary";
 
 type AssignDialogProps = {
   open: boolean;
@@ -42,6 +43,9 @@ export function AssignDialog({
     );
   }, [institutes, query]);
 
+  const statusOf = (id: string) =>
+    assignmentStatus(form.assignments?.find((item) => item.instituteId === id));
+
   const toggle = (id: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -65,7 +69,11 @@ export function AssignDialog({
       onOpenChange={onOpenChange}
       size="md"
       title="Assign to institutes"
-      description={`Institutes you tick can use “${form.name}” for admission.`}
+      description={`Institutes you tick can use “${form.name}” for ${
+        form.purpose === "readmission"
+          ? "re-admission of current students"
+          : "admission"
+      }. Their admins pick the classes and open it.`}
       footer={
         <>
           <p className="text-muted-foreground mr-auto self-center text-sm">
@@ -78,7 +86,11 @@ export function AssignDialog({
           >
             Cancel
           </Button>
-          <Button size="lg" disabled={saving} onClick={() => onSave([...selected])}>
+          <Button
+            size="lg"
+            disabled={saving}
+            onClick={() => onSave([...selected])}
+          >
             Save assignment
           </Button>
         </>
@@ -121,14 +133,25 @@ export function AssignDialog({
                     shape="square"
                     className="size-8"
                   />
-                  <span className="grid min-w-0">
+                  <span className="grid min-w-0 flex-1">
                     <span className="truncate text-sm font-medium">
                       {institute.name}
                     </span>
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-muted-foreground truncate text-xs">
                       EIIN {institute.eiin} · {institute.district}
+                      {statusOf(institute.id).detail
+                        ? ` · ${statusOf(institute.id).detail}`
+                        : ""}
                     </span>
                   </span>
+                  {form.assignedInstituteIds.includes(institute.id) && (
+                    <StatusBadge
+                      tone={statusOf(institute.id).tone}
+                      className="shrink-0"
+                    >
+                      {statusOf(institute.id).label}
+                    </StatusBadge>
+                  )}
                 </label>
               </li>
             );

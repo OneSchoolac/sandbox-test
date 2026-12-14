@@ -11,6 +11,7 @@ import { GlobalSearch } from "./Layout/GlobalSearch";
 import type { ConsoleConfig, ConsoleNotification } from "./Layout/consoles/type";
 import { InstituteSwitcher } from "./Layout/membership/InstituteSwitcher";
 import { NotificationsMenu } from "./Layout/NotificationsMenu";
+import { SessionPicker } from "./Layout/SessionPicker";
 import { ModeToggle } from "./ToggleButton";
 
 type SiteHeaderProps = Pick<ConsoleConfig, "searchPlaceholder" | "search" | "notifications" | "multiInstitute">;
@@ -38,7 +39,8 @@ export function SiteHeader({ searchPlaceholder, search, multiInstitute }: SiteHe
     <SidebarTrigger className="-ml-1 md:hidden" />
     {search ? <GlobalSearch placeholder={searchPlaceholder} search={search} /> : <Button variant="outline" className="bg-muted/50 text-muted-foreground h-10 w-full max-w-105 min-w-0 shrink justify-start gap-2.5 px-3 font-normal shadow-none [&_svg]:size-4.5"><IconSearch /><span className="flex-1 truncate text-left">{searchPlaceholder}</span><kbd className="bg-background hidden rounded-md border px-1.5 text-xs sm:inline">⌘K</kbd></Button>}
     <div className="flex-1" />
-    <p className="text-muted-foreground hidden text-sm whitespace-nowrap lg:block">{format(new Date(), "EEEE, d MMM yyyy")}</p>
+    {(me?.role === "admin" || me?.role === "staff") && <SessionPicker />}
+    <p className="text-muted-foreground hidden text-sm whitespace-nowrap xl:block">{format(new Date(), "EEEE, d MMM yyyy")}</p>
     <ModeToggle />
     {me?.role === "owner" ? <NotificationsMenu items={(owner.data?.items ?? []).map(n => ({ ...n, tone: n.tone === "info" ? "brand" : n.tone, href: n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : undefined, time: new Date(n.created_at).toLocaleString() }))} unreadCount={owner.data?.items.filter(n => !n.read_at).length ?? 0} onMarkRead={() => read.mutate()} busy={read.isPending} error={owner.isError || read.isError} loading={owner.isPending} /> : <NotificationsMenu items={(school.data?.items ?? []).map(n => ({ id: n.id, text: n.text, tone: n.tone === "info" ? "brand" : n.tone, href: n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : undefined, time: new Date(n.created_at).toLocaleString() }))} unreadCount={school.data?.unread_count ?? 0} onMarkRead={() => readSchool.mutate()} busy={readSchool.isPending} error={school.isError || readSchool.isError} loading={school.isPending} />}
     {multiInstitute && <InstituteSwitcher />}

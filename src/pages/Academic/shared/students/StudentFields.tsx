@@ -7,12 +7,20 @@ import type { StudentValues } from "../schema";
 
 type PersonalValues = Pick<
   StudentValues,
-  "name" | "nameBn" | "dob" | "gender" | "birthReg" | "bloodGroup"
+  "name" | "nameBn" | "dob" | "gender" | "birthReg" | "bloodGroup" | "religion"
 >;
 
 const genderOptions = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
+  { value: "other", label: "Other" },
+];
+// Fills the class's religion subject (PRD 11).
+const religionOptions = [
+  { value: "islam", label: "Islam" },
+  { value: "hinduism", label: "Hinduism" },
+  { value: "buddhism", label: "Buddhism" },
+  { value: "christianity", label: "Christianity" },
   { value: "other", label: "Other" },
 ];
 const bloodGroupOptions = [
@@ -140,6 +148,12 @@ export function PersonalFields({ required = true }: { required?: boolean }) {
           label="Blood group"
           placeholder="Choose"
           options={bloodGroupOptions}
+        />
+        <FormSelectField<PersonalValues>
+          name="religion"
+          label="Religion"
+          placeholder="Choose"
+          options={religionOptions}
         />
       </div>
     </>

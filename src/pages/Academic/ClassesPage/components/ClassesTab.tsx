@@ -29,6 +29,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { ClassRow, ClassStructure } from "../../shared/school";
 import { levelLabels } from "../../shared/utils";
 import type { ClassesDialog } from "../type";
+import { SessionEmptyState } from "@/components/SessionEmptyState";
 
 const formatNumber = new Intl.NumberFormat("en-US").format;
 const thClassName =
@@ -112,6 +113,15 @@ export function ClassesTab({
                 Set up year
               </Button>
             )}
+          </Card>
+        )}
+
+        {hasYear && classes.length > 0 && sections === 0 && (
+          <Card className="py-0 shadow-xs">
+            <SessionEmptyState
+              what="class sections"
+              description="Or set this session up: copy sections from another year above, or add them per class below."
+            />
           </Card>
         )}
 
@@ -320,6 +330,7 @@ function DepartmentCard({
                     navigate({
                       to: "/classes/$classId",
                       params: { classId: row.id },
+                      search: { year: structure.year?.id },
                     })
                   }
                 >
@@ -332,6 +343,7 @@ function DepartmentCard({
                     <Link
                       to="/classes/$classId"
                       params={{ classId: row.id }}
+                      search={{ year: structure.year?.id }}
                       className="focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-2"
                       onClick={(event) => event.stopPropagation()}
                     >

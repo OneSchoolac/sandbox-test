@@ -3,9 +3,11 @@ import {
   listPublicForms,
   submitApplication,
   type PublicFormItem,
+  type SubjectChoices,
   type SubmitResult,
 } from "@/api/services/admissionPublicService";
 import { isApiError, toApiError } from "@/api/services/identityService";
+import Button from "@/components/common/Button";
 import Select from "@/components/common/Select";
 import { SelectContent } from "@/components/common/Select/SelectContent";
 import { SelectItem } from "@/components/common/Select/SelectItem";
@@ -21,9 +23,15 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDhaka } from "@/utils/dhakaTime";
-import { applyCopy } from "../shared/copy";
+import { applyCopy, readmissionCopy } from "../shared/copy";
 import { Notice } from "../shared/Notice";
 import { InstituteHeader } from "../shared/InstituteHeader";
+import { SubjectChoicesFields } from "../shared/SubjectChoicesFields";
+import {
+  asksAnything,
+  choiceProblems,
+  matchGroup,
+} from "../shared/subjectChoices";
 import { Submitted } from "./Submitted";
 import { openClasses, withoutClassQuestion } from "./utils";
 
@@ -138,6 +146,15 @@ export default function ApplyPage() {
           )}
         </>
       )}
+      {forms.data.readmission_open && (
+        <Link
+          to="/apply/$slug/readmission"
+          params={{ slug }}
+          className="text-ring flex items-center gap-1.5 self-center text-sm font-semibold hover:underline"
+        >
+          {readmissionCopy[locale].link}
+        </Link>
+      )}
       <Link
         to="/apply/$slug/status"
         params={{ slug }}
@@ -171,10 +188,20 @@ function ApplicationForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>();
+  // PRD 11 step 3: after the form, the family picks the class's subjects.
+  const [stage, setStage] = useState<"form" | "subjects">("form");
+  const [answersDone, setAnswersDone] = useState<Answers | null>(null);
+  const [choices, setChoices] = useState<SubjectChoices>({
+    group: null,
+    picks: {},
+  });
+  const [choiceErrors, setChoiceErrors] = useState<Record<string, string>>({});
 
   const definition = useQuery({
     queryKey: ["public-admission", slug, form.id],
     queryFn: () => getPublicForm(slug, form.id),
+    retry: (count, error) =>
+      !(isApiError(error) && error.status === 404) && count < 2,
   });
   const settings = definition.data?.settings;
   const sections = useMemo(
@@ -191,11 +218,57 @@ function ApplicationForm({
   if (definition.isPending) {
     return <Skeleton className="h-96 w-full rounded-xl" />;
   }
-  if (definition.isError || !definition.data || !settings) {
+  // Only a 404 means the form closed; anything else is a load failure.
+  if (isApiError(definition.error) && definition.error.status === 404) {
     return <Notice tone="error" title={copy.errors.closed} />;
   }
+  if (!definition.data || !settings) {
+    return (
+      <div className="grid gap-3">
+        <Notice
+          tone="error"
+          title={copy.errors.loadFailed}
+          detail={copy.errors.loadFailedHint}
+        />
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          disabled={definition.isFetching}
+          onClick={() => void definition.refetch()}
+        >
+          {copy.errors.retry}
+        </Button>
+      </div>
+    );
+  }
 
-  const submit = async (answers: Answers) => {
+  const plan = definition.data.subject_plans?.[className];
+  const asks = asksAnything(plan);
+
+  const fromForm = (answers: Answers) => {
+    if (!plan || !asks) return void submit(answers, null);
+    setAnswersDone(answers);
+    // The form's group answer, if it has one, starts the Subjects step.
+    setChoices((current) => ({
+      group: current.group ?? matchGroup(plan, answers.group),
+      picks: current.picks,
+    }));
+    setStage("subjects");
+    window.scrollTo({ top: 0 });
+  };
+
+  const submitChoices = () => {
+    if (!plan || !answersDone) return;
+    const problems = choiceProblems(plan, choices, copy.subjects);
+    setChoiceErrors(problems);
+    if (Object.keys(problems).length) return;
+    void submit(answersDone, choices);
+  };
+
+  const submit = async (
+    answers: Answers,
+    subjectChoices: SubjectChoices | null
+  ) => {
     setSubmitting(true);
     setError(null);
     try {
@@ -203,12 +276,32 @@ function ApplicationForm({
         answers: { ...answers, [CLASS_FIELD_KEY]: className },
         className,
         idempotencyKey,
+        subjectChoices,
       });
       onSubmitted(result);
       window.scrollTo({ top: 0 });
     } catch (err) {
       const apiError = toApiError(err);
-      if (apiError.fields) setServerErrors({ ...apiError.fields });
+      const fields = apiError.fields ?? {};
+      const choiceKeys = Object.keys(fields).filter(
+        (key) => key === "subject_group" || key.startsWith("slot:")
+      );
+      // Errors for something the parent can't see would otherwise be silent.
+      const shown = new Set(
+        sections.flatMap((section) => section.fields.map((field) => field.key))
+      );
+      const unseen = Object.entries(fields).filter(
+        ([key]) => !shown.has(key) && !choiceKeys.includes(key)
+      );
+      if (choiceKeys.length) {
+        setChoiceErrors(
+          Object.fromEntries(choiceKeys.map((key) => [key, fields[key]]))
+        );
+        setStage("subjects");
+      } else if (apiError.fields) {
+        setServerErrors({ ...apiError.fields });
+        setStage("form");
+      }
       setError(
         apiError.error === "rate_limited"
           ? copy.errors.rateLimited
@@ -218,9 +311,13 @@ function ApplicationForm({
               ? copy.errors.closed
               : apiError.status === 0
                 ? copy.errors.network
-                : apiError.fields
-                  ? copy.errors.fix
-                  : copy.errors.generic
+                : unseen.length
+                  ? `${copy.errors.generic} (${unseen
+                      .map(([key, message]) => `${key}: ${message}`)
+                      .join(" ")})`
+                  : apiError.fields
+                    ? copy.errors.fix
+                    : copy.errors.generic
       );
     } finally {
       setSubmitting(false);
@@ -249,20 +346,59 @@ function ApplicationForm({
         </ul>
       )}
       {error && <Notice tone="error" title={error} />}
-      <FormRenderer
-        sections={sections}
-        settings={settings}
-        context={{ applyingClass: className }}
-        locale={locale}
-        header={
-          <p className="font-semibold">
-            {definition.data.title} · {className}
-          </p>
-        }
-        submitting={submitting}
-        serverErrors={serverErrors}
-        onComplete={submit}
-      />
+      {/* Kept mounted while choosing subjects, so Back keeps every answer. */}
+      <div hidden={stage !== "form"}>
+        <FormRenderer
+          sections={sections}
+          settings={settings}
+          context={{ applyingClass: className }}
+          locale={locale}
+          header={
+            <p className="font-semibold">
+              {definition.data.title} · {className}
+            </p>
+          }
+          completeLabel={asks ? copy.subjects.next : undefined}
+          submitting={submitting}
+          serverErrors={serverErrors}
+          onComplete={fromForm}
+        />
+      </div>
+      {stage === "subjects" && plan && (
+        <section className="bg-card grid gap-5 rounded-xl border p-5 sm:p-6">
+          <div>
+            <h2 className="text-lg font-semibold">
+              {copy.subjects.title} · {className}
+            </h2>
+            <p className="text-muted-foreground mt-1 text-sm">
+              {copy.subjects.hint}
+            </p>
+          </div>
+          <SubjectChoicesFields
+            plan={plan}
+            value={choices}
+            onChange={(next) => {
+              setChoices(next);
+              setChoiceErrors({});
+            }}
+            errors={choiceErrors}
+            copy={copy.subjects}
+          />
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={submitting}
+              onClick={() => setStage("form")}
+            >
+              {copy.subjects.back}
+            </Button>
+            <Button size="lg" disabled={submitting} onClick={submitChoices}>
+              {submitting ? copy.subjects.submitting : copy.subjects.submit}
+            </Button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

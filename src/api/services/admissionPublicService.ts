@@ -21,6 +21,34 @@ export type PublicFormItem = {
   closes_at: string | null;
 };
 
+/** One class's subject choices (PRD 11 step 3). Paired papers are one option. */
+export type ChoiceOption = {
+  subject_ids: string[];
+  groups: string[];
+  religion: string | null;
+  code: string | null;
+  label: string;
+};
+export type ChoiceSlot = {
+  id: string;
+  name: string;
+  kind: "religion" | "fourth" | "elective";
+  min_picks: number;
+  max_picks: number;
+  group: string | null;
+  options: ChoiceOption[];
+};
+export type SubjectChoiceForm = {
+  class_level_id: string;
+  groups: string[];
+  slots: ChoiceSlot[];
+};
+/** `picks`: {slot id: [subject ids]}. */
+export type SubjectChoices = {
+  group: string | null;
+  picks: Record<string, string[]>;
+};
+
 export type PublicFormDefinition = {
   id: string;
   title: string;
@@ -30,6 +58,8 @@ export type PublicFormDefinition = {
   sections: FormSectionDef[];
   settings?: FormSettings;
   closes_at?: string | null;
+  /** Keyed by class name; only classes with groups or choices to make. */
+  subject_plans?: Record<string, SubjectChoiceForm>;
 };
 
 export type SubmitResult = { application_number: string; status: string };
@@ -50,9 +80,11 @@ export type PublicStatus = {
 const base = (slug: string) => `/public/institutes/${encodeURIComponent(slug)}`;
 
 export const listPublicForms = (slug: string) =>
-  call<{ institute: PublicInstitute; items: PublicFormItem[] }>(
-    apiClient.get(`${base(slug)}/admission-forms`)
-  );
+  call<{
+    institute: PublicInstitute;
+    items: PublicFormItem[];
+    readmission_open?: boolean;
+  }>(apiClient.get(`${base(slug)}/admission-forms`));
 
 export const getPublicForm = (slug: string, formId: string) =>
   call<PublicFormDefinition>(
@@ -70,6 +102,9 @@ export function submitApplication(
     answers: Record<string, AnswerValue>;
     className: string | undefined;
     idempotencyKey: string;
+    subjectChoices?: SubjectChoices | null;
+    /** Re-admission forms: who re-admits (PRD 12 §4.5). */
+    readmission?: ReadmissionIdentity;
   }
 ) {
   const responses: Record<string, unknown> = {};
@@ -84,6 +119,8 @@ export function submitApplication(
       responses,
       idempotency_key: input.idempotencyKey,
       class_name: input.className || null,
+      subject_choices: input.subjectChoices ?? null,
+      ...(input.readmission ? { readmission: input.readmission } : {}),
     })
   );
   return call<SubmitResult>(
@@ -101,3 +138,51 @@ export const checkApplicationStatus = (
   body: { application_number: string; guardian_mobile: string }
 ) =>
   call<PublicStatus>(apiClient.post(`${base(slug)}/applications/status`, body));
+
+// ---------------------------------------------------------------- re-admission
+
+export type ReadmissionIdentity = {
+  admission_number: string;
+  guardian_mobile: string;
+};
+
+/** Another child with the same mobile on file (one guardian, several students). */
+export type ReadmissionSibling = {
+  name: string;
+  admission_number: string;
+  status: "can_apply" | "applied" | "waiting" | "not_needed" | "no_form";
+  current?: string;
+  next_class?: string;
+  application_number?: string;
+  message?: string;
+};
+
+export type ReadmissionLookup = {
+  institute: PublicInstitute;
+  siblings: ReadmissionSibling[];
+  student: {
+    name: string;
+    admission_number: string | null;
+    photo_url: string | null;
+  };
+  current: {
+    year: string;
+    class_name: string;
+    placement: string;
+    roll_number: number | null;
+  };
+  decision: "promoted" | "promoted_conditional" | "repeated";
+  next_class: { id: string; name: string };
+  forms: { id: string; title: string; closes_at: string | null }[];
+  application: {
+    application_number: string;
+    status: string;
+    submitted_at: string;
+  } | null;
+};
+
+/** Student ID + a mobile on file → the next class and its open re-admission forms. */
+export const lookupReadmission = (slug: string, body: ReadmissionIdentity) =>
+  call<ReadmissionLookup>(
+    apiClient.post(`${base(slug)}/readmission/lookup`, body)
+  );

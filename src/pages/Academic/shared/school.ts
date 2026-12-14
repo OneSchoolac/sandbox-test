@@ -1,6 +1,5 @@
 import {
   useClassLevels,
-  useCurrentYear,
   useDepartments,
   useSections,
   useTeachers,
@@ -18,6 +17,7 @@ import type {
 import { useAuth } from "@/hooks/useAuth";
 import { isHiddenSection } from "@/utils/sections";
 import { useMemo } from "react";
+import { useSession } from "@/hooks/useSession";
 
 // API-backed academic structure for the Academic pages (backend ARD 0004 §2,
 // §4). Heads of department and class teachers are teacher profile ids. The API keeps sections per academic year; the UI shows
@@ -71,8 +71,10 @@ export type ClassStructure = {
   hasYear: boolean;
 };
 
-export function useClassStructure(): ClassStructure {
-  const { query: yearsQuery, year } = useCurrentYear();
+/** `yearId` shows another year's sections; default is the session picked in the top bar. */
+export function useClassStructure(yearId?: string): ClassStructure {
+  const { query: yearsQuery, year: session } = useSession();
+  const year = yearsQuery.data?.items.find((item) => item.id === yearId) ?? session;
   const departmentsQuery = useDepartments();
   const levelsQuery = useClassLevels();
   const sectionsQuery = useSections(year?.id, !!year);
@@ -128,6 +130,7 @@ export function useClassStructure(): ClassStructure {
 // ---------------------------------------------------------------- labels
 
 export const subjectLevelLabels: Record<SubjectLevel, string> = {
+  pre_primary: "Pre-primary",
   primary: "Primary",
   secondary: "Secondary",
   higher_secondary: "Higher Secondary",
@@ -138,6 +141,8 @@ export const subjectGroupLabels: Record<SubjectGroup, string> = {
   science: "Science",
   business: "Business",
   humanities: "Humanities",
+  general: "General",
+  mujabbid: "Mujabbid",
 };
 
 /** "Nafisa" + "Anjum" → "Nafisa Anjum". */

@@ -15,6 +15,7 @@ import { SelectTrigger } from "@/components/common/Select/SelectTrigger";
 import { SelectValue } from "@/components/common/Select/SelectValue";
 import { Textarea } from "@/components/common/Textarea";
 import { DialogShell } from "@/components/DialogShell";
+import { sortByRoll } from "@/lib/rollSort";
 import { toneTextClass } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 import { partLabel, resultWorkflowKeys, valueLabel } from "./labels";
@@ -43,7 +44,7 @@ export function RequestChangeDialog({ examId, sectionId, subjectId, title, stude
   const paper = sheet.data?.exam_subject;
   // Rows the teacher can't edit directly: the whole paper once locked, or the
   // rows outside a partial reopen.
-  const students = (sheet.data?.items ?? []).filter((row) => !row.editable);
+  const students = sortByRoll((sheet.data?.items ?? []).filter((row) => !row.editable), (row) => row.roll_number);
   const parts: MarkChangePart[] = paper
     ? [...(paper.split ? (["written", "mcq", "practical"] as const).filter((part) => Number(paper.parts[part].full_marks) > 0) : (["total"] as const)), "entry_status"]
     : [];

@@ -53,6 +53,7 @@ export function FormsList({ forms, selectedId, onSelect }: FormsListProps) {
                   <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
                 </span>
                 <span className="text-muted-foreground text-xs">
+                  {form.purpose === "readmission" && "Re-admission · "}
                   {formSummary(form)}
                 </span>
               </button>

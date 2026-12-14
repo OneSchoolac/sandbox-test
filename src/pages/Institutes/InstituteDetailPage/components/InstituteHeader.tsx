@@ -24,6 +24,7 @@ const tabLabels: Record<InstituteTab, string> = {
   overview: "Overview",
   users: "Users & activity",
   departments: "Departments",
+  admission: "Admission",
   payments: "Payments",
   features: "Features & forms",
   documents: "Documents",

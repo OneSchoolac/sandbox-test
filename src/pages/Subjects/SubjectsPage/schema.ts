@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { groupLabels, levelLabels, typeLabels } from "./data";
-import type { SubjectGroup, SubjectLevel, SubjectType } from "./type";
+import { curriculumLabels, groupLabels, levelLabels, typeLabels } from "./data";
+import type { SubjectCurriculum, SubjectGroup, SubjectLevel, SubjectType } from "./type";
 
 // Validation shared by the add / edit modal (03.02 – 03.03) and CSV import (03.05).
 
@@ -26,6 +26,7 @@ export const subjectSchema = z
     level: z.enum(keysOf<SubjectLevel>(levelLabels)),
     group: z.enum(keysOf<SubjectGroup>(groupLabels)),
     type: z.enum(keysOf<SubjectType>(typeLabels)),
+    curriculum: z.enum(keysOf<SubjectCurriculum>(curriculumLabels)),
     fullMarks: marks,
     passMark: marks,
     practicalMarks: z.string(),

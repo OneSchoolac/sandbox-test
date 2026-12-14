@@ -27,7 +27,7 @@ export const studentConsole: ConsoleConfig = {
           icon: IconClipboardCheck,
           requires: "attendance:read",
         },
-        { title: "Result", icon: IconChartBar, requires: "results:read" },
+        { title: "Results", icon: IconChartBar, to: "/results", requires: "results:read" },
         {
           title: "Class routine",
           icon: IconCalendarWeek,

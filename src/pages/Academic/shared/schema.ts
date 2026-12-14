@@ -25,6 +25,7 @@ export const studentSchema = z.object({
     .trim()
     .regex(/^\d{17}$/, "The birth registration number has 17 digits"),
   bloodGroup: z.string(),
+  religion: z.string(),
   classId: z.string().min(1, "Choose a class"),
   admissionNumber: z.string().trim().max(80, "Use at most 80 characters"),
   /** Section id. */
@@ -55,7 +56,7 @@ export const studentCreateSchema = studentSchema.refine(
 
 /** Edit covers the student's own details; placement and guardians have their own flows. */
 export const studentEditSchema = studentSchema
-  .pick({ name: true, nameBn: true, bloodGroup: true, admissionNumber: true })
+  .pick({ name: true, nameBn: true, bloodGroup: true, religion: true, admissionNumber: true })
   .extend({
     // Older or imported records may not have these yet.
     dob: z.string(),

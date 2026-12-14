@@ -17,10 +17,18 @@ import {
   type RosterTab,
   type StudentRoster,
 } from "../useStudentRoster";
-import { getStudentColumns } from "./columns";
+import { getStudentColumns, type StudentColumnExtra } from "./columns";
 import { sectionLabel } from "@/utils/sections";
+import { SessionEmptyState } from "@/components/SessionEmptyState";
 
 const formatNumber = new Intl.NumberFormat("en-US").format;
+
+const extraOf: Record<RosterTab, StudentColumnExtra> = {
+  students: "decision",
+  alumni: "left",
+  transferred: "left",
+  withdrawn: "left",
+};
 
 type StudentsTableProps = {
   roster: StudentRoster;
@@ -39,11 +47,34 @@ export function StudentsTable({
 }: StudentsTableProps) {
   const { schoolClass } = roster;
   const showClass = !schoolClass;
-  const showLeft = roster.tab !== "active";
+  // The year-end column shows once any student on the page has a decision.
+  const decided = roster.rows.some((row) => row.enrollment?.outcome);
+  const extra =
+    roster.tab === "students" && !decided ? null : extraOf[roster.tab];
 
   const columns = useMemo(
-    () => getStudentColumns({ openDialog, canManage, canAddNote, showClass, showLeft }),
-    [openDialog, canManage, canAddNote, showClass, showLeft]
+    () =>
+      getStudentColumns({
+        openDialog,
+        canManage,
+        canAddNote,
+        showClass,
+        extra,
+        rollSort: {
+          direction: roster.sortBy === "roll" ? roster.sortOrder : false,
+          onToggle: roster.toggleRollSort,
+        },
+      }),
+    [
+      openDialog,
+      canManage,
+      canAddNote,
+      showClass,
+      extra,
+      roster.sortBy,
+      roster.sortOrder,
+      roster.toggleRollSort,
+    ]
   );
 
   const table = useReactTable({
@@ -59,7 +90,7 @@ export function StudentsTable({
     return value === undefined ? undefined : formatNumber(value);
   };
   const statusTabs: FilterTab<RosterTab>[] = [
-    { value: "active", label: "Active", count: count("active") },
+    { value: "students", label: "Students", count: count("students") },
     { value: "alumni", label: "Alumni", count: count("alumni") },
     { value: "transferred", label: "Transferred", count: count("transferred") },
     { value: "withdrawn", label: "Withdrawn", count: count("withdrawn") },
@@ -72,11 +103,13 @@ export function StudentsTable({
   ];
   const sectionOptions: FilterOption[] = [
     { value: "all", label: "All sections", short: "All" },
-    ...(schoolClass?.usesSections ? schoolClass.sections : []).map((section) => ({
-      value: section.id,
-      label: sectionLabel(section.name) ?? section.name,
-      short: section.name,
-    })),
+    ...(schoolClass?.usesSections ? schoolClass.sections : []).map(
+      (section) => ({
+        value: section.id,
+        label: sectionLabel(section.name) ?? section.name,
+        short: section.name,
+      })
+    ),
   ];
   const groupOptions: FilterOption[] = [
     { value: "all", label: "All groups", short: "All" },
@@ -106,8 +139,8 @@ export function StudentsTable({
                 "border-ring/40 bg-ring/10 text-ring [&_svg]:text-ring"
             )}
           />
-          {/* Sections are this year's, so they only filter current students. */}
-          {schoolClass && roster.tab === "active" && (
+          {/* Sections belong to the session, so they filter its students tab. */}
+          {schoolClass && roster.tab === "students" && (
             <FilterSelect
               label="Section"
               value={roster.sectionId}
@@ -129,8 +162,18 @@ export function StudentsTable({
               Clear
             </Button>
           )}
-          <SortControls value={roster.sortBy} onValueChange={roster.setSortBy} order={roster.sortOrder} onOrderChange={roster.setSortOrder} options={[{ value: "name", label: "Name" }, { value: "student_id", label: "Student ID" }]} />
-            <SearchInput
+          <SortControls
+            value={roster.sortBy}
+            onValueChange={roster.setSortBy}
+            order={roster.sortOrder}
+            onOrderChange={roster.setSortOrder}
+            options={[
+              { value: "roll", label: "Roll" },
+              { value: "name", label: "Name" },
+              { value: "student_id", label: "Student ID" },
+            ]}
+          />
+          <SearchInput
             placeholder="Name or student ID"
             aria-label="Search students"
             value={roster.query}
@@ -139,7 +182,7 @@ export function StudentsTable({
           />
         </div>
       </div>
-      {schoolClass && roster.tab === "active" && (
+      {schoolClass && roster.tab === "students" && (
         <ClassSummary roster={roster} structure={structure} />
       )}
     </div>
@@ -158,6 +201,11 @@ export function StudentsTable({
           >
             {null}
           </QueryState>
+        ) : roster.tab === "students" && !roster.isFiltered ? (
+          <SessionEmptyState
+            what="students"
+            description="Or add students to this session with Add student or an import."
+          />
         ) : (
           "No students match these filters"
         )
@@ -187,7 +235,7 @@ function ClassSummary({
   if (!schoolClass) return null;
 
   // Whole-class figures: the class's enrolled count (search and group apply) and section head counts.
-  const enrolled = roster.counts.active;
+  const enrolled = roster.counts.students;
   const genders = roster.genders;
   const teachers = [
     ...new Set(

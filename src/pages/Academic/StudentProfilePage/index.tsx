@@ -33,7 +33,9 @@ import {
 import { StudentHeader } from "./components/StudentHeader";
 import { StudentNotes } from "./components/StudentNotes";
 import { StudentDocuments } from "./components/StudentDocuments";
+import { StudentSubjects } from "./components/StudentSubjects";
 import { sectionLabel } from "@/utils/sections";
+import { MarksheetDialog } from "@/pages/Results/shared/MarksheetDialog";
 
 const route = getRouteApi("/students/$studentId");
 
@@ -55,8 +57,10 @@ export default function StudentProfilePage() {
   const sections = useSections(undefined);
   const dialogs = useDialogState<StudentDialog>();
   const [activeTab, setActiveTab] = useState(routeSearch.tab ?? "Overview");
+  const [marksheetExam, setMarksheetExam] = useState<string | null>(null);
   const enabledTabs = [
     "Overview",
+    "Subjects",
     ...(can("results:read") ? ["Results"] : []),
     "Documents",
     ...(can("student_notes:read") ? ["Notes"] : []),
@@ -205,7 +209,10 @@ export default function StudentProfilePage() {
           </div>
         </div>
       ) : null}
-      {activeTab === "Results" && can("results:read") ? <ResultsHistory results={results} /> : null}
+      {activeTab === "Subjects" ? (
+        <StudentSubjects studentId={studentId} canManage={canManage} />
+      ) : null}
+      {activeTab === "Results" && can("results:read") ? <ResultsHistory results={results} onOpenMarksheet={setMarksheetExam} /> : null}
       {activeTab === "Documents" ? (
         <StudentDocuments studentId={studentId} canManage={canManage} />
       ) : null}
@@ -214,6 +221,14 @@ export default function StudentProfilePage() {
       ) : null}
 
       <StudentDialogs state={dialogs} structure={structure} />
+      {marksheetExam && (
+        <MarksheetDialog
+          studentId={studentId}
+          examId={marksheetExam}
+          title={detail.data ? fullName(detail.data.student) : "Marksheet"}
+          onClose={() => setMarksheetExam(null)}
+        />
+      )}
     </Page>
   );
 }

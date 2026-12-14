@@ -5,7 +5,7 @@ import { StatCard } from "@/components/StatCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { toneTextClass } from "@/lib/tones";
 import { cn } from "@/lib/utils";
-import { IconChevronDown, IconLayoutGrid, IconList, IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+import { IconChevronDown, IconFileText, IconLayoutGrid, IconList, IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { formatDate } from "../../shared/utils";
 import { examTypeLabel, num, overviewOf, type ExamResult } from "./resultHistory";
@@ -53,7 +53,7 @@ function SubjectTable({ rows }: { rows: ApiResultRow[] }) {
   );
 }
 
-function ExamCard({ exam }: { exam: ExamResult }) {
+function ExamCard({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: string) => void }) {
   return (
     <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs">
       <div className="flex items-start justify-between gap-3">
@@ -66,13 +66,14 @@ function ExamCard({ exam }: { exam: ExamResult }) {
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Total <b className="text-foreground tabular-nums">{num(exam.obtained)}/{num(exam.full)}</b></span>
         {outcomeBadge(exam)}
+        <Button variant="outline" size="sm" className="ml-auto" onClick={() => onOpen(exam.id)}><IconFileText />Marksheet</Button>
       </div>
       <SubjectTable rows={exam.rows} />
     </article>
   );
 }
 
-function ExamListRow({ exam }: { exam: ExamResult }) {
+function ExamListRow({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -83,7 +84,8 @@ function ExamListRow({ exam }: { exam: ExamResult }) {
         <td className="px-4 py-3 text-right font-semibold tabular-nums">{exam.percent === null ? "—" : `${num(exam.percent)}%`}</td>
         <td className="px-4 py-3 text-right tabular-nums">{exam.passed}/{exam.rows.length}</td>
         <td className="px-4 py-3">{outcomeBadge(exam)}</td>
-        <td className="px-4 py-3 text-right">
+        <td className="px-4 py-3 text-right whitespace-nowrap">
+          <Button variant="ghost" size="sm" onClick={() => onOpen(exam.id)}><IconFileText />Marksheet</Button>
           <Button variant="ghost" size="icon" aria-expanded={open} onClick={() => setOpen(!open)}>
             <IconChevronDown className={cn("transition-transform", open && "rotate-180")} />
             <span className="sr-only">{open ? "Hide subjects" : "Show subjects"}</span>
@@ -98,7 +100,7 @@ function ExamListRow({ exam }: { exam: ExamResult }) {
 /** Student profile › Results (owner decision 2026-12-12): every published
  * exam, newest first, as cards or a list, with an overview. Percentages are
  * marks over full marks; GPA waits for its rules (PRD 08 R8). */
-export function ResultsHistory({ results }: { results: ResultsQuery }) {
+export function ResultsHistory({ results, onOpenMarksheet }: { results: ResultsQuery; onOpenMarksheet: (examId: string) => void }) {
   const [view, setView] = useState<View>("grid");
   const overview = useMemo(() => overviewOf(results.data?.items ?? []), [results.data?.items]);
   const { exams, latest } = overview;
@@ -151,14 +153,14 @@ export function ResultsHistory({ results }: { results: ResultsQuery }) {
             </div>
           </div>
           {view === "grid" ? (
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{exams.map((exam) => <ExamCard key={exam.id} exam={exam} />)}</div>
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{exams.map((exam) => <ExamCard key={exam.id} exam={exam} onOpen={onOpenMarksheet} />)}</div>
           ) : (
             <div className="overflow-x-auto rounded-xl border bg-card">
               <table className="w-full min-w-[720px] text-sm">
                 <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
                   <tr>{["Exam", "Published", "Total", "%", "Passed", "Result", ""].map((label, i) => <th key={label || i} className={cn("px-4 py-3 font-semibold uppercase", i >= 2 && i <= 4 && "text-right")}>{label}</th>)}</tr>
                 </thead>
-                <tbody>{exams.map((exam) => <ExamListRow key={exam.id} exam={exam} />)}</tbody>
+                <tbody>{exams.map((exam) => <ExamListRow key={exam.id} exam={exam} onOpen={onOpenMarksheet} />)}</tbody>
               </table>
             </div>
           )}

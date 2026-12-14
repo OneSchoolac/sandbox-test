@@ -1,4 +1,5 @@
 import logo from "@/assets/one-school-logo.svg";
+import { ApplicationStatusButton } from "@/components/Layout/ApplicationStatusButton";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ModeToggle } from "@/components/ToggleButton";
 import { SUPPORT } from "@/utils/const";
@@ -19,8 +20,10 @@ const ApplicantLayout: FC<ApplicantLayoutProps> = ({ children }) => (
     <header className="flex items-center gap-2 border-b px-4 py-3 print:hidden sm:px-6">
       <span className="mr-auto flex items-center gap-2">
         <img src={logo} alt="" className="size-7" />
-        <span className="text-sm font-extrabold">OneSchool</span>
+        {/* The name makes way for the status button on phones. */}
+        <span className="text-sm font-extrabold max-sm:sr-only">OneSchool</span>
       </span>
+      <ApplicationStatusButton />
       <LanguageSwitch />
       <ModeToggle />
     </header>

@@ -22,7 +22,7 @@ export function FinishToday({ items }: { items: FinishItem[] }) {
         {items.slice(0, 5).map((item) => (
           <li key={item.key}>
             <Link
-              to="/results"
+              to="/marks-entry"
               className="hover:bg-muted/50 focus-visible:ring-ring/50 flex items-center gap-3 px-5 py-3 text-sm outline-none focus-visible:ring-[3px]"
             >
               <IconAward className="text-muted-foreground size-4 shrink-0" aria-hidden />

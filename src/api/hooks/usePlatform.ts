@@ -29,6 +29,14 @@ export const platformKeys = {
   departments: (id: string) =>
     ["platform", "institutes", "detail", id, "departments"] as const,
   billing: (id: string) => ["platform", "institutes", "detail", id, "billing"] as const,
+  schoolYears: (id: string) =>
+    ["platform", "institutes", "detail", id, "years"] as const,
+  schoolLevels: (id: string) =>
+    ["platform", "institutes", "detail", id, "levels"] as const,
+  schoolSections: (id: string) =>
+    ["platform", "institutes", "detail", id, "sections"] as const,
+  schoolForms: (id: string) =>
+    ["platform", "institutes", "detail", id, "admission-forms"] as const,
   payments: ["platform", "payments"] as const,
   paymentList: (params: api.PaymentListParams) =>
     ["platform", "payments", "list", params] as const,
@@ -144,6 +152,30 @@ export const useInstituteDepartments = (id: string) =>
     queryKey: platformKeys.departments(id),
     queryFn: () => api.getInstituteDepartments(id),
     staleTime: STALE,
+  });
+
+export const useSchoolYears = (id: string) =>
+  useQuery({
+    queryKey: platformKeys.schoolYears(id),
+    queryFn: () => api.listSchoolYears(id),
+  });
+
+export const useSchoolLevels = (id: string) =>
+  useQuery({
+    queryKey: platformKeys.schoolLevels(id),
+    queryFn: () => api.listSchoolLevels(id),
+  });
+
+export const useSchoolSections = (id: string) =>
+  useQuery({
+    queryKey: platformKeys.schoolSections(id),
+    queryFn: () => api.listSchoolSections(id),
+  });
+
+export const useSchoolAdmissionForms = (id: string) =>
+  useQuery({
+    queryKey: platformKeys.schoolForms(id),
+    queryFn: () => api.listSchoolAdmissionForms(id),
   });
 
 export const useInstituteLogins = (id: string, days: number) =>

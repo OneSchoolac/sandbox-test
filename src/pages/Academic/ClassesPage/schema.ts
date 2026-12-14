@@ -80,3 +80,27 @@ export const passMarkSchema = z.object({
 });
 
 export type PassMarkValues = z.infer<typeof passMarkSchema>;
+
+const marks = z.string().trim().regex(/^\d{1,3}$/, "Enter a whole number");
+
+/** The institute's own subject (PRD 11 step 6). Marks stay strings in the form. */
+export const customSubjectSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z]?\d{2,4}$/, "Like X01 or 901: an optional letter, then 2–4 digits"),
+    name: z.string().trim().min(2, "Enter the subject name").max(120),
+    nameBn: z.string().trim().max(120),
+    level: z.enum(["pre_primary", "primary", "secondary", "higher_secondary"]),
+    curriculum: z.enum(["nctb", "madrasah", "english_medium"]),
+    fullMarks: marks,
+    passMark: marks,
+  })
+  .refine((v) => Number(v.fullMarks) >= 1, { path: ["fullMarks"], message: "At least 1" })
+  .refine((v) => Number(v.passMark) <= Number(v.fullMarks), {
+    path: ["passMark"],
+    message: "Can't be more than full marks",
+  });
+
+export type CustomSubjectValues = z.infer<typeof customSubjectSchema>;

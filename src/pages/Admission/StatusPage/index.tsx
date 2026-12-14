@@ -105,7 +105,7 @@ export default function StatusPage() {
         <Button
           type="submit"
           size="lg"
-          className="sm:justify-self-start"
+          className="h-11 w-full"
           disabled={check.isPending}
         >
           {check.isPending ? copy.checking : copy.check}

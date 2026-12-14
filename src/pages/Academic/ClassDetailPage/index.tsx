@@ -13,9 +13,15 @@ import { QueryState } from "@/components/QueryState";
 import { useAuth } from "@/hooks/useAuth";
 import { ClassesDialogs } from "@/pages/Academic/ClassesPage/components/ClassesDialogs";
 import type { ClassesDialog } from "@/pages/Academic/ClassesPage/type";
-import { IconBooks, IconLayoutColumns } from "@tabler/icons-react";
+import { boardRegistrationUrl } from "@/api/services/schoolService";
+import {
+  IconBooks,
+  IconDownload,
+  IconLayoutColumns,
+} from "@tabler/icons-react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useClassStructure } from "../shared/school";
+import { useSessionFromUrl } from "@/hooks/useSession";
 import { useDialogState } from "../shared/useDialogState";
 import { SectionPanel } from "./components/SectionPanel";
 
@@ -33,6 +39,7 @@ export default function ClassDetailPage() {
   const navigate = route.useNavigate();
   const { can } = useAuth();
   const canManage = can("classes_subjects:manage");
+  useSessionFromUrl(search.year);
   const structure = useClassStructure();
   const dialogs = useDialogState<ClassesDialog>();
 
@@ -78,7 +85,11 @@ export default function ClassDetailPage() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <QueryState query={structure.query} label="this class" loadingClassName="h-96">
+      <QueryState
+        query={structure.query}
+        label="this class"
+        loadingClassName="h-96"
+      >
         {row && (
           <>
             <PageHeader
@@ -94,27 +105,52 @@ export default function ClassDetailPage() {
                 .filter(Boolean)
                 .join(" · ")}
               actions={
-                canManage && (
+                (canManage || can("students:manage")) && (
                   <>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        dialogs.openDialog({ kind: "classSubjects", classId: row.id })
-                      }
-                    >
-                      <IconBooks />
-                      Manage subjects
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={!structure.hasYear}
-                      onClick={() =>
-                        dialogs.openDialog({ kind: "classSections", classId: row.id })
-                      }
-                    >
-                      <IconLayoutColumns />
-                      {row.usesSections ? "Edit sections" : "Sections"}
-                    </Button>
+                    {can("students:manage") && structure.year && (
+                      <Button
+                        asChild
+                        variant="outline"
+                        title="Students with their subject codes and 4th subject, for board registration"
+                      >
+                        <a
+                          href={boardRegistrationUrl(row.id, structure.year.id)}
+                          download
+                        >
+                          <IconDownload />
+                          Board registration CSV
+                        </a>
+                      </Button>
+                    )}
+                    {canManage && (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            dialogs.openDialog({
+                              kind: "classSubjects",
+                              classId: row.id,
+                            })
+                          }
+                        >
+                          <IconBooks />
+                          Manage subjects
+                        </Button>
+                        <Button
+                          variant="outline"
+                          disabled={!structure.hasYear}
+                          onClick={() =>
+                            dialogs.openDialog({
+                              kind: "classSections",
+                              classId: row.id,
+                            })
+                          }
+                        >
+                          <IconLayoutColumns />
+                          {row.usesSections ? "Edit sections" : "Sections"}
+                        </Button>
+                      </>
+                    )}
                   </>
                 )
               }
@@ -124,7 +160,10 @@ export default function ClassDetailPage() {
               <FilterTabs
                 value={section.id}
                 onValueChange={(id) =>
-                  navigate({ search: { section: id }, replace: true })
+                  navigate({
+                    search: { ...search, section: id },
+                    replace: true,
+                  })
                 }
                 items={sections.map((item) => ({
                   value: item.id,
@@ -136,8 +175,8 @@ export default function ClassDetailPage() {
 
             {!structure.hasYear ? (
               <Card className="text-muted-foreground items-center py-12 text-sm shadow-xs">
-                No current academic year. Sections, students and routines
-                belong to a year.
+                No current academic year. Sections, students and routines belong
+                to a year.
               </Card>
             ) : section ? (
               <SectionPanel
@@ -148,7 +187,8 @@ export default function ClassDetailPage() {
               />
             ) : (
               <Card className="text-muted-foreground items-center py-12 text-sm shadow-xs">
-                This class has no sections in {structure.year?.name ?? "this year"}.
+                This class has no sections in{" "}
+                {structure.year?.name ?? "this year"}.
               </Card>
             )}
           </>

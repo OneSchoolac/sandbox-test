@@ -39,8 +39,15 @@ import { SubmitPaperDialog } from "@/components/ResultWorkflow/SubmitPaperDialog
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounced } from "@/hooks/useDebounced";
 import { placeName } from "@/utils/sections";
+import { ChipGroup } from "@/components/ChipGroup";
+import { PaperTable } from "./PaperTable";
+import { RatingTable } from "./RatingTable";
+import { isMarkComplete, sanitizeMark } from "./markEntry";
+import { SortHeader } from "@/components/DataTable/SortHeader";
+import { useRollSort } from "@/hooks/useRollSort";
+import { ariaSort } from "@/lib/rollSort";
 
-const route = getRouteApi("/results/");
+const route = getRouteApi("/marks-entry/");
 
 type SelectedPaper = TeacherResultPaperSummary;
 type TeacherExam = TeacherResultOverview["exams"][number];
@@ -99,6 +106,20 @@ function Overview({ exams, onOpen }: { exams: TeacherExam[]; onOpen: (exam: Teac
   const filtered = useQuery({ queryKey: ["teacher-results", exam?.id, filters], queryFn: () => paperApi.getTeacherResults(exam.id, filters), enabled: !!exam && isFiltered });
   const papers = progress.data?.papers ?? [];
   const visiblePapers = isFiltered ? filtered.data?.papers ?? [] : papers;
+  // Class filter (client side): one chip per class the teacher marks in this exam.
+  const [classId, setClassId] = useState("all");
+  const classes = useMemo(() => {
+    const out: { id: string; name: string; papers: number; submitted: number }[] = [];
+    for (const paper of progress.data?.papers ?? []) {
+      let item = out.find((row) => row.id === paper.class_level_id);
+      if (!item) { item = { id: paper.class_level_id, name: paper.class_level_name, papers: 0, submitted: 0 }; out.push(item); }
+      item.papers += 1;
+      if (paper.status === "submitted") item.submitted += 1;
+    }
+    return out;
+  }, [progress.data]);
+  const classFilter = classes.some((item) => item.id === classId) ? classId : "all";
+  const shownPapers = classFilter === "all" ? visiblePapers : visiblePapers.filter((paper) => paper.class_level_id === classFilter);
   const entered = papers.reduce((sum, row) => sum + row.entered, 0);
   const total = papers.reduce((sum, row) => sum + row.students, 0);
   const percent = total ? Math.round((entered / total) * 100) : 0;
@@ -136,11 +157,17 @@ function Overview({ exams, onOpen }: { exams: TeacherExam[]; onOpen: (exam: Teac
         <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,920px)_320px]">
           <section className="overflow-hidden rounded-xl border border-border bg-card">
             <header className="flex flex-wrap items-center gap-3 px-6 py-5">
-              <div className="mr-auto"><h2 className="text-base font-semibold text-foreground">Your subjects</h2><p className="mt-1 text-[13px] text-muted-foreground">{visiblePapers.length} of {papers.length} class-subjects in {exam.name}</p></div>
+              <div className="mr-auto"><h2 className="text-base font-semibold text-foreground">Your subjects</h2><p className="mt-1 text-[13px] text-muted-foreground">{shownPapers.length} of {papers.length} class-subjects in {exam.name}</p></div>
               <label className="relative"><span className="sr-only">Search subjects or classes</span><IconSearch className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Subject or class" className="w-52 pl-9" /></label>
               <label><span className="sr-only">Filter paper status</span><select value={paperStatus} onChange={(event) => setPaperStatus(event.target.value as typeof paperStatus)} className="h-9 rounded-lg border border-input bg-card px-3 text-sm"><option value="all">All statuses</option><option value="not_started">Not started</option><option value="draft">Draft</option><option value="reopened">Reopened</option><option value="submitted">Submitted</option></select></label>
+              {classes.length > 1 && (
+                <div className="w-full overflow-x-auto">
+                  <ChipGroup type="single" aria-label="Filter by class" value={classFilter} onValueChange={setClassId} className="flex-nowrap"
+                    options={[{ value: "all", label: `All classes · ${papers.length}` }, ...classes.map((item) => ({ value: item.id, label: <span className="inline-flex items-center gap-1.5">{item.name}<span className={cn("text-xs font-normal tabular-nums", item.submitted === item.papers ? toneTextClass.success : "text-muted-foreground")}>{item.submitted}/{item.papers}</span></span> }))]} />
+                </div>
+              )}
             </header>
-            {isFiltered && filtered.isPending ? <p className="border-t px-6 py-12 text-center text-sm text-muted-foreground">Loading subjects…</p> : isFiltered && filtered.isError ? <p className="border-t px-6 py-12 text-center text-sm text-destructive">Could not load subjects.</p> : visiblePapers.length === 0 ? <p className="border-t px-6 py-12 text-center text-sm text-muted-foreground">{papers.length ? "No subjects match these filters." : "No assigned papers in this exam."}</p> : <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-sm"><thead className="bg-muted/50 text-left text-[11px] tracking-[.04em] text-muted-foreground uppercase"><tr><th className="px-6 py-3 font-semibold"><button type="button" onClick={() => { setSortBy("class_subject"); setSortOrder(sortBy === "class_subject" && sortOrder === "asc" ? "desc" : "asc"); }}>Class & subject {sortBy === "class_subject" ? sortOrder === "asc" ? "↑" : "↓" : "↕"}</button></th><th className="px-4 py-3 text-right font-semibold"><button type="button" onClick={() => { setSortBy("entered"); setSortOrder(sortBy === "entered" && sortOrder === "asc" ? "desc" : "asc"); }}>Done {sortBy === "entered" ? sortOrder === "asc" ? "↑" : "↓" : "↕"}</button></th><th className="px-4 py-3 font-semibold"><button type="button" onClick={() => { setSortBy("status"); setSortOrder(sortBy === "status" && sortOrder === "asc" ? "desc" : "asc"); }}>Status {sortBy === "status" ? sortOrder === "asc" ? "↑" : "↓" : "↕"}</button></th><th className="px-4 py-3 font-semibold">Deadline</th><th className="px-6 py-3" /></tr></thead><tbody>{visiblePapers.map((paper) => { const status = statusFor(paper, exam.status === "published"); return <tr key={`${paper.class_section_id}-${paper.subject_id}`} className="h-[60px] border-t border-border"><td className="px-6"><p className="font-semibold text-foreground">{paperTitle(paper)}</p><p className="mt-0.5 text-[13px] text-muted-foreground">{paper.students} students</p></td><td className={cn("px-4 text-right font-medium", paper.pending === 0 && toneTextClass.success)}>{paper.entered}/{paper.students}</td><td className="px-4"><StatusBadge tone={status.tone} dot>{status.label}</StatusBadge></td><td className="px-4 text-muted-foreground">{deadlineLabel(exam.marks_deadline)}</td><td className="px-6 text-right"><Button size="sm" variant={paper.locked ? "outline" : "default"} onClick={() => onOpen(exam, paper)}>{paper.status === "reopened" ? "Correct" : paper.locked ? "Review" : paper.entered ? "Continue" : "Start"}</Button></td></tr>; })}</tbody></table></div>}
+            {isFiltered && filtered.isPending ? <p className="border-t px-6 py-12 text-center text-sm text-muted-foreground">Loading subjects…</p> : isFiltered && filtered.isError ? <p className="border-t px-6 py-12 text-center text-sm text-destructive">Could not load subjects.</p> : shownPapers.length === 0 ? <p className="border-t px-6 py-12 text-center text-sm text-muted-foreground">{papers.length ? "No subjects match these filters." : "No assigned papers in this exam."}</p> : <PaperTable papers={shownPapers} grouped={sortBy === "class_subject"} sortBy={sortBy} sortOrder={sortOrder} onSort={(key) => { setSortBy(key); setSortOrder(sortBy === key && sortOrder === "asc" ? "desc" : "asc"); }} statusOf={(paper) => statusFor(paper, exam.status === "published")} deadline={deadlineLabel(exam.marks_deadline)} onOpen={(paper) => onOpen(exam, paper)} />}
           </section>
           <GradeScale bands={progress.data?.grade_bands ?? []} />
         </div>
@@ -179,7 +206,13 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
   const assign = useMutation({ mutationFn: ({ scriptId, studentId }: { scriptId: string; studentId: string }) => paperApi.assignAnswerScript(exam.id, paper.class_section_id, paper.subject_id, scriptId, studentId), onSuccess: () => { toast.success("Page assigned"); void refresh(); }, onError: e => toast.error(errorMessage(e)) });
   const [cellErrors, setCellErrors] = useState<Record<string, string>>({});
   const markInputs = useRef<Record<string, HTMLInputElement | null>>({});
+  // Edit count per student not yet saved: a refetch must not wipe what the
+  // teacher is still typing (or what is still on its way to the API).
+  const dirty = useRef<Record<string, number>>({});
+  // Raw text of the focused box, so "45." or "4.0" survive while typing.
+  const [editing, setEditing] = useState<{ key: string; text: string } | null>(null);
   const readOnly = query.data?.exam_subject.locked ?? false;
+  const descriptive = query.data?.exam_subject.result_scheme === "descriptive";
   const sheetStatus = query.data?.exam_subject.status ?? paper.status;
   const reopen = query.data?.exam_subject.reopen ?? null;
   // A partial reopen leaves the other rows locked: those can still get a change request.
@@ -188,17 +221,20 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
 
   useEffect(() => {
     if (!query.data) return;
-    const single = singlePart(query.data);
-    setDrafts(Object.fromEntries(query.data.items.map((row) => [row.student_id, makeDraft(row, single)])));
+    const data = query.data;
+    const single = singlePart(data);
+    setDrafts((current) => Object.fromEntries(data.items.map((row) => [row.student_id, dirty.current[row.student_id] && current[row.student_id] ? current[row.student_id] : makeDraft(row, single)])));
   }, [query.data]);
 
-  const rows = query.data?.items ?? [];
+  // Roll order by default; the Roll header flips it (arrow keys follow the shown order).
+  const rollSort = useRollSort(query.data?.items ?? [], (row) => row.roll_number);
+  const rows = rollSort.sorted;
   const visible = rows.filter((row) => {
-    const draft = drafts[row.student_id] ?? makeDraft(row, singlePart(query.data));
     const matchesSearch = `${row.roll_number ?? ""} ${row.name}`.toLowerCase().includes(search.toLowerCase());
     if (!matchesSearch) return false;
-    if (filter === "left") return draft.entry_status === "pending";
-    if (filter === "done") return draft.entry_status !== "pending";
+    // Saved status, not the draft: a row must not vanish from "Left" mid-typing.
+    if (filter === "left") return row.entry_status === "pending";
+    if (filter === "done") return row.entry_status !== "pending";
     if (filter === "errors") return Object.keys(cellErrors).some((key) => key.startsWith(row.student_id));
     return true;
   });
@@ -220,7 +256,27 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
     }
   };
 
+  // Row by row: written → mcq → practical, then the next student. Skips absent
+  // and locked rows. Deferred a frame so the blur-save sees the last digit.
+  const moveNext = (rowIndex: number, part: keyof MarkParts) => {
+    const cells = visible.flatMap((row, index) => activeParts.map((p) => ({ row, index, part: p })));
+    const start = cells.findIndex((cell) => cell.index === rowIndex && cell.part === part);
+    requestAnimationFrame(() => {
+      for (const cell of cells.slice(start + 1)) {
+        const input = markInputs.current[`${cell.row.student_id}-${cell.part}`];
+        if (input && !input.disabled) {
+          input.focus();
+          return;
+        }
+      }
+      markInputs.current[`${visible[rowIndex]?.student_id}-${part}`]?.blur();
+    });
+  };
+
+  const markDirty = (studentId: string) => { dirty.current[studentId] = (dirty.current[studentId] ?? 0) + 1; };
+
   const setPart = (studentId: string, part: keyof MarkParts, value: string) => {
+    markDirty(studentId);
     setDrafts((current) => {
       const row = current[studentId];
       const nextParts = { ...(row.parts ?? { written: null, mcq: null, practical: null }), [part]: numeric(value) };
@@ -232,15 +288,20 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
   };
 
   const persistDraft = (draft: MarkDraft) => {
-    if (readOnly || save.isPending || !rows.find(row => row.student_id === draft.student_id)?.editable) return;
+    if (readOnly || !rows.find(row => row.student_id === draft.student_id)?.editable) return;
     if (!draft || draft.entry_status === "pending" || Object.keys(cellErrors).some((key) => key.startsWith(draft.student_id))) return;
     if (draft.entry_status === "entered" && activeParts.some((part) => draft.parts?.[part] === null)) return;
     const mark: MarkInput = draft.entry_status === "entered"
       ? { student_id: draft.student_id, entry_status: "entered", marks_obtained: query.data?.exam_subject.split ? null : draft.marks_obtained, parts: query.data?.exam_subject.split ? draft.parts : null }
       : { student_id: draft.student_id, entry_status: draft.entry_status, marks_obtained: null, parts: null };
-    save.mutate({ examId: exam.id, sectionId: paper.class_section_id, subjectId: paper.subject_id, marks: [mark] });
+    // Not save.mutate: fast entry fires overlapping saves, and every one must
+    // land (mutate's per-call callbacks only run for the latest call).
+    const version = dirty.current[draft.student_id];
+    save.mutateAsync({ examId: exam.id, sectionId: paper.class_section_id, subjectId: paper.subject_id, marks: [mark] })
+      .then(() => { if (dirty.current[draft.student_id] === version) delete dirty.current[draft.student_id]; })
+      .catch(() => undefined); // the hook already shows the error toast
   };
-  const persist = (studentId: string) => { const draft = drafts[studentId]; if (draft) persistDraft(draft); };
+  const persist = (studentId: string) => { const draft = drafts[studentId]; if (draft && dirty.current[studentId]) persistDraft(draft); };
 
   return (
     <>
@@ -249,7 +310,7 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
       <input id="paper-photo-upload" type="file" accept="image/jpeg,image/png" multiple className="hidden" onChange={e => { const files = Array.from(e.target.files ?? []); if (files.length) upload.mutate(files); e.target.value = ""; }} />
       <button type="button" onClick={onBack} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><IconArrowLeft className="size-4" />Result <span className="text-muted-foreground">/</span> {exam.name} <span className="text-muted-foreground">/</span> <strong className="text-foreground">{paperTitle(paper)}</strong></button>
       <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[30px] leading-[35px] font-semibold tracking-[-0.02em] text-foreground">{paper.subject_name} · {placeName(paper.class_level_name, paper.class_section_name)}</h1><StatusBadge tone={badge.tone} dot>{badge.label}</StatusBadge></div><p className="mt-1 text-sm text-muted-foreground">Full marks {Number(query.data?.exam_subject.full_marks ?? 0)} · Pass {Number(query.data?.exam_subject.pass_mark ?? 0)} · {activeParts.map((part) => `${part[0].toUpperCase()}${part.slice(1)} ${Number(parts?.[part].full_marks ?? 0)}`).join(" · ")}</p></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[30px] leading-[35px] font-semibold tracking-[-0.02em] text-foreground">{paper.subject_name} · {placeName(paper.class_level_name, paper.class_section_name)}</h1><StatusBadge tone={badge.tone} dot>{badge.label}</StatusBadge></div>{descriptive ? <p className="mt-1 text-sm text-muted-foreground">Rate each child: Excellent · Very good · Good · Needs improvement. Remarks are optional.</p> : <p className="mt-1 text-sm text-muted-foreground">Full marks {Number(query.data?.exam_subject.full_marks ?? 0)} · Pass {Number(query.data?.exam_subject.pass_mark ?? 0)} · {activeParts.map((part) => `${part[0].toUpperCase()}${part.slice(1)} ${Number(parts?.[part].full_marks ?? 0)}`).join(" · ")}</p>}</div>
         <div className="flex items-center gap-2"><span className="mr-1 flex items-center gap-1.5 text-xs text-muted-foreground">{save.isPending ? <><span className="size-3 animate-spin rounded-full border-2 border-ring border-t-transparent" />Saving…</> : <><IconCircleCheck className={cn("size-4", toneTextClass.success)} />Saved to API</>}</span><Button variant="outline" onClick={() => { setUploadStudent(undefined); document.getElementById("paper-photo-upload")?.click(); }} disabled={readOnly || upload.isPending}><IconCloudUpload />Upload photos</Button>{readOnly ? <Button variant="outline" onClick={() => setDialog({ kind: "request" })}>Request a change</Button> : <Button disabled={complete !== rows.length} onClick={() => setDialog({ kind: "submit" })}><IconSend />{reopen ? "Submit corrections" : "Review & submit"}</Button>}</div>
       </div>
       {readOnly && <div className="flex gap-2 rounded-lg border border-border bg-card px-3.5 py-3 text-[13px] text-muted-foreground"><IconLock className="size-[18px] shrink-0" />{query.data?.exam_subject.submitted_at ? `Submitted ${new Date(query.data.exam_subject.submitted_at).toLocaleString()}${query.data.exam_subject.submitted_by_name ? ` by ${query.data.exam_subject.submitted_by_name}` : ""}. ` : ""}This paper is locked. Request a change for a student below.</div>}
@@ -258,16 +319,16 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
         <section className="rounded-xl border border-border bg-card px-4 py-4">
           <div className="flex items-center gap-4">
             <div className="text-sm"><strong className="text-foreground">{complete} of {rows.length} done</strong><div className="mt-2 h-2 w-[370px] max-w-[45vw] overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-ring" style={{ width: `${rows.length ? (complete / rows.length) * 100 : 0}%` }} /></div></div>
-            <div className="ml-auto grid grid-cols-3 divide-x text-center text-xs text-muted-foreground"><span className="px-4"><strong className="block text-base text-foreground">{complete}</strong>Marks</span><span className="px-4"><strong className="block text-base text-foreground">{absent}</strong>Absent</span><span className="px-4"><strong className="block text-base text-foreground">{rows.length - complete}</strong>Left</span></div>
+            <div className="ml-auto grid grid-cols-3 divide-x text-center text-xs text-muted-foreground"><span className="px-4"><strong className="block text-base text-foreground">{complete}</strong>{descriptive ? "Rated" : "Marks"}</span><span className="px-4"><strong className="block text-base text-foreground">{absent}</strong>Absent</span><span className="px-4"><strong className="block text-base text-foreground">{rows.length - complete}</strong>Left</span></div>
           </div>
         </section>
         <section className="overflow-hidden rounded-xl border border-border bg-card">
           <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
             <div className="flex rounded-lg bg-muted p-1 text-xs font-semibold">{(["all", "left", "done", "errors"] as const).map((key) => { const count = key === "all" ? rows.length : key === "left" ? rows.length - complete : key === "done" ? complete : Object.keys(cellErrors).length; return <button key={key} type="button" onClick={() => setFilter(key)} className={cn("rounded-md px-3 py-1.5 capitalize text-muted-foreground", filter === key && "bg-card text-foreground shadow-sm")}>{key} {count}</button>; })}</div>
-            <span className="ml-auto hidden items-center gap-1 text-xs text-muted-foreground lg:flex"><IconInfoCircle className="size-4" />Tab → next box · ↑/↓ → next student · Enter → save</span>
+            <span className={cn("ml-auto hidden items-center gap-1 text-xs text-muted-foreground", !descriptive && "lg:flex")}><IconInfoCircle className="size-4" />Jumps to the next box once a mark is complete · ↵ = waiting for a digit, press Enter to move on · ↑/↓ → next student</span>
             <label className="relative"><IconSearch className="absolute top-2.5 left-3 size-4 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Roll or name" className="w-40 pl-9" /></label>
           </header>
-          <div className="overflow-x-auto"><table className="w-full min-w-[1080px] text-sm"><thead className="bg-muted/50 text-left text-[11px] tracking-[.03em] text-muted-foreground uppercase"><tr><th className="w-[72px] px-4 py-3 font-semibold">Roll</th><th className="px-4 py-3 font-semibold">Student</th>{activeParts.map((part) => <th key={part} className="w-[120px] px-3 py-3 text-right font-semibold">{part} /{Number(parts?.[part].full_marks ?? 0)}</th>)}<th className="w-[90px] px-3 py-3 text-right font-semibold">Total</th><th className="w-[80px] px-3 py-3 text-center font-semibold">Grade</th><th className="w-[130px] px-3 py-3 font-semibold">Answer script</th><th className="w-[90px] px-4 py-3 text-center font-semibold">Absent</th></tr></thead><tbody>{visible.map((row, rowIndex) => { const draft = drafts[row.student_id] ?? makeDraft(row, singlePart(query.data)); const isAbsent = draft.entry_status === "absent"; const total = isAbsent ? null : activeParts.reduce((sum, part) => sum + Number(draft.parts?.[part] ?? 0), 0); const hasError = Object.keys(cellErrors).some((key) => key.startsWith(row.student_id)); return <tr key={row.student_id} className={cn("h-[52px] border-t", reopen && !reopen.whole_paper && row.editable && toneSurfaceClass.purple, hasError && "bg-destructive/10")}><td className="px-4 text-muted-foreground">{row.roll_number ?? "—"}</td><td className="px-4 font-semibold text-foreground">{row.name}</td>{activeParts.map((part) => { const key = `${row.student_id}-${part}`; return <td key={part} className="px-3"><div className="ml-auto w-[72px]"><Input ref={(input) => { markInputs.current[key] = input; }} type="number" min={0} max={Number(parts?.[part].full_marks ?? 0)} value={draft.parts?.[part] ?? ""} disabled={readOnly || !row.editable || isAbsent} aria-invalid={!!cellErrors[key]} onChange={(event) => setPart(row.student_id, part, event.target.value)} onBlur={() => persist(row.student_id)} onKeyDown={(event) => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); moveToMark(rowIndex, part, event.key === "ArrowUp" ? -1 : 1); } else if (event.key === "Enter") { event.currentTarget.blur(); } }} className="h-9 text-right" />{cellErrors[key] && <span className="sr-only">{cellErrors[key]}</span>}</div></td>; })}<td className={cn("px-3 text-right font-medium", hasError ? "text-destructive" : "text-foreground")}>{isAbsent ? "Absent" : draft.entry_status === "pending" ? "—" : total}</td><td className="px-3 text-center">{isAbsent ? <StatusBadge>Abs</StatusBadge> : row.grade ? <StatusBadge tone={row.passed ? "success" : "danger"}>{row.grade}</StatusBadge> : "—"}</td><td className="px-3"><button type="button" onClick={() => { setUploadStudent(row.student_id); document.getElementById("paper-photo-upload")?.click(); }} disabled={readOnly} className="flex items-center gap-1.5 text-xs font-medium text-ring hover:underline"><IconPhoto className="size-4" />{row.answer_scripts?.length ? `${row.answer_scripts.length} pages` : "Add"}</button></td><td className="px-4 text-center"><Switch checked={isAbsent} disabled={readOnly || !row.editable} onCheckedChange={(checked) => { const next: MarkDraft = { ...draft, entry_status: checked ? "absent" : "pending", marks_obtained: checked ? null : draft.marks_obtained, parts: checked ? { written: null, mcq: null, practical: null } : draft.parts }; setDrafts((current) => ({ ...current, [row.student_id]: next })); if (checked) persistDraft(next); }} /></td></tr>; })}</tbody></table></div>
+          {descriptive ? <RatingTable key={query.dataUpdatedAt} rows={visible} rollSort={rollSort} readOnly={readOnly} onSave={(mark) => save.mutate({ examId: exam.id, sectionId: paper.class_section_id, subjectId: paper.subject_id, marks: [mark] })} /> : <div className="overflow-x-auto"><table className="w-full min-w-[1080px] text-sm"><thead className="bg-muted/50 text-left text-[11px] tracking-[.03em] text-muted-foreground uppercase"><tr><th className="w-[72px] px-4 py-3 font-semibold" aria-sort={ariaSort(rollSort.direction)}><SortHeader label="Roll" direction={rollSort.direction} onToggle={rollSort.toggle} /></th><th className="px-4 py-3 font-semibold">Student</th>{activeParts.map((part) => <th key={part} className="w-[120px] px-3 py-3 text-right font-semibold">{part} /{Number(parts?.[part].full_marks ?? 0)}</th>)}<th className="w-[90px] px-3 py-3 text-right font-semibold">Total</th><th className="w-[80px] px-3 py-3 text-center font-semibold">Grade</th><th className="w-[130px] px-3 py-3 font-semibold">Answer script</th><th className="w-[90px] px-4 py-3 text-center font-semibold">Absent</th></tr></thead><tbody>{visible.map((row, rowIndex) => { const draft = drafts[row.student_id] ?? makeDraft(row, singlePart(query.data)); const isAbsent = draft.entry_status === "absent"; const total = isAbsent ? null : activeParts.reduce((sum, part) => sum + Number(draft.parts?.[part] ?? 0), 0); const hasError = Object.keys(cellErrors).some((key) => key.startsWith(row.student_id)); return <tr key={row.student_id} className={cn("h-[52px] border-t", reopen && !reopen.whole_paper && row.editable && toneSurfaceClass.purple, hasError && "bg-destructive/10")}><td className="px-4 text-muted-foreground">{row.roll_number ?? "—"}</td><td className="px-4 font-semibold text-foreground">{row.name}</td>{activeParts.map((part) => { const key = `${row.student_id}-${part}`; const max = Number(parts?.[part].full_marks ?? 0); const waiting = editing?.key === key && editing.text !== "" && !cellErrors[key] && !isMarkComplete(editing.text, max); return <td key={part} className="px-3"><div className="ml-auto w-[72px]"><div className="relative"><Input ref={(input) => { markInputs.current[key] = input; }} type="text" inputMode="decimal" enterKeyHint="next" autoComplete="off" aria-label={`${row.name} ${part} marks out of ${max}`} value={editing?.key === key ? editing.text : String(draft.parts?.[part] ?? "")} disabled={readOnly || !row.editable || isAbsent} aria-invalid={!!cellErrors[key]} onFocus={(event) => { setEditing({ key, text: String(draft.parts?.[part] ?? "") }); event.currentTarget.select(); }} onChange={(event) => { const text = sanitizeMark(event.target.value); setEditing({ key, text }); setPart(row.student_id, part, text); const typed = (event.nativeEvent as InputEvent).inputType?.startsWith("insert"); if (typed && isMarkComplete(text, max)) moveNext(rowIndex, part); }} onBlur={() => { setEditing(null); persist(row.student_id); }} onKeyDown={(event) => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); moveToMark(rowIndex, part, event.key === "ArrowUp" ? -1 : 1); } else if (event.key === "Enter") { event.preventDefault(); if (cellErrors[key]) return; moveNext(rowIndex, part); } }} className="h-9 pl-6 text-right tabular-nums" />{waiting && <kbd aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[11px] text-muted-foreground" title="Press Enter to move on">↵</kbd>}</div>{cellErrors[key] && <span className="sr-only">{cellErrors[key]}</span>}</div></td>; })}<td className={cn("px-3 text-right font-medium", hasError ? "text-destructive" : "text-foreground")}>{isAbsent ? "Absent" : draft.entry_status === "pending" ? "—" : total}</td><td className="px-3 text-center">{isAbsent ? <StatusBadge>Abs</StatusBadge> : row.grade ? <StatusBadge tone={row.passed ? "success" : "danger"}>{row.grade}</StatusBadge> : "—"}</td><td className="px-3"><button type="button" onClick={() => { setUploadStudent(row.student_id); document.getElementById("paper-photo-upload")?.click(); }} disabled={readOnly} className="flex items-center gap-1.5 text-xs font-medium text-ring hover:underline"><IconPhoto className="size-4" />{row.answer_scripts?.length ? `${row.answer_scripts.length} pages` : "Add"}</button></td><td className="px-4 text-center"><Switch checked={isAbsent} disabled={readOnly || !row.editable} onCheckedChange={(checked) => { markDirty(row.student_id); const next: MarkDraft = { ...draft, entry_status: checked ? "absent" : "pending", marks_obtained: checked ? null : draft.marks_obtained, parts: checked ? { written: null, mcq: null, practical: null } : draft.parts }; setDrafts((current) => ({ ...current, [row.student_id]: next })); if (checked) persistDraft(next); }} /></td></tr>; })}</tbody></table></div>}
           {visible.length === 0 && <div className="border-t py-12 text-center text-sm text-muted-foreground">No students match this filter.</div>}
         </section>
       </QueryState>

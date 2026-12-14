@@ -18,6 +18,8 @@ export type ListPage<T> = {
 
 export type YearStatus = "draft" | "published" | "closed";
 
+export type RollMethod = "merit" | "readmission";
+
 export type ApiAcademicYear = {
   id: string;
   name: string;
@@ -33,12 +35,17 @@ export type ApiAcademicYear = {
   /** School days for everyone, by the calendar (draft entries included for drafts). */
   school_days: number;
   rolled_from_id?: string | null;
+  /** How rolls are set for students entering this year (PRD 12 Y3). */
+  roll_method?: RollMethod;
+  /** Students still placed in this year with no year-end decision (PRD 12 Y1). */
+  undecided_students?: number;
 };
 
 export type YearPatch = {
   name?: string;
   starts_on?: string;
   ends_on?: string;
+  roll_method?: RollMethod;
   amendment?: Amendment;
 };
 
@@ -109,8 +116,18 @@ export type ApiSectionSubject = {
   is_required: boolean;
 };
 
-export type SubjectLevel = "primary" | "secondary" | "higher_secondary";
-export type SubjectGroup = "common" | "science" | "business" | "humanities";
+export type SubjectLevel =
+  | "pre_primary"
+  | "primary"
+  | "secondary"
+  | "higher_secondary";
+export type SubjectGroup =
+  | "common"
+  | "science"
+  | "business"
+  | "humanities"
+  | "general"
+  | "mujabbid";
 export type SubjectType = "compulsory" | "group" | "fourth" | "optional";
 
 export type ApiDirectorySubject = {
@@ -124,6 +141,8 @@ export type ApiDirectorySubject = {
   full_marks: number | null;
   pass_mark: number | null;
   practical_marks: number | null;
+  /** The institute's own subject, not from the OneSchool directory. */
+  custom?: boolean;
 };
 
 export type ApiInstituteSubject = ApiDirectorySubject & {
@@ -153,6 +172,127 @@ export const updateAcademicYear = (id: string, body: YearPatch) =>
   call<ApiAcademicYear>(apiClient.patch(`/academic-years/${id}`, body));
 export const makeYearCurrent = (id: string) =>
   call<ApiAcademicYear>(apiClient.post(`/academic-years/${id}/make-current`));
+/** Copy every section (and still-active class teacher) into a year with none (PRD 12 Y6). */
+export const copyYearSections = (yearId: string, fromYearId: string) =>
+  call<{ copied: number; class_teachers: number; academic_year_id: string }>(
+    apiClient.post(`/academic-years/${yearId}/copy-sections`, {
+      from_academic_year_id: fromYearId,
+    })
+  );
+
+// ---------------------------------------------------------------- year end (PRD 12)
+
+export type YearEndOutcome =
+  | "promote"
+  | "promote_conditional"
+  | "repeat"
+  | "graduate"
+  | "transfer"
+  | "withdraw";
+
+export type YearEndOverview = {
+  year: Pick<ApiAcademicYear, "id" | "name" | "status" | "is_current">;
+  /** The year students go into (next by start date); null until it exists. */
+  target:
+    | (Pick<ApiAcademicYear, "id" | "name" | "status" | "is_current"> & {
+        roll_method: RollMethod;
+        sections: number;
+      })
+    | null;
+  classes: {
+    class_level_id: string;
+    name: string;
+    sort_order: number;
+    uses_sections: boolean;
+    default_outcome: "promote" | "graduate";
+    next_class_level_id: string | null;
+    next_class_name: string | null;
+    total: number;
+    undecided: number;
+    sections: {
+      id: string;
+      name: string;
+      total: number;
+      undecided: number;
+      /** Decided placements by outcome (promoted, repeated, graduated, transferred…). */
+      counts: Record<string, number>;
+    }[];
+  }[];
+  undecided: number;
+};
+
+export type YearEndRow = {
+  enrollment_id: string;
+  student_id: string;
+  name: string;
+  admission_number: string | null;
+  roll_number: number | null;
+  group_name: string | null;
+  status: EnrollmentStatus;
+  outcome: EnrollmentOutcome | null;
+  decided: boolean;
+  result: {
+    outcome: "pass" | "fail" | "pending" | "rated";
+    gpa: string | null;
+    letter: string | null;
+    failed_subjects: number;
+    percent: number | null;
+    /** Marks over every subject the student takes in the exam. */
+    total_obtained: number | string;
+    total_full: number | string;
+  } | null;
+  merit_position: number | null;
+  /** Re-admission already submitted on this placement (may precede the decision). */
+  readmission: { application_number: string; status: string } | null;
+  suggested: {
+    outcome: YearEndOutcome;
+    class_section_id: string | null;
+    roll_number: number | null;
+  } | null;
+};
+
+export type YearEndSection = {
+  year_id: string;
+  section: { id: string; name: string; class_level_id: string; class_name: string };
+  /** The exam rolls and defaults come from (latest published annual exam). */
+  exam: { id: string; name: string } | null;
+  graduates: boolean;
+  next_class_level_id: string | null;
+  target_year: { id: string; name: string; roll_method: RollMethod } | null;
+  target_sections: { id: string; name: string; class_level_id: string; label: string }[];
+  items: YearEndRow[];
+};
+
+export type YearEndItem = {
+  enrollment_id: string;
+  outcome: YearEndOutcome;
+  class_section_id?: string | null;
+  roll_number?: number | null;
+};
+
+export const getYearEnd = (yearId: string) =>
+  call<YearEndOverview>(
+    apiClient.get("/students/year-end", { params: { academic_year_id: yearId } })
+  );
+export const getYearEndSection = (yearId: string, sectionId: string) =>
+  call<YearEndSection>(
+    apiClient.get(`/students/year-end/sections/${sectionId}`, {
+      params: { academic_year_id: yearId },
+    })
+  );
+export const applyYearEnd = ({
+  yearId,
+  ...body
+}: {
+  yearId: string;
+  items: YearEndItem[];
+  idempotency_key: string;
+}) =>
+  call<{ applied: number; by_outcome: Record<string, number>; undecided: number }>(
+    apiClient.post("/students/year-end", body, {
+      params: { academic_year_id: yearId },
+    })
+  );
 
 export const listDepartments = () => all<ApiDepartment>("/departments");
 export const createDepartment = (body: DepartmentBody) =>
@@ -178,6 +318,150 @@ export const replaceClassLevelSubjects = (
   call<{ class_level_id: string; items: ApiSectionSubject[]; synced_section_count: number }>(
     apiClient.put(`/class-levels/${classLevelId}/subjects`, { subjects })
   );
+// ---------------------------------------------------------------- subject plans
+// docs/prd/dashboard/11-subject-plans.md: each class has a plan; each student a list.
+
+export type ResultScheme = "gpa" | "letter" | "descriptive";
+export type PlanRole = "compulsory" | "group" | "choice";
+export type SlotKind = "religion" | "fourth" | "elective";
+export type Religion =
+  | "islam"
+  | "hinduism"
+  | "buddhism"
+  | "christianity"
+  | "other";
+
+export type ApiPlanSlot = {
+  id: string;
+  name: string;
+  kind: SlotKind;
+  min_picks: number;
+  max_picks: number;
+  group: string | null;
+};
+
+export type ApiPlanSubject = {
+  subject_id: string;
+  code: string;
+  name_en: string;
+  name_bn: string | null;
+  full_marks: number | null;
+  role: PlanRole;
+  groups: string[];
+  slot_id: string | null;
+  religion: Religion | null;
+  in_gpa: boolean;
+  pair_key: string | null;
+  is_required: boolean;
+};
+
+export type ApiSubjectPlan = {
+  class_level_id: string;
+  result_scheme: ResultScheme;
+  /** The class's groups, else its department's. */
+  groups: string[];
+  own_groups: string[];
+  slots: ApiPlanSlot[];
+  subjects: ApiPlanSubject[];
+};
+
+export type SubjectPlanBody = {
+  result_scheme: ResultScheme;
+  groups: string[];
+  /** `key` is the slot id for existing slots, any label for new ones. */
+  slots: (Omit<ApiPlanSlot, "id"> & { key: string })[];
+  subjects: {
+    subject_id: string;
+    role: PlanRole;
+    groups: string[];
+    slot_key: string | null;
+    religion: Religion | null;
+    in_gpa: boolean;
+    pair_key: string | null;
+  }[];
+};
+
+export const getSubjectPlan = (classLevelId: string) =>
+  call<ApiSubjectPlan>(apiClient.get(`/class-levels/${classLevelId}/subject-plan`));
+export const replaceSubjectPlan = (classLevelId: string, body: SubjectPlanBody) =>
+  call<ApiSubjectPlan & { synced_section_count: number; resolved_enrollments: number }>(
+    apiClient.put(`/class-levels/${classLevelId}/subject-plan`, body)
+  );
+
+export type ApiStudentSlot = ApiPlanSlot & {
+  options: {
+    subject_id: string;
+    code: string;
+    name_en: string;
+    name_bn: string | null;
+    religion: Religion | null;
+    pair_key: string | null;
+  }[];
+  picked: string[];
+};
+
+export type ApiStudentSubject = {
+  subject_id: string;
+  code: string;
+  name_en: string;
+  name_bn: string | null;
+  slot_id: string | null;
+  is_fourth: boolean;
+  source: "plan" | "admission" | "office" | "promotion";
+  role: PlanRole | null;
+  in_gpa: boolean;
+  pair_key: string | null;
+};
+
+export type ApiStudentSubjects = {
+  student_id: string;
+  enrollment_id: string;
+  academic_year_id: string;
+  class_level_id: string;
+  status: EnrollmentStatus;
+  group_name: string | null;
+  religion: Religion | null;
+  groups: string[];
+  result_scheme: ResultScheme;
+  complete: boolean;
+  /** "Group" and/or the names of choices still to make. */
+  missing: string[];
+  slots: ApiStudentSlot[];
+  subjects: ApiStudentSubject[];
+};
+
+export type StudentSubjectsBody = {
+  group_name?: string | null;
+  religion?: Religion | null;
+  /** Slot id → chosen subject ids; slots left out keep their picks. */
+  picks?: Record<string, string[]>;
+};
+
+export const getStudentSubjects = (studentId: string, enrollmentId?: string) =>
+  call<ApiStudentSubjects>(
+    apiClient.get(`/students/${studentId}/subjects`, {
+      params: { enrollment_id: enrollmentId },
+    })
+  );
+export const setStudentSubjects = (
+  studentId: string,
+  enrollmentId: string,
+  body: StudentSubjectsBody
+) =>
+  call<ApiStudentSubjects>(
+    apiClient.put(`/students/${studentId}/enrollments/${enrollmentId}/subjects`, body)
+  );
+export const bulkSetStudentSubjects = (
+  body: StudentSubjectsBody & {
+    enrollment_ids: string[];
+    set_group?: boolean;
+    set_religion?: boolean;
+  }
+) =>
+  call<{ updated: number; incomplete: number }>(
+    apiClient.put("/students/subjects/bulk", body)
+  );
+
 export const replaceSubjectClassLevels = (subjectId: string, classLevelIds: string[]) =>
   call<{ subject_id: string; class_level_ids: string[]; synced_section_count: number }>(
     apiClient.put(`/subjects/${subjectId}/class-levels`, { class_level_ids: classLevelIds })
@@ -229,6 +513,27 @@ export const enableSubject = (subjectId: string) =>
   call<{ subject_id: string; enabled: boolean }>(
     apiClient.post("/subjects", { subject_id: subjectId })
   );
+export type CustomSubjectBody = {
+  code: string;
+  name: string;
+  name_bn: string | null;
+  level: "pre-primary" | "primary" | "secondary" | "higher-secondary";
+  curriculum: "nctb" | "madrasah" | "english_medium";
+  full_marks: number;
+  pass_mark: number;
+};
+export const createCustomSubject = (body: CustomSubjectBody) =>
+  call<ApiDirectorySubject>(apiClient.post("/subjects/custom", body));
+export const updateCustomSubject = (subjectId: string, body: Partial<CustomSubjectBody>) =>
+  call<ApiDirectorySubject>(apiClient.patch(`/subjects/custom/${subjectId}`, body));
+
+/** Board registration CSV of a class (PRD 11 §4.5); the browser downloads it. */
+export const boardRegistrationUrl = (classLevelId: string, academicYearId?: string) =>
+  `/api/v1/students/board-registration.csv?${new URLSearchParams({
+    class_level_id: classLevelId,
+    ...(academicYearId ? { academic_year_id: academicYearId } : {}),
+  })}`;
+
 export const setPassMarkLabel = (subjectId: string, label: string | null) =>
   call<{ subject_id: string; pass_mark_label: string | null }>(
     apiClient.patch(`/subjects/${subjectId}`, { pass_mark_label: label })
@@ -243,8 +548,25 @@ export type EnrollmentStatus =
   | "completed"
   | "withdrawn"
   | "transferred";
-/** List filter: an enrollment status, or `alumni` (latest placement completed, none current). */
-export type StudentStatusFilter = EnrollmentStatus | "alumni";
+/** Year-end decision on a completed placement (PRD 12 §4.1). */
+export type EnrollmentOutcome =
+  | "promoted"
+  | "promoted_conditional"
+  | "repeated"
+  | "graduated";
+/**
+ * List filter, relative to the current year (PRD 12 §4.2): `enrolled` placed this
+ * year, `upcoming` placed only in a later year, `pending` still placed in an earlier
+ * year, `awaiting` decided but not placed yet, `alumni` graduated.
+ */
+export type StudentStatusFilter =
+  /** Placed in `academic_year_id` (else the current year), enrolled or decided at year end. */
+  | "session"
+  | EnrollmentStatus
+  | "alumni"
+  | "upcoming"
+  | "pending"
+  | "awaiting";
 
 export type ApiStudent = {
   id: string;
@@ -264,6 +586,7 @@ export type ApiStudent = {
   admitted_on: string | null;
   birth_registration_number: string | null;
   blood_group: string | null;
+  religion: Religion | null;
 };
 
 export type ApiEnrollment = {
@@ -276,6 +599,8 @@ export type ApiEnrollment = {
   status: EnrollmentStatus;
   enrolled_on: string | null;
   ended_on: string | null;
+  outcome?: EnrollmentOutcome | null;
+  next_class_level_id?: string | null;
 };
 
 /** Roster row. Guardian contacts are left out of lists by design. */
@@ -284,6 +609,8 @@ export type ApiStudentRow = {
   /** Current placement, else the latest one (transferred and alumni keep their class). */
   enrollment: ApiEnrollment | null;
   photo_url: string | null;
+  /** The current placement misses its group or a subject choice (PRD 11). */
+  subjects_incomplete: boolean;
 };
 
 /** Contact rows have name/phone; login links only carry the membership id. */
@@ -305,6 +632,8 @@ export type ApiStudentDetail = {
 
 export type NumberGuidance = {
   recent_admission_numbers: string[];
+  /** Next number after the most recent admission number, skipping used ones. */
+  suggested_admission_number: string | null;
   recent_roll_numbers: number[];
   suggested_roll_number: number | null;
 };
@@ -313,7 +642,8 @@ export type PromotionPlacement = {
   student_id: string;
   class_section_id: string;
   roll_number: number | null;
-  group_name: string | null;
+  /** Leave out to keep last year's group. */
+  group_name?: string | null;
 };
 export type PromotionBatchBody = {
   from_academic_year_id: string;
@@ -324,8 +654,17 @@ export type PromotionBatchBody = {
 export type PromotionPreview = {
   valid: boolean;
   errors: string[];
-  rows: { student_id: string; errors: string[] }[];
+  rows: {
+    student_id: string;
+    errors: string[];
+    /** The new class's group (kept from last year unless changed). */
+    group_name?: string | null;
+    groups?: string[];
+    /** Choices still to make after last year's are carried over. */
+    missing?: string[];
+  }[];
   valid_rows: number;
+  subjects_incomplete?: number;
 };
 export type PromotionResult = {
   promoted: number;
@@ -373,7 +712,8 @@ export type ApiResultRow = {
 };
 
 export type StudentListParams = {
-  sort_by?: "name" | "student_id";
+  /** `roll`: class, section, then roll (the API default). */
+  sort_by?: "roll" | "name" | "student_id";
   sort_order?: "asc" | "desc";
   q?: string;
   academic_year_id?: string;
@@ -395,6 +735,7 @@ export type StudentIdentity = {
   gender: "male" | "female" | "other" | null;
   birth_registration_number: string | null;
   blood_group: string | null;
+  religion?: Religion | null;
   photo_file_id?: string | null;
 };
 
@@ -417,7 +758,14 @@ export type StudentCreateBody = StudentIdentity & {
 };
 
 export type StudentCounts = Record<
-  "enrolled" | "alumni" | "transferred" | "withdrawn",
+  | "session"
+  | "enrolled"
+  | "upcoming"
+  | "pending"
+  | "awaiting"
+  | "alumni"
+  | "transferred"
+  | "withdrawn",
   number
 >;
 

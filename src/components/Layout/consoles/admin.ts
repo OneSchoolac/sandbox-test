@@ -13,7 +13,6 @@ import {
   IconMessage2,
   IconPresentation,
   IconSchool,
-  IconSettings,
   IconSpeakerphone,
   IconUsers,
   IconUsersGroup,
@@ -39,34 +38,43 @@ export const adminConsole: ConsoleConfig = {
   search: searchAdminConsole,
   navGroups: [
     { label: "Overview", items: [{ title: "Dashboard", icon: IconLayoutDashboard, to: "/" }] },
-    { label: "Academic", items: [
-      { title: "Students", icon: IconSchool, to: "/students", requires: "students:read" },
-      { title: "Teachers", icon: IconPresentation, to: "/teachers", requires: "teachers:read" },
-      { title: "Classes & Subjects", icon: IconBook, to: "/classes", requires: "classes_subjects:read" },
-      { title: "Class routine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
-      { title: "Academic calendar", icon: IconCalendarEvent, to: "/calendar", requires: "classes_subjects:read" },
-      { title: "Attendance", icon: IconClipboardCheck, requires: "attendance:read" },
-      { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
-      { title: "Result", icon: IconAward, requires: "results:read" },
-    ] },
+    {
+      label: "Academic", items: [
+        { title: "Students", icon: IconSchool, to: "/students", requires: "students:read" },
+        { title: "Teachers", icon: IconPresentation, to: "/teachers", requires: "teachers:read" },
+        { title: "Classes & Subjects", icon: IconBook, to: "/classes", requires: "classes_subjects:read" },
+        { title: "Class routine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
+        { title: "Academic calendar", icon: IconCalendarEvent, to: "/calendar", requires: "classes_subjects:read" },
+        { title: "Attendance", icon: IconClipboardCheck, requires: "attendance:read" },
+        { title: "Exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
+        { title: "Results", icon: IconAward, to: "/results", requires: "results:publish" },
+      ]
+    },
     // An admin who also teaches (owner decision 2026-12-12): their own classes and papers.
-    { label: "My teaching", items: [
-      { title: "My classes", icon: IconUsersGroup, to: "/my-classes", requires: "classes_subjects:read", teachingOnly: true },
-      { title: "Marks entry", icon: IconAward, to: "/results", requires: "marks:enter", teachingOnly: true },
-    ] },
-    { label: "Admission", items: [
-      { title: "Forms", icon: IconFileText, to: "/applications/forms", requires: "admission_forms:manage" },
-      { title: "Admission Management", icon: IconInbox, to: "/applications/overview", requires: "admissions:read" },
-    ] },
-    { label: "Communication", items: [
-      { title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" },
-      { title: "Messages", icon: IconMessage2, to: "/messages", requires: "messages:send" },
-      { title: "Reports & Analytics", icon: IconChartBar, requires: "reports:read" },
-    ] },
-    { label: "Administration", items: [
-      { title: "Users", icon: IconUsers, to: "/users", requires: "users:read" },
-      { title: "Settings", icon: IconSettings, requires: "institute_settings:manage" },
-    ] },
+    {
+      label: "My teaching", items: [
+        { title: "My classes", icon: IconUsersGroup, to: "/my-classes", requires: "classes_subjects:read", teachingOnly: true },
+        { title: "Marks entry", icon: IconAward, to: "/marks-entry", requires: "marks:enter", teachingOnly: true },
+      ]
+    },
+    {
+      label: "Admission", items: [
+        { title: "Forms", icon: IconFileText, to: "/applications/forms", requires: "admission_forms:manage" },
+        { title: "Online Admission", icon: IconInbox, to: "/applications/overview", requires: "admissions:read" },
+      ]
+    },
+    {
+      label: "Communication", items: [
+        { title: "Notices", icon: IconSpeakerphone, to: "/notices", requires: "notices:read" },
+        { title: "Messages", icon: IconMessage2, to: "/messages", requires: "messages:send" },
+        { title: "Reports & Analytics", icon: IconChartBar, requires: "reports:read" },
+      ]
+    },
+    {
+      label: "Administration", items: [
+        { title: "Users", icon: IconUsers, to: "/users", requires: "users:read" },
+      ]
+    },
   ],
   accountPath: "/account",
   user: { name: "", initials: "" },

@@ -13,8 +13,11 @@ import { HistoryPanel, NotesPanel } from "./parts/ActivityPanels";
 import { AnswersPanel } from "./parts/AnswersPanel";
 import { DocumentsPanel } from "./parts/DocumentsPanel";
 import { EnrollPanel } from "./parts/EnrollPanel";
+import { appliedClassOf } from "../shared/sortSections";
 import { FeePanel } from "./parts/FeePanel";
+import { ReadmissionPanel } from "./parts/ReadmissionPanel";
 import { StatusPanel } from "./parts/StatusPanel";
+import { SubjectsPanel } from "./parts/SubjectsPanel";
 
 const route = getRouteApi("/applications/applications/$id");
 
@@ -65,11 +68,16 @@ function Review({ application: a }: { application: Detail }) {
     )
   );
   const bn = applicantNameBn(a.responses);
+  // A re-admitting student is already on record: no new-student enrolment,
+  // no subject picking (last year's choices carry over).
+  const readmission = a.purpose === "readmission";
 
   return (
     <>
       <PageHeader
-        title={applicantName(a.responses)}
+        title={
+          readmission && a.student ? a.student.name : applicantName(a.responses)
+        }
         description={[
           a.application_number,
           bn,
@@ -99,7 +107,24 @@ function Review({ application: a }: { application: Detail }) {
             statuses={statusItems}
             writable={writable}
           />
-          {canEnroll && <EnrollPanel applicationId={a.id} />}
+          {readmission ? (
+            <ReadmissionPanel
+              application={a}
+              canPlace={
+                canUpdate && a.status !== "converted" && a.status !== "rejected"
+              }
+            />
+          ) : (
+            <SubjectsPanel applicationId={a.id} writable={writable} />
+          )}
+          {canEnroll && !readmission && (
+            <EnrollPanel
+              applicationId={a.id}
+              formSource={a.form_source}
+              formId={a.form_id}
+              appliedClass={appliedClassOf(a)}
+            />
+          )}
           <FeePanel
             applicationId={a.id}
             fee={a.fee ?? { paid: false }}

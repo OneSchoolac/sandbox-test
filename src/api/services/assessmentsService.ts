@@ -50,6 +50,9 @@ export type ExamClass = {
   published_at: string | null;
   /** null before marks entry opens. */
   result: ClassResultProgress | null;
+  /** Enrolled students with a missing group or subject choice; they are left
+   * out of choice-subject papers until the office completes their subjects. */
+  subjects_incomplete: number;
 };
 
 export type ExamRule = {
@@ -72,6 +75,8 @@ export type ExamDetail = ExamListRow & {
   classes: ExamClass[];
   subjects: ExamRule[];
   last_reminder_at: string | null;
+  /** Classes the exam's students move into with no re-admission form attached (warning only). */
+  readmission_missing?: string[];
 };
 
 export type ExamClassInput = { class_level_id: string; class_section_ids?: string[] | null };
@@ -141,6 +146,8 @@ export type ExamSubjectPaper = {
   pass_mark: number;
   parts: ExamParts;
   split: boolean;
+  /** "descriptive": rate each child instead of entering marks (PRD 11 step 5). */
+  result_scheme?: ResultScheme;
 
   locked: boolean;
   status: PaperStatus;
@@ -177,6 +184,9 @@ export type StudentMarkRow = {
   grade: string | null;
   grade_point: number | null;
   teacher_note: string | null;
+  /** Descriptive (pre-primary) classes: the rating instead of marks. */
+  rating?: MarkRating | null;
+  outcome?: "pass" | "fail" | "absent" | "exempt" | "rated" | null;
 
   answer_scripts: AnswerScriptReference[];
   editable: boolean;
@@ -297,7 +307,11 @@ export type PublishBlocked = {
   papers: { exam_subject_id: string; class_section_id: string; subject_id: string; paper: string; status: PaperStatus; teacher_name: string | null }[];
 };
 
+/** Pre-primary report card scale (PRD 11 step 5). */
+export type MarkRating = "excellent" | "very_good" | "good" | "needs_improvement";
+
 export type MarkInput = {
+  rating?: MarkRating | null;
   student_id: string;
   marks_obtained?: number | null;
   parts?: MarkParts | null;
@@ -388,12 +402,38 @@ export const publishClassResults = (id: string, classLevelId: string, notify?: P
   call<PublishResponse>(apiClient.post(`/exams/${id}/classes/${classLevelId}/publish-results`, notify ?? null));
 
 export type TabulationCell = {
+  rating?: MarkRating | null;
   marks_obtained: number | null;
   parts: MarkParts | null;
   entry_status: MarkEntryStatus;
   passed: boolean | null;
   grade: string | null;
   grade_point: number | null;
+};
+/** PRD 11 step 4: paired papers graded as one subject, 4th subject, GPA / letters. */
+export type ResultScheme = "gpa" | "letter" | "descriptive";
+export type CombinedSubject = {
+  code: string;
+  name: string;
+  papers: number;
+  full_marks: number;
+  marks_obtained: number | null;
+  entry_status: MarkEntryStatus;
+  passed: boolean | null;
+  grade: string | null;
+  grade_point: number | null;
+  in_gpa: boolean;
+  is_fourth: boolean;
+  subject_ids: string[];
+};
+export type StudentResult = {
+  scheme: ResultScheme;
+  outcome: "pass" | "fail" | "pending";
+  gpa: number | null;
+  gpa_without_fourth: number | null;
+  grade: string | null;
+  failed_subjects: number;
+  subjects: CombinedSubject[];
 };
 export type TabulationRow = {
   student_id: string;
@@ -409,6 +449,10 @@ export type TabulationRow = {
   failed_subjects: number;
   pending_subjects: number;
   outcome: "pass" | "fail" | "pending";
+  result: StudentResult;
+  /** Passed students only (PRD 08, 2026-12-13); the class ranks every section. */
+  class_position: number | null;
+  section_position: number | null;
 };
 export type Tabulation = {
   exam_id: string;
@@ -417,8 +461,32 @@ export type Tabulation = {
   sections: { id: string; name: string }[];
   subjects: { id: string; code: string; name: string; full_marks: number; pass_mark: number }[];
   items: TabulationRow[];
-  summary: { students: number; pass: number; fail: number; pending: number; average_percent: number | null; highest_percent: number | null };
+  summary: { students: number; pass: number; fail: number; pending: number; average_percent: number | null; highest_percent: number | null; average_gpa: number | null; gpa_5: number };
+  result_scheme: ResultScheme;
 };
+export type ResultView = {
+  id: string;
+  created_at: string;
+  via: "public" | "portal";
+  student_id: string | null;
+  student_name: string | null;
+  credential_type: "phone" | "email" | "login" | null;
+  credential: string | null;
+  matched: boolean;
+  matched_as: "student" | "guardian" | null;
+  matched_name: string | null;
+  sent_channels: string[] | null;
+  ip: string | null;
+};
+export type ResultViews = {
+  items: ResultView[];
+  total: number;
+  page: number;
+  page_size: number;
+  summary: { checks: number; students_checked: number; failed_attempts: number };
+};
+export const getResultViews = (examId: string, params: { matched?: boolean; class_level_id?: string; page?: number; page_size?: number }) =>
+  call<ResultViews>(apiClient.get(`/exams/${examId}/result-views`, { params }));
 export const getTabulation = (examId: string, classLevelId: string, classSectionId?: string) =>
   call<Tabulation>(apiClient.get(`/exams/${examId}/classes/${classLevelId}/tabulation`, { params: { class_section_id: classSectionId } }));
 

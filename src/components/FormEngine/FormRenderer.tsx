@@ -32,6 +32,8 @@ type FormRendererProps = {
   /** Field errors from the server ({ answer key: message }); the form jumps to
    * the first step that has one. Pass a new object to show them again. */
   serverErrors?: Record<string, string>;
+  /** Answers known up front (e.g. the mobile a re-admission was found with). */
+  initialAnswers?: Answers;
   onComplete: (answers: Answers) => void;
 };
 
@@ -66,6 +68,7 @@ export function FormRenderer({
   completeLabel,
   submitting = false,
   serverErrors,
+  initialAnswers,
   onComplete,
 }: FormRendererProps) {
   const copy = COPY[locale];
@@ -75,7 +78,10 @@ export function FormRenderer({
   const [reached, setReached] = useState(0);
 
   const form = useForm<Answers>({
-    defaultValues: defaultAnswers(allFields(sections)),
+    defaultValues: {
+      ...defaultAnswers(allFields(sections)),
+      ...initialAnswers,
+    },
   });
   const answers = form.watch();
 

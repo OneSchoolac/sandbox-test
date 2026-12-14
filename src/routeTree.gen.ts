@@ -32,6 +32,7 @@ import { Route as MyProfileIndexImport } from './routes/my-profile/index'
 import { Route as MyClassesIndexImport } from './routes/my-classes/index'
 import { Route as MyCalendarIndexImport } from './routes/my-calendar/index'
 import { Route as MessagesIndexImport } from './routes/messages/index'
+import { Route as MarksEntryIndexImport } from './routes/marks-entry/index'
 import { Route as InstitutesIndexImport } from './routes/institutes/index'
 import { Route as HolidayTemplatesIndexImport } from './routes/holiday-templates/index'
 import { Route as ExamsIndexImport } from './routes/exams/index'
@@ -40,15 +41,18 @@ import { Route as CalendarIndexImport } from './routes/calendar/index'
 import { Route as AdmissionFormsIndexImport } from './routes/admission-forms/index'
 import { Route as AccountIndexImport } from './routes/account/index'
 import { Route as TeachersTeacherIdImport } from './routes/teachers/$teacherId'
+import { Route as StudentsYearEndImport } from './routes/students/year-end'
 import { Route as StudentsStudentIdImport } from './routes/students/$studentId'
 import { Route as InstitutesInstituteIdImport } from './routes/institutes/$instituteId'
 import { Route as HolidayTemplatesTemplateIdImport } from './routes/holiday-templates/$templateId'
 import { Route as ClassesClassIdImport } from './routes/classes/$classId'
 import { Route as CalendarYearIdImport } from './routes/calendar/$yearId'
 import { Route as ApplicationsOverviewImport } from './routes/applications/overview'
+import { Route as CheckResultSlugIndexImport } from './routes/check-result/$slug/index'
 import { Route as ApplySlugIndexImport } from './routes/apply/$slug/index'
 import { Route as ApplicationsFormsIndexImport } from './routes/applications/forms/index'
 import { Route as ApplySlugStatusImport } from './routes/apply/$slug/status'
+import { Route as ApplySlugReadmissionImport } from './routes/apply/$slug/readmission'
 import { Route as ApplicationsFormsIdImport } from './routes/applications/forms/$id'
 import { Route as ApplicationsApplicationsIdImport } from './routes/applications/applications/$id'
 
@@ -180,6 +184,12 @@ const MessagesIndexRoute = MessagesIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const MarksEntryIndexRoute = MarksEntryIndexImport.update({
+  id: '/marks-entry/',
+  path: '/marks-entry/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const InstitutesIndexRoute = InstitutesIndexImport.update({
   id: '/institutes/',
   path: '/institutes/',
@@ -228,6 +238,12 @@ const TeachersTeacherIdRoute = TeachersTeacherIdImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const StudentsYearEndRoute = StudentsYearEndImport.update({
+  id: '/students/year-end',
+  path: '/students/year-end',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const StudentsStudentIdRoute = StudentsStudentIdImport.update({
   id: '/students/$studentId',
   path: '/students/$studentId',
@@ -266,6 +282,12 @@ const ApplicationsOverviewRoute = ApplicationsOverviewImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const CheckResultSlugIndexRoute = CheckResultSlugIndexImport.update({
+  id: '/check-result/$slug/',
+  path: '/check-result/$slug/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const ApplySlugIndexRoute = ApplySlugIndexImport.update({
   id: '/apply/$slug/',
   path: '/apply/$slug/',
@@ -281,6 +303,12 @@ const ApplicationsFormsIndexRoute = ApplicationsFormsIndexImport.update({
 const ApplySlugStatusRoute = ApplySlugStatusImport.update({
   id: '/apply/$slug/status',
   path: '/apply/$slug/status',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const ApplySlugReadmissionRoute = ApplySlugReadmissionImport.update({
+  id: '/apply/$slug/readmission',
+  path: '/apply/$slug/readmission',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -407,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsStudentIdImport
       parentRoute: typeof rootRoute
     }
+    '/students/year-end': {
+      id: '/students/year-end'
+      path: '/students/year-end'
+      fullPath: '/students/year-end'
+      preLoaderRoute: typeof StudentsYearEndImport
+      parentRoute: typeof rootRoute
+    }
     '/teachers/$teacherId': {
       id: '/teachers/$teacherId'
       path: '/teachers/$teacherId'
@@ -461,6 +496,13 @@ declare module '@tanstack/react-router' {
       path: '/institutes'
       fullPath: '/institutes'
       preLoaderRoute: typeof InstitutesIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/marks-entry/': {
+      id: '/marks-entry/'
+      path: '/marks-entry'
+      fullPath: '/marks-entry'
+      preLoaderRoute: typeof MarksEntryIndexImport
       parentRoute: typeof rootRoute
     }
     '/messages/': {
@@ -561,6 +603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplicationsFormsIdImport
       parentRoute: typeof rootRoute
     }
+    '/apply/$slug/readmission': {
+      id: '/apply/$slug/readmission'
+      path: '/apply/$slug/readmission'
+      fullPath: '/apply/$slug/readmission'
+      preLoaderRoute: typeof ApplySlugReadmissionImport
+      parentRoute: typeof rootRoute
+    }
     '/apply/$slug/status': {
       id: '/apply/$slug/status'
       path: '/apply/$slug/status'
@@ -580,6 +629,13 @@ declare module '@tanstack/react-router' {
       path: '/apply/$slug'
       fullPath: '/apply/$slug'
       preLoaderRoute: typeof ApplySlugIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/check-result/$slug/': {
+      id: '/check-result/$slug/'
+      path: '/check-result/$slug'
+      fullPath: '/check-result/$slug'
+      preLoaderRoute: typeof CheckResultSlugIndexImport
       parentRoute: typeof rootRoute
     }
   }
@@ -603,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
+  '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account': typeof AccountIndexRoute
   '/admission-forms': typeof AdmissionFormsIndexRoute
@@ -611,6 +668,7 @@ export interface FileRoutesByFullPath {
   '/exams': typeof ExamsIndexRoute
   '/holiday-templates': typeof HolidayTemplatesIndexRoute
   '/institutes': typeof InstitutesIndexRoute
+  '/marks-entry': typeof MarksEntryIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/my-calendar': typeof MyCalendarIndexRoute
   '/my-classes': typeof MyClassesIndexRoute
@@ -625,9 +683,11 @@ export interface FileRoutesByFullPath {
   '/users': typeof UsersIndexRoute
   '/applications/applications/$id': typeof ApplicationsApplicationsIdRoute
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
+  '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
   '/applications/forms': typeof ApplicationsFormsIndexRoute
   '/apply/$slug': typeof ApplySlugIndexRoute
+  '/check-result/$slug': typeof CheckResultSlugIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -646,6 +706,7 @@ export interface FileRoutesByTo {
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
+  '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account': typeof AccountIndexRoute
   '/admission-forms': typeof AdmissionFormsIndexRoute
@@ -654,6 +715,7 @@ export interface FileRoutesByTo {
   '/exams': typeof ExamsIndexRoute
   '/holiday-templates': typeof HolidayTemplatesIndexRoute
   '/institutes': typeof InstitutesIndexRoute
+  '/marks-entry': typeof MarksEntryIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/my-calendar': typeof MyCalendarIndexRoute
   '/my-classes': typeof MyClassesIndexRoute
@@ -668,9 +730,11 @@ export interface FileRoutesByTo {
   '/users': typeof UsersIndexRoute
   '/applications/applications/$id': typeof ApplicationsApplicationsIdRoute
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
+  '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
   '/applications/forms': typeof ApplicationsFormsIndexRoute
   '/apply/$slug': typeof ApplySlugIndexRoute
+  '/check-result/$slug': typeof CheckResultSlugIndexRoute
 }
 
 export interface FileRoutesById {
@@ -690,6 +754,7 @@ export interface FileRoutesById {
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
+  '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account/': typeof AccountIndexRoute
   '/admission-forms/': typeof AdmissionFormsIndexRoute
@@ -698,6 +763,7 @@ export interface FileRoutesById {
   '/exams/': typeof ExamsIndexRoute
   '/holiday-templates/': typeof HolidayTemplatesIndexRoute
   '/institutes/': typeof InstitutesIndexRoute
+  '/marks-entry/': typeof MarksEntryIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/my-calendar/': typeof MyCalendarIndexRoute
   '/my-classes/': typeof MyClassesIndexRoute
@@ -712,9 +778,11 @@ export interface FileRoutesById {
   '/users/': typeof UsersIndexRoute
   '/applications/applications/$id': typeof ApplicationsApplicationsIdRoute
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
+  '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
   '/applications/forms/': typeof ApplicationsFormsIndexRoute
   '/apply/$slug/': typeof ApplySlugIndexRoute
+  '/check-result/$slug/': typeof CheckResultSlugIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -735,6 +803,7 @@ export interface FileRouteTypes {
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
+    | '/students/year-end'
     | '/teachers/$teacherId'
     | '/account'
     | '/admission-forms'
@@ -743,6 +812,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/holiday-templates'
     | '/institutes'
+    | '/marks-entry'
     | '/messages'
     | '/my-calendar'
     | '/my-classes'
@@ -757,9 +827,11 @@ export interface FileRouteTypes {
     | '/users'
     | '/applications/applications/$id'
     | '/applications/forms/$id'
+    | '/apply/$slug/readmission'
     | '/apply/$slug/status'
     | '/applications/forms'
     | '/apply/$slug'
+    | '/check-result/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -777,6 +849,7 @@ export interface FileRouteTypes {
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
+    | '/students/year-end'
     | '/teachers/$teacherId'
     | '/account'
     | '/admission-forms'
@@ -785,6 +858,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/holiday-templates'
     | '/institutes'
+    | '/marks-entry'
     | '/messages'
     | '/my-calendar'
     | '/my-classes'
@@ -799,9 +873,11 @@ export interface FileRouteTypes {
     | '/users'
     | '/applications/applications/$id'
     | '/applications/forms/$id'
+    | '/apply/$slug/readmission'
     | '/apply/$slug/status'
     | '/applications/forms'
     | '/apply/$slug'
+    | '/check-result/$slug'
   id:
     | '__root__'
     | '/'
@@ -819,6 +895,7 @@ export interface FileRouteTypes {
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
     | '/students/$studentId'
+    | '/students/year-end'
     | '/teachers/$teacherId'
     | '/account/'
     | '/admission-forms/'
@@ -827,6 +904,7 @@ export interface FileRouteTypes {
     | '/exams/'
     | '/holiday-templates/'
     | '/institutes/'
+    | '/marks-entry/'
     | '/messages/'
     | '/my-calendar/'
     | '/my-classes/'
@@ -841,9 +919,11 @@ export interface FileRouteTypes {
     | '/users/'
     | '/applications/applications/$id'
     | '/applications/forms/$id'
+    | '/apply/$slug/readmission'
     | '/apply/$slug/status'
     | '/applications/forms/'
     | '/apply/$slug/'
+    | '/check-result/$slug/'
   fileRoutesById: FileRoutesById
 }
 
@@ -863,6 +943,7 @@ export interface RootRouteChildren {
   HolidayTemplatesTemplateIdRoute: typeof HolidayTemplatesTemplateIdRoute
   InstitutesInstituteIdRoute: typeof InstitutesInstituteIdRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
+  StudentsYearEndRoute: typeof StudentsYearEndRoute
   TeachersTeacherIdRoute: typeof TeachersTeacherIdRoute
   AccountIndexRoute: typeof AccountIndexRoute
   AdmissionFormsIndexRoute: typeof AdmissionFormsIndexRoute
@@ -871,6 +952,7 @@ export interface RootRouteChildren {
   ExamsIndexRoute: typeof ExamsIndexRoute
   HolidayTemplatesIndexRoute: typeof HolidayTemplatesIndexRoute
   InstitutesIndexRoute: typeof InstitutesIndexRoute
+  MarksEntryIndexRoute: typeof MarksEntryIndexRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
   MyCalendarIndexRoute: typeof MyCalendarIndexRoute
   MyClassesIndexRoute: typeof MyClassesIndexRoute
@@ -885,9 +967,11 @@ export interface RootRouteChildren {
   UsersIndexRoute: typeof UsersIndexRoute
   ApplicationsApplicationsIdRoute: typeof ApplicationsApplicationsIdRoute
   ApplicationsFormsIdRoute: typeof ApplicationsFormsIdRoute
+  ApplySlugReadmissionRoute: typeof ApplySlugReadmissionRoute
   ApplySlugStatusRoute: typeof ApplySlugStatusRoute
   ApplicationsFormsIndexRoute: typeof ApplicationsFormsIndexRoute
   ApplySlugIndexRoute: typeof ApplySlugIndexRoute
+  CheckResultSlugIndexRoute: typeof CheckResultSlugIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -906,6 +990,7 @@ const rootRouteChildren: RootRouteChildren = {
   HolidayTemplatesTemplateIdRoute: HolidayTemplatesTemplateIdRoute,
   InstitutesInstituteIdRoute: InstitutesInstituteIdRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,
+  StudentsYearEndRoute: StudentsYearEndRoute,
   TeachersTeacherIdRoute: TeachersTeacherIdRoute,
   AccountIndexRoute: AccountIndexRoute,
   AdmissionFormsIndexRoute: AdmissionFormsIndexRoute,
@@ -914,6 +999,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamsIndexRoute: ExamsIndexRoute,
   HolidayTemplatesIndexRoute: HolidayTemplatesIndexRoute,
   InstitutesIndexRoute: InstitutesIndexRoute,
+  MarksEntryIndexRoute: MarksEntryIndexRoute,
   MessagesIndexRoute: MessagesIndexRoute,
   MyCalendarIndexRoute: MyCalendarIndexRoute,
   MyClassesIndexRoute: MyClassesIndexRoute,
@@ -928,9 +1014,11 @@ const rootRouteChildren: RootRouteChildren = {
   UsersIndexRoute: UsersIndexRoute,
   ApplicationsApplicationsIdRoute: ApplicationsApplicationsIdRoute,
   ApplicationsFormsIdRoute: ApplicationsFormsIdRoute,
+  ApplySlugReadmissionRoute: ApplySlugReadmissionRoute,
   ApplySlugStatusRoute: ApplySlugStatusRoute,
   ApplicationsFormsIndexRoute: ApplicationsFormsIndexRoute,
   ApplySlugIndexRoute: ApplySlugIndexRoute,
+  CheckResultSlugIndexRoute: CheckResultSlugIndexRoute,
 }
 
 export const routeTree = rootRoute
@@ -958,6 +1046,7 @@ export const routeTree = rootRoute
         "/holiday-templates/$templateId",
         "/institutes/$instituteId",
         "/students/$studentId",
+        "/students/year-end",
         "/teachers/$teacherId",
         "/account/",
         "/admission-forms/",
@@ -966,6 +1055,7 @@ export const routeTree = rootRoute
         "/exams/",
         "/holiday-templates/",
         "/institutes/",
+        "/marks-entry/",
         "/messages/",
         "/my-calendar/",
         "/my-classes/",
@@ -980,9 +1070,11 @@ export const routeTree = rootRoute
         "/users/",
         "/applications/applications/$id",
         "/applications/forms/$id",
+        "/apply/$slug/readmission",
         "/apply/$slug/status",
         "/applications/forms/",
-        "/apply/$slug/"
+        "/apply/$slug/",
+        "/check-result/$slug/"
       ]
     },
     "/": {
@@ -1030,6 +1122,9 @@ export const routeTree = rootRoute
     "/students/$studentId": {
       "filePath": "students/$studentId.tsx"
     },
+    "/students/year-end": {
+      "filePath": "students/year-end.tsx"
+    },
     "/teachers/$teacherId": {
       "filePath": "teachers/$teacherId.tsx"
     },
@@ -1053,6 +1148,9 @@ export const routeTree = rootRoute
     },
     "/institutes/": {
       "filePath": "institutes/index.tsx"
+    },
+    "/marks-entry/": {
+      "filePath": "marks-entry/index.tsx"
     },
     "/messages/": {
       "filePath": "messages/index.tsx"
@@ -1096,6 +1194,9 @@ export const routeTree = rootRoute
     "/applications/forms/$id": {
       "filePath": "applications/forms/$id.tsx"
     },
+    "/apply/$slug/readmission": {
+      "filePath": "apply/$slug/readmission.tsx"
+    },
     "/apply/$slug/status": {
       "filePath": "apply/$slug/status.tsx"
     },
@@ -1104,6 +1205,9 @@ export const routeTree = rootRoute
     },
     "/apply/$slug/": {
       "filePath": "apply/$slug/index.tsx"
+    },
+    "/check-result/$slug/": {
+      "filePath": "check-result/$slug/index.tsx"
     }
   }
 }

@@ -6,10 +6,12 @@ import { InitialsAvatar } from "@/components/InitialsAvatar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useInstitutes } from "@/pages/Institutes/shared/store";
 import type { AdmissionFormDefinition, FieldTypeId } from "@/types/formBuilder";
-import { IconEye } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
+import { IconBuildingCommunity, IconEye } from "@tabler/icons-react";
 import { formatDistanceToNow } from "date-fns";
+import { useState } from "react";
 import { formBadge, moveField } from "../store";
-import { formSummary } from "../summary";
+import { assignmentStatus, formSummary, plural } from "../summary";
 import { newField } from "../templates";
 import type { OpenDialog } from "../type";
 import { FormActionsMenu } from "./FormActionsMenu";
@@ -38,6 +40,12 @@ export function FormBuilder({
   const usedBy = institutes.filter((item) =>
     form.assignedInstituteIds.includes(item.id)
   );
+  const assignmentOf = (id: string) =>
+    form.assignments?.find((item) => item.instituteId === id);
+  const openCount = (form.assignments ?? []).filter(
+    (item) => item.isOpen && item.classes.length
+  ).length;
+  const [showAll, setShowAll] = useState(false);
   const lastSection = form.sections.at(-1);
 
   const addField = (type: FieldTypeId, sectionId: string) =>
@@ -65,7 +73,25 @@ export function FormBuilder({
           </div>
           <p className="text-muted-foreground text-sm">{meta.join(" · ")}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Assigning is the step after publishing: keep it in plain sight,
+              and highlighted while no institute has the form. */}
+          <Button
+            variant="outline"
+            size="lg"
+            className={cn(
+              "px-4",
+              usedBy.length === 0 &&
+                form.status === "published" &&
+                "border-ring/50 bg-ring/10 text-ring hover:bg-ring/15 hover:text-ring"
+            )}
+            onClick={() => openDialog({ kind: "assign" })}
+          >
+            <IconBuildingCommunity />
+            {usedBy.length === 0
+              ? "Assign to institutes"
+              : `Assigned · ${usedBy.length}`}
+          </Button>
           <Button
             variant="outline"
             size="lg"
@@ -161,32 +187,58 @@ export function FormBuilder({
                 {usedBy.length}
               </span>
             </h3>
+            {usedBy.length > 0 && (
+              <p className="text-muted-foreground -mt-1 text-xs">
+                {openCount > 0
+                  ? `Open at ${plural(openCount, "institute")}`
+                  : "Not open anywhere yet"}
+              </p>
+            )}
             {usedBy.length > 0 ? (
-              <ul className="flex flex-col gap-2.5">
-                {usedBy.slice(0, 6).map((institute) => (
-                  <li
-                    key={institute.id}
-                    className="flex items-center gap-2.5 text-sm"
-                  >
-                    <InitialsAvatar
-                      initials={institute.initials}
-                      tone={institute.avatarTone}
-                      shape="square"
-                      className="size-6"
-                    />
-                    <span className="truncate">{institute.name}</span>
-                  </li>
-                ))}
+              <ul className="flex flex-col gap-3">
+                {(showAll ? usedBy : usedBy.slice(0, 6)).map((institute) => {
+                  const status = assignmentStatus(assignmentOf(institute.id));
+                  return (
+                    <li key={institute.id} className="flex gap-2.5 text-sm">
+                      <InitialsAvatar
+                        initials={institute.initials}
+                        tone={institute.avatarTone}
+                        shape="square"
+                        className="size-6"
+                      />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="truncate">{institute.name}</span>
+                        {status.detail && (
+                          <span className="text-muted-foreground truncate text-xs">
+                            {status.detail}
+                          </span>
+                        )}
+                      </span>
+                      <StatusBadge tone={status.tone} className="shrink-0">
+                        {status.label}
+                      </StatusBadge>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="text-muted-foreground text-sm">Not assigned yet.</p>
+            )}
+            {usedBy.length > 6 && (
+              <Button
+                variant="link"
+                className="text-muted-foreground h-auto justify-start p-0 text-xs"
+                onClick={() => setShowAll((value) => !value)}
+              >
+                {showAll ? "Show fewer" : `Show all ${usedBy.length}`}
+              </Button>
             )}
             <Button
               variant="link"
               className="text-ring h-auto justify-start p-0 font-semibold"
               onClick={() => openDialog({ kind: "assign" })}
             >
-              Assign to institutes
+              {usedBy.length ? "Change institutes" : "Assign to institutes"}
             </Button>
           </div>
 

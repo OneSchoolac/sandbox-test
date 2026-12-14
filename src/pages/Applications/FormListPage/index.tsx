@@ -1,6 +1,7 @@
 import { useAdmissionFormApi } from "@/api/hooks/useAdmissionFormApi";
 import AdmissionFormBuilder from "@/components/AdmissionFormBuilder";
 import Button from "@/components/common/Button";
+import PageHeader from "@/components/Page/PageHeader";
 import Tabs from "@/components/common/Tabs";
 import TabsContent from "@/components/common/Tabs/TabsContent";
 import TabsList from "@/components/common/Tabs/TabsList";
@@ -13,25 +14,14 @@ import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import Drawer from "react-modern-drawer";
 import { toast } from "react-toastify";
-import ApplicationFormsTable from "./components/FormsLists";
 import FormsCatalog from "./components/FormsCatalog";
-import { columns } from "./components/FormsLists/columns";
 import PreviewForm from "./components/PreviewForm";
-import { CreateFormContext } from "./context";
-import type { FormContextType } from "./type";
 import { admissionFormCreationSchema } from "./utils";
 
 const FormsPage = () => {
   const [open, setOpen] = useState(false);
-  const { forms, createForm } = useAdmissionFormApi();
-  const { data, isLoading } = forms;
+  const { createForm } = useAdmissionFormApi();
   const [previewTab, setPreviewTab] = useState("form");
-  const [selectedForm, setSelectedForm] = useState<
-    FormContextType["selectedForm"]
-  >({
-    id: null,
-    action: null,
-  });
 
   const methods = useForm({
     defaultValues: {
@@ -61,35 +51,19 @@ const FormsPage = () => {
 
   return (
     <FormProvider {...methods}>
-      <CreateFormContext.Provider value={{ selectedForm, setSelectedForm }}>
-        <div className="mx-auto w-full max-w-none px-6 py-6">
-          <div className="flex items-start justify-between gap-4 mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Admission forms</h1>
-              <p className="text-muted-foreground mt-1">
-                Use a OneSchool form or build an institute form, then choose its classes.
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              onClick={() => setOpen(true)}
-              className="flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              Build Institute Form
-            </Button>
-          </div>
+      <div className="mx-auto flex w-full max-w-none flex-col gap-6 px-6 py-6">
+          <PageHeader
+            title="Admission forms"
+            description="Choose which classes each form is for, and open or close it for applications."
+            actions={
+              <Button onClick={() => setOpen(true)}>
+                <Plus />
+                New form
+              </Button>
+            }
+          />
 
           <FormsCatalog />
-
-          <h2 className="mt-8 mb-3 text-xl font-semibold">Institute form editor</h2>
-          <div className="bg-card rounded-lg border border-border shadow-lg">
-            <ApplicationFormsTable
-              columns={columns}
-              data={data || []}
-              isLoading={isLoading}
-            />
-          </div>
 
           <Drawer
             open={open}
@@ -100,7 +74,7 @@ const FormsPage = () => {
             <div className="p-4">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-semibold text-foreground">
-                  Build Institute Form
+                  New form
                 </h2>
                 <Button variant="ghost" onClick={() => setOpen(false)}>
                   ✕
@@ -136,8 +110,7 @@ const FormsPage = () => {
               </div>
             </div>
           </Drawer>
-        </div>
-      </CreateFormContext.Provider>
+      </div>
     </FormProvider>
   );
 };

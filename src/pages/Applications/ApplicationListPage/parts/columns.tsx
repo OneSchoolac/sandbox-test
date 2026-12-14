@@ -2,7 +2,9 @@ import type {
   AdmissionStatus,
   Application,
 } from "@/api/services/admissionsService";
+import Button from "@/components/common/Button";
 import Checkbox from "@/components/common/Checkbox";
+import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDhaka } from "@/utils/dhakaTime";
 import { Link } from "@tanstack/react-router";
@@ -14,14 +16,26 @@ import {
   statusTone,
 } from "../../shared/utils";
 
-export const getApplicationColumns = (
-  statuses: AdmissionStatus[],
-  selectable: boolean
-): ColumnDef<Application>[] => {
+type ColumnOptions = {
+  statuses: AdmissionStatus[];
+  /** Checkbox column + "Mark paid" on unpaid rows (admissions:update). */
+  writable: boolean;
+  onMarkPaid: (application: Application) => void;
+};
+
+const dateCell = (value: string) => (
+  <span className="whitespace-nowrap tabular-nums">{formatDhaka(value)}</span>
+);
+
+export const getApplicationColumns = ({
+  statuses,
+  writable,
+  onMarkPaid,
+}: ColumnOptions): ColumnDef<Application>[] => {
   const label = (code: string) =>
     statuses.find((status) => status.code === code)?.label ?? code;
   return [
-    ...(selectable
+    ...(writable
       ? [
           {
             id: "select",
@@ -54,7 +68,7 @@ export const getApplicationColumns = (
       id: "application",
       header: "Application",
       cell: ({ row }) => (
-        <div className="flex min-w-32 flex-col">
+        <div className="flex min-w-32 items-center gap-0.5">
           <Link
             to="/applications/applications/$id"
             params={{ id: row.original.id }}
@@ -62,9 +76,10 @@ export const getApplicationColumns = (
           >
             {row.original.application_number}
           </Link>
-          <span className="text-muted-foreground text-xs">
-            {formatDhaka(row.original.submitted_at, false)}
-          </span>
+          <CopyButton
+            value={row.original.application_number}
+            label="Application no."
+          />
         </div>
       ),
     },
@@ -72,6 +87,21 @@ export const getApplicationColumns = (
       id: "applicant",
       header: "Applicant",
       cell: ({ row }) => {
+        const student = row.original.student;
+        if (student)
+          return (
+            <div className="flex min-w-44 flex-col">
+              <span className="font-semibold">{student.name}</span>
+              <span className="text-muted-foreground text-xs">
+                {[
+                  student.admission_number,
+                  `${student.from} → ${row.original.class_name ?? "?"}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </div>
+          );
         const bn = applicantNameBn(row.original.responses);
         return (
           <div className="flex min-w-44 flex-col">
@@ -92,9 +122,15 @@ export const getApplicationColumns = (
       cell: ({ row }) => {
         const mobile = guardianMobile(row.original.responses);
         return mobile ? (
-          <a href={`tel:${mobile}`} className="tabular-nums hover:underline">
-            {mobile}
-          </a>
+          <div className="flex items-center gap-0.5">
+            <a
+              href={`tel:${mobile}`}
+              className="whitespace-nowrap tabular-nums hover:underline"
+            >
+              {mobile}
+            </a>
+            <CopyButton value={mobile} label="Mobile no." />
+          </div>
         ) : (
           <span className="text-muted-foreground">—</span>
         );
@@ -128,9 +164,33 @@ export const getApplicationColumns = (
       cell: ({ row }) =>
         row.original.fee_paid ? (
           <StatusBadge tone="success">Paid</StatusBadge>
+        ) : writable && row.original.status !== "converted" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onMarkPaid(row.original)}
+          >
+            Mark paid
+          </Button>
         ) : (
           <span className="text-muted-foreground text-sm">Unpaid</span>
         ),
+    },
+    {
+      id: "submitted_at",
+      accessorKey: "submitted_at",
+      header: "Submitted",
+      enableSorting: true,
+      sortDescFirst: true,
+      cell: ({ row }) => dateCell(row.original.submitted_at),
+    },
+    {
+      id: "updated_at",
+      accessorKey: "updated_at",
+      header: "Last update",
+      enableSorting: true,
+      sortDescFirst: true,
+      cell: ({ row }) => dateCell(row.original.updated_at),
     },
   ];
 };

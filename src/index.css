@@ -52,6 +52,17 @@
   --paper-line: oklch(0.86 0.02 80);
   --paper-ruled: oklch(0.955 0.018 85);
   --paper-stamp: oklch(0.55 0.19 25);
+
+  /* Pip, the mascot (docs/design-themes/06-mascot.md). Role tokens from the
+     themes proposal (02-foundations), only those Pip needs so far. A character
+     keeps its colours in dark mode, so .dark doesn't override them. */
+  --quest: oklch(0.74 0.14 238);
+  --quest-deep: oklch(0.62 0.15 245);
+  --quest-soft: oklch(0.9 0.05 235);
+  --reward: oklch(0.86 0.16 85);
+  --life: oklch(0.7 0.19 10);
+  --mascot-eye: oklch(1 0 0);
+  --mascot-ink: oklch(0.3 0.03 275);
   --color-dark-primary: oklch(0.21 0.0341 263.44);
   --color-dark-secondary: oklch(0.29 0.0341 263.44);
   /* --color-dark-primary: oklch(0.29 0.1368 322.7);
@@ -146,6 +157,13 @@
   --color-paper-line: var(--paper-line);
   --color-paper-ruled: var(--paper-ruled);
   --color-paper-stamp: var(--paper-stamp);
+  --color-quest: var(--quest);
+  --color-quest-deep: var(--quest-deep);
+  --color-quest-soft: var(--quest-soft);
+  --color-reward: var(--reward);
+  --color-life: var(--life);
+  --color-mascot-eye: var(--mascot-eye);
+  --color-mascot-ink: var(--mascot-ink);
   /* One school dashboard @theme inline css */
   --color-table-background: var(--table-background);
 }
@@ -224,8 +242,26 @@ input[type="number"] {
     --paper-ruled: oklch(0.97 0.01 85);
     --paper-stamp: oklch(0.55 0.19 25);
   }
+  /* Screen tokens follow the paper too, so shared components print light. */
+  [data-print-root] {
+    --background: var(--paper);
+    --card: var(--paper);
+    --foreground: var(--paper-foreground);
+    --card-foreground: var(--paper-foreground);
+    --muted: var(--paper-ruled);
+    --muted-foreground: var(--paper-muted);
+    --border: var(--paper-line);
+  }
   @page {
     size: A4 landscape;
     margin: 10mm;
+  }
+  /* Report cards: one A4 portrait page per student. */
+  @page report {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  [data-print-portrait] {
+    page: report;
   }
 }

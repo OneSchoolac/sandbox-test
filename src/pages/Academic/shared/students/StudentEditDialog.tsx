@@ -55,6 +55,7 @@ export function StudentEditDialog({
       gender: student.gender ?? "",
       birthReg: student.birth_registration_number ?? "",
       bloodGroup: student.blood_group ?? "",
+      religion: student.religion ?? "",
     },
   });
 
@@ -75,6 +76,7 @@ export function StudentEditDialog({
         gender: (values.gender || null) as StudentIdentity["gender"],
         birth_registration_number: values.birthReg || null,
         blood_group: values.bloodGroup || null,
+        religion: (values.religion || null) as StudentIdentity["religion"],
       };
       if (photoFile) body.photo_file_id = photoFile.id;
       return updateStudent(student.id, body);

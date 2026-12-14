@@ -77,7 +77,8 @@ export function StudentHeader({
     student.admission_number && `ID ${student.admission_number}`,
     student.date_of_birth && `Born ${formatDate(student.date_of_birth)}`,
     student.blood_group && `Blood group ${student.blood_group}`,
-    guardian && `Guardian: ${guardian.name} · ${maskPhone(guardian.phone)}`,
+    guardian &&
+      `Guardian: ${guardian.name} · ${canManage ? (guardian.phone ?? "—") : maskPhone(guardian.phone)}`,
     student.admitted_on &&
       `Admitted ${formatDate(student.admitted_on, "MMM yyyy")}`,
   ].filter(Boolean) as string[];
@@ -184,7 +185,7 @@ export function StudentHeader({
       </div>
       <ProfileTabs
         label="Student profile sections"
-        tabs={["Overview", "Results", "Documents", "Notes"]}
+        tabs={["Overview", "Subjects", "Results", "Documents", "Notes"]}
         activeTab={activeTab}
         enabledTabs={enabledTabs}
         onSelect={onTabChange}

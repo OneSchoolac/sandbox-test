@@ -1,16 +1,35 @@
 // Owner console API (`/platform/*`, docs/adr/0001). Plain request functions;
 // failures throw `ApiError` (see `call`). Shapes mirror the backend services in
 // `oneschool-dashboard-backend/src/application/services/platform/`.
-import type { FormSectionDef, FormSettings, FormLevel } from "@/types/formBuilder";
+import type {
+  FormSectionDef,
+  FormSettings,
+  FormLevel,
+} from "@/types/formBuilder";
 import type { InstituteType } from "@/pages/Institutes/InstitutesPage/type";
 import { apiClient } from "../clients/apiClient";
 import { isAxiosError } from "axios";
 import { call, toApiError } from "./identityService";
+import type {
+  AdmissionCatalogItem,
+  FormAvailabilityInput,
+  FormSource,
+} from "./admissionsService";
+import type {
+  ApiAcademicYear,
+  ApiClassLevel,
+  ApiSection,
+} from "./schoolService";
 import type { LoginRow } from "./usersService";
 
 // ------------------------------------------------------------------ shared
 
-export type Page<T> = { items: T[]; total: number; page: number; page_size: number };
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+};
 
 export type ApiFile = {
   id: string;
@@ -38,7 +57,8 @@ export type ApiPlan = {
   admin_seats: number | null;
 };
 
-export const listPlans = () => call<ApiPlan[]>(apiClient.get("/platform/plans"));
+export const listPlans = () =>
+  call<ApiPlan[]>(apiClient.get("/platform/plans"));
 
 /** Upload once, then attach by id (docs/adr/0005). */
 export function uploadFile(
@@ -60,10 +80,15 @@ export function uploadFile(
 }
 
 /** Save a CSV response as a download. */
-export async function downloadCsv(path: string, params: object, filename: string) {
+export async function downloadCsv(
+  path: string,
+  params: object,
+  filename: string
+) {
   let blob: Blob;
   try {
-    blob = (await apiClient.get<Blob>(path, { params, responseType: "blob" })).data;
+    blob = (await apiClient.get<Blob>(path, { params, responseType: "blob" }))
+      .data;
   } catch (err) {
     // With responseType "blob" the JSON error body arrives as a Blob too.
     if (isAxiosError(err) && err.response?.data instanceof Blob) {
@@ -257,7 +282,11 @@ export const putFeatures = (
     apiClient.put(`/platform/institutes/${id}/features`, { features })
   );
 
-export type SuspendReason = "overdue" | "requested" | "contract_ended" | "other";
+export type SuspendReason =
+  | "overdue"
+  | "requested"
+  | "contract_ended"
+  | "other";
 
 export const suspendInstitute = (
   id: string,
@@ -290,18 +319,29 @@ export const getPlanQuote = (id: string, plan: PaidPlan) =>
 export type PlanChanged = {
   when: "now" | "renewal";
   effective_on: string;
-  invoice: { id: string; number: string; amount: number; due_on: string } | null;
+  invoice: {
+    id: string;
+    number: string;
+    amount: number;
+    due_on: string;
+  } | null;
   credit: number | null;
   institute: ApiInstitute;
 };
 
-export const changePlan = (id: string, plan: PaidPlan, when: "now" | "renewal") =>
+export const changePlan = (
+  id: string,
+  plan: PaidPlan,
+  when: "now" | "renewal"
+) =>
   call<PlanChanged>(
     apiClient.post(`/platform/institutes/${id}/plan`, { plan, when })
   );
 
 export const exportInstitutes = (
-  params: Omit<InstituteListParams, "page" | "page_size"> & { columns: string[] }
+  params: Omit<InstituteListParams, "page" | "page_size"> & {
+    columns: string[];
+  }
 ) =>
   downloadCsv(
     "/platform/institutes/export",
@@ -362,7 +402,9 @@ export type InstituteDepartments = {
 };
 
 export const getInstituteDepartments = (id: string) =>
-  call<InstituteDepartments>(apiClient.get(`/platform/institutes/${id}/departments`));
+  call<InstituteDepartments>(
+    apiClient.get(`/platform/institutes/${id}/departments`)
+  );
 
 export const getInstituteOverview = (id: string) =>
   call<InstituteOverview>(apiClient.get(`/platform/institutes/${id}/overview`));
@@ -386,8 +428,16 @@ export const listDocuments = (id: string) =>
 
 export const addDocument = (
   id: string,
-  body: { file_id: string; category: string; name: string; expires_on: string | null }
-) => call<ApiDocument[]>(apiClient.post(`/platform/institutes/${id}/documents`, body));
+  body: {
+    file_id: string;
+    category: string;
+    name: string;
+    expires_on: string | null;
+  }
+) =>
+  call<ApiDocument[]>(
+    apiClient.post(`/platform/institutes/${id}/documents`, body)
+  );
 
 export const reviewDocument = (
   id: string,
@@ -395,11 +445,16 @@ export const reviewDocument = (
   body: { status: "verified" | "rejected"; note?: string }
 ) =>
   call<ApiDocument[]>(
-    apiClient.post(`/platform/institutes/${id}/documents/${documentId}/review`, body)
+    apiClient.post(
+      `/platform/institutes/${id}/documents/${documentId}/review`,
+      body
+    )
   );
 
 export const archiveDocument = (id: string, documentId: string) =>
-  call<void>(apiClient.delete(`/platform/institutes/${id}/documents/${documentId}`));
+  call<void>(
+    apiClient.delete(`/platform/institutes/${id}/documents/${documentId}`)
+  );
 
 // ------------------------------------------------------------------ billing
 
@@ -487,7 +542,12 @@ export const voidInvoice = (invoiceId: string, reason: string) =>
   );
 
 export const applyCredit = (invoiceId: string, amount?: number) =>
-  call<{ number: string; applied: number; owed: number; credit_balance: number }>(
+  call<{
+    number: string;
+    applied: number;
+    owed: number;
+    credit_balance: number;
+  }>(
     apiClient.post(`/platform/invoices/${invoiceId}/apply-credit`, { amount })
   );
 
@@ -558,7 +618,12 @@ export type ApiPaymentDetail = ApiPayment & {
   failure_reason: string | null;
   allocations: { invoice: string; amount: number }[];
   credit_left: number | null;
-  timeline: { event: string; at: string; by: string | null; reason?: string | null }[];
+  timeline: {
+    event: string;
+    at: string;
+    by: string | null;
+    reason?: string | null;
+  }[];
 };
 
 export type PaymentListParams = {
@@ -626,9 +691,12 @@ export type NoticeBody = {
 };
 
 export const sendNotice = (body: NoticeBody) =>
-  call<{ id: string; institutes: number; deliveries: number; unreachable: string[] }>(
-    apiClient.post("/platform/notices", body)
-  );
+  call<{
+    id: string;
+    institutes: number;
+    deliveries: number;
+    unreachable: string[];
+  }>(apiClient.post("/platform/notices", body));
 
 // ------------------------------------------------------------------ subjects
 
@@ -637,9 +705,16 @@ export type ApiSubject = {
   code: string;
   name: string;
   name_bn: string;
-  level: "primary" | "secondary" | "higher-secondary";
-  group: "common" | "science" | "business" | "humanities";
+  level: "pre-primary" | "primary" | "secondary" | "higher-secondary";
+  group:
+    | "common"
+    | "science"
+    | "business"
+    | "humanities"
+    | "general"
+    | "mujabbid";
   type: "compulsory" | "group" | "fourth" | "optional";
+  curriculum: "nctb" | "madrasah" | "english_medium";
   full_marks: number;
   pass_mark: number;
   practical_marks: number;
@@ -649,7 +724,10 @@ export type ApiSubject = {
   similar_code?: string | null;
 };
 
-export type SubjectBody = Omit<ApiSubject, "id" | "used_by" | "updated_at" | "similar_code">;
+export type SubjectBody = Omit<
+  ApiSubject,
+  "id" | "used_by" | "updated_at" | "similar_code"
+>;
 
 export const listSubjects = () =>
   call<{
@@ -668,9 +746,9 @@ export const deleteSubject = (id: string) =>
   call<void>(apiClient.delete(`/platform/subjects/${id}`));
 
 export const subjectUsage = (id: string) =>
-  call<{ id: string; name: string; district: string | null; added_at: string }[]>(
-    apiClient.get(`/platform/subjects/${id}/usage`)
-  );
+  call<
+    { id: string; name: string; district: string | null; added_at: string }[]
+  >(apiClient.get(`/platform/subjects/${id}/usage`));
 
 // ------------------------------------------------------------------ form templates
 
@@ -678,6 +756,8 @@ export type ApiFormSummary = {
   id: string;
   name: string;
   level: FormLevel;
+  /** Admission, or re-admission of current students (PRD 12 §4.5). */
+  purpose?: "admission" | "readmission";
   status: "draft" | "published" | "archived";
   kind: "standard" | "custom";
   version: number;
@@ -717,14 +797,21 @@ export const createForm = (body: {
   sections?: FormSectionDef[];
   settings?: FormSettings;
   copy_from_id?: string;
+  purpose?: "admission" | "readmission";
 }) => call<ApiForm>(apiClient.post("/platform/form-templates", body));
 
-export const patchForm = (id: string, body: { name?: string; level?: FormLevel }) =>
-  call<ApiForm>(apiClient.patch(`/platform/form-templates/${id}`, body));
+export const patchForm = (
+  id: string,
+  body: { name?: string; level?: FormLevel }
+) => call<ApiForm>(apiClient.patch(`/platform/form-templates/${id}`, body));
 
 export const saveFormDraft = (
   id: string,
-  body: { sections: FormSectionDef[]; settings?: FormSettings; base_updated_at?: string }
+  body: {
+    sections: FormSectionDef[];
+    settings?: FormSettings;
+    base_updated_at?: string;
+  }
 ) => call<ApiForm>(apiClient.put(`/platform/form-templates/${id}/draft`, body));
 
 export const duplicateForm = (id: string) =>
@@ -745,10 +832,55 @@ export const setFormAssignments = (id: string, instituteIds: string[]) =>
 export const archiveForm = (id: string, moveToId?: string) =>
   call<
     ApiForm & {
-      result: { moved: number; merged: number; removed: number; needs_review: string[] };
+      result: {
+        moved: number;
+        merged: number;
+        removed: number;
+        needs_review: string[];
+      };
     }
   >(
     apiClient.post(`/platform/form-templates/${id}/archive`, {
       move_to_id: moveToId ?? null,
     })
+  );
+
+// ------------------------------------------------------- a school's admission
+
+const school = (id: string) => `/platform/institutes/${id}`;
+
+export const listSchoolYears = (id: string) =>
+  call<Page<ApiAcademicYear>>(apiClient.get(`${school(id)}/academic-years`));
+export const createSchoolYear = (
+  id: string,
+  body: Pick<ApiAcademicYear, "name" | "starts_on" | "ends_on">
+) =>
+  call<ApiAcademicYear>(apiClient.post(`${school(id)}/academic-years`, body));
+export const makeSchoolYearCurrent = (id: string, yearId: string) =>
+  call<ApiAcademicYear>(
+    apiClient.post(`${school(id)}/academic-years/${yearId}/make-current`)
+  );
+export const listSchoolLevels = (id: string) =>
+  call<Page<ApiClassLevel>>(apiClient.get(`${school(id)}/class-levels`));
+export const listSchoolSections = (id: string) =>
+  call<Page<ApiSection>>(apiClient.get(`${school(id)}/class-sections`));
+export const createSchoolSection = (
+  id: string,
+  body: Pick<ApiSection, "academic_year_id" | "class_level_id" | "name">
+) => call<ApiSection>(apiClient.post(`${school(id)}/class-sections`, body));
+export const listSchoolAdmissionForms = (id: string) =>
+  call<{ items: AdmissionCatalogItem[] }>(
+    apiClient.get(`${school(id)}/admission-forms`)
+  );
+export const setSchoolFormAvailability = (
+  id: string,
+  source: FormSource,
+  formId: string,
+  body: FormAvailabilityInput
+) =>
+  call<unknown>(
+    apiClient.put(
+      `${school(id)}/admission-forms/${source}/${formId}/availability`,
+      body
+    )
   );

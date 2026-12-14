@@ -1,4 +1,6 @@
+import { SortHeader } from "@/components/DataTable/SortHeader";
 import { InitialsAvatar } from "@/components/InitialsAvatar";
+import type { SortDirection } from "@/lib/rollSort";
 import { StatusBadge } from "@/components/StatusBadge";
 import { initialsOf, toneFor } from "@/lib/identity";
 import { Link } from "@tanstack/react-router";
@@ -16,8 +18,23 @@ type ColumnOptions = {
   canAddNote: boolean;
   /** Show the Class column (the list spans several classes). */
   showClass: boolean;
-  /** Show when the student left (alumni and transferred tabs). */
-  showLeft: boolean;
+  /**
+   * Extra column for the tab: when the student left (alumni, transferred, withdrawn),
+   * the placement's session (next session, year-end pending) or the year-end
+   * decision (awaiting class).
+   */
+  extra: StudentColumnExtra;
+  /** Roll header sort state (the list is sorted on the server). */
+  rollSort: { direction: SortDirection | false; onToggle: () => void };
+};
+
+export type StudentColumnExtra = "left" | "session" | "decision" | null;
+
+const decisionLabel: Record<string, string> = {
+  promoted: "Promoted",
+  promoted_conditional: "Promoted on condition",
+  repeated: "Kept back",
+  graduated: "Graduated",
 };
 
 // Guardian and Half-Yearly GPA columns (A02.00) wait for the API: lists leave
@@ -27,7 +44,8 @@ export const getStudentColumns = ({
   canManage,
   canAddNote,
   showClass,
-  showLeft,
+  extra,
+  rollSort,
 }: ColumnOptions): ColumnDef<RosterRow>[] => [
   {
     id: "name",
@@ -60,6 +78,19 @@ export const getStudentColumns = ({
             </Link>
             <p className="text-muted-foreground text-xs">
               {student.admission_number ?? "No ID yet"}
+              {row.original.subjects_incomplete && (
+                <>
+                  {" · "}
+                  <Link
+                    to="/students/$studentId"
+                    params={{ studentId: student.id }}
+                    search={{ tab: "Subjects" }}
+                    className="text-destructive font-medium hover:underline"
+                  >
+                    Subjects incomplete
+                  </Link>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -81,7 +112,13 @@ export const getStudentColumns = ({
     : []),
   {
     id: "roll",
-    header: "Roll",
+    header: () => (
+      <SortHeader
+        label="Roll"
+        direction={rollSort.direction}
+        onToggle={rollSort.onToggle}
+      />
+    ),
     cell: ({ row }) => (
       <span className="font-medium tabular-nums">
         {row.original.enrollment?.roll_number ?? "—"}
@@ -102,7 +139,48 @@ export const getStudentColumns = ({
     header: "Group",
     cell: ({ row }) => row.original.enrollment?.group_name || "—",
   },
-  ...(showLeft
+  ...(extra === "session"
+    ? [
+        {
+          id: "session",
+          header: "Session",
+          cell: ({ row }) => (
+            <span className="whitespace-nowrap tabular-nums">
+              {row.original.yearName ?? "—"}
+            </span>
+          ),
+        } satisfies ColumnDef<RosterRow>,
+      ]
+    : []),
+  ...(extra === "decision"
+    ? [
+        {
+          id: "decision",
+          header: "Year end",
+          cell: ({ row }) => {
+            const outcome = row.original.enrollment?.outcome;
+            return outcome ? (
+              <StatusBadge
+                tone={
+                  outcome === "repeated"
+                    ? "warning"
+                    : outcome === "graduated"
+                      ? "purple"
+                      : "success"
+                }
+              >
+                {decisionLabel[outcome] ?? outcome}
+              </StatusBadge>
+            ) : (
+              <span className="text-muted-foreground whitespace-nowrap">
+                Not decided
+              </span>
+            );
+          },
+        } satisfies ColumnDef<RosterRow>,
+      ]
+    : []),
+  ...(extra === "left"
     ? [
         {
           id: "left",
@@ -134,7 +212,11 @@ export const getStudentColumns = ({
     cell: ({ row }) =>
       canManage && (
         <div className="flex justify-end">
-          <StudentActionsMenu row={row.original} openDialog={openDialog} canAddNote={canAddNote} />
+          <StudentActionsMenu
+            row={row.original}
+            openDialog={openDialog}
+            canAddNote={canAddNote}
+          />
         </div>
       ),
   },

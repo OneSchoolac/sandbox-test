@@ -16,15 +16,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { formatTaka } from "@/utils/currency";
 import { formatDhaka } from "@/utils/dhakaTime";
 import { useState } from "react";
+import { FEE_METHODS } from "../../shared/utils";
 import { Panel } from "./Panel";
-
-const METHODS: { value: FeeMethod; label: string }[] = [
-  { value: "cash", label: "Cash" },
-  { value: "bkash", label: "bKash" },
-  { value: "nagad", label: "Nagad" },
-  { value: "bank", label: "Bank" },
-  { value: "other", label: "Other" },
-];
 
 type FeePanelProps = {
   applicationId: string;
@@ -74,7 +67,7 @@ export function FeePanel({
           <p>
             {[
               fee.amount !== null && formatTaka(Number(fee.amount)),
-              METHODS.find((item) => item.value === fee.method)?.label,
+              FEE_METHODS.find((item) => item.value === fee.method)?.label,
               fee.receipt_no && `Receipt ${fee.receipt_no}`,
             ]
               .filter(Boolean)
@@ -124,7 +117,7 @@ export function FeePanel({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {METHODS.map((item) => (
+                  {FEE_METHODS.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
                       {item.label}
                     </SelectItem>

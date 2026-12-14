@@ -1,5 +1,6 @@
 import { dhakaIso } from "@/utils/dhakaTime";
 import type { Tone } from "@/lib/tones";
+import type { FeeMethod } from "@/api/services/admissionsService";
 
 // Shared by the admission list and detail pages.
 
@@ -72,3 +73,30 @@ export function describeSms(notification?: {
   }
   return parts.join(" · ");
 }
+
+/**
+ * `count` admission numbers starting at `first`, counting up its last run of
+ * digits and keeping its padding: "S-27-009" → S-27-009, S-27-010, …
+ * A start without digits gets "-1", "-2", … appended.
+ */
+export function numberSequence(first: string, count: number): string[] {
+  const start = first.trim();
+  if (!start) return Array(count).fill("");
+  const match = /^(.*?)(\d+)(\D*)$/.exec(start);
+  if (!match)
+    return Array.from({ length: count }, (_, i) => `${start}-${i + 1}`);
+  const [, prefix, digits, suffix] = match;
+  return Array.from({ length: count }, (_, i) => {
+    const next = String(BigInt(digits) + BigInt(i));
+    return `${prefix}${next.padStart(digits.length, "0")}${suffix}`;
+  });
+}
+
+/** How a form fee was paid at the office (pilot D10). */
+export const FEE_METHODS: { value: FeeMethod; label: string }[] = [
+  { value: "cash", label: "Cash" },
+  { value: "bkash", label: "bKash" },
+  { value: "nagad", label: "Nagad" },
+  { value: "bank", label: "Bank" },
+  { value: "other", label: "Other" },
+];

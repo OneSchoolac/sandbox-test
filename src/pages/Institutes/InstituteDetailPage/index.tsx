@@ -11,6 +11,7 @@ import { isApiError } from "@/api/services/identityService";
 import { QueryState } from "@/components/QueryState";
 import { InstituteDialogs } from "../shared/dialogs/InstituteDialogs";
 import { useInstitute } from "../shared/store";
+import { AdmissionTab } from "./components/AdmissionTab";
 import { DepartmentsTab } from "./components/DepartmentsTab";
 import { DocumentsTab } from "./components/DocumentsTab";
 import { FeaturesTab } from "./components/FeaturesTab";
@@ -91,6 +92,12 @@ function InstituteDetail() {
       )}
       {tab === "users" && <UsersTab institute={institute} />}
       {tab === "departments" && <DepartmentsTab instituteId={institute.id} />}
+      {tab === "admission" && (
+        <AdmissionTab
+          instituteId={institute.id}
+          enabled={profile.features.admission}
+        />
+      )}
       {tab === "payments" && <PaymentsTab institute={institute} />}
       {tab === "features" && (
         <FeaturesTab institute={institute} profile={profile} />

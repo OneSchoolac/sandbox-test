@@ -27,6 +27,7 @@ import { RequestChangeDialog } from "@/components/ResultWorkflow/RequestChangeDi
 import { SubmitPaperDialog } from "@/components/ResultWorkflow/SubmitPaperDialog";
 import { canLock, canReopen, canRequestChange, changeStatusTone, paperKey, paperName, paperStatusLabel, partLabel, valueLabel } from "./paperStatus";
 import { placeName } from "@/utils/sections";
+import { sortByRoll } from "@/lib/rollSort";
 
 type PaperFilter = "all" | "waiting" | "submitted" | "reopened";
 type Dialog =
@@ -83,7 +84,7 @@ export function PaperReviewPanel({ exam, progress, focusRequests, actor }: { exa
               </> : <>
                 {canLock(exam, row, "teacher") && <Button size="sm" onClick={() => open({ kind: "lock", paper: row })}><IconLock />{row.paper_status === "reopened" ? "Submit corrections" : "Submit"}</Button>}
                 {canRequestChange(exam, row) && <Button size="sm" variant="outline" onClick={() => open({ kind: "request", paper: row })}><IconPencil />Request change</Button>}
-                <Button size="sm" variant="ghost" asChild><Link to="/results" search={{ exam_id: exam.id, section_id: row.class_section_id, subject_id: row.subject_id }}><IconFileText />Marks sheet</Link></Button>
+                <Button size="sm" variant="ghost" asChild><Link to="/marks-entry" search={{ exam_id: exam.id, section_id: row.class_section_id, subject_id: row.subject_id }}><IconFileText />Marks sheet</Link></Button>
               </>}
             </div></td>
           </tr>;
@@ -164,7 +165,7 @@ function ReopenDialog({ examId, paper, onClose }: { examId: string; paper: Entry
     onError: (error) => toast.error(errorMessage(error)),
   });
   const invalid = !reason.trim() || (scope === "some" && selected.length === 0);
-  const rows = marks.data?.items ?? [];
+  const rows = sortByRoll(marks.data?.items ?? [], (row) => row.roll_number);
 
   return <DialogShell open onOpenChange={(next) => !next && onClose()} size="lg" icon={IconLockOpen} title={`Reopen ${paperName(paper)}`}
     description="The teacher gets a notification and must submit the paper again. Until then the result can't be published."

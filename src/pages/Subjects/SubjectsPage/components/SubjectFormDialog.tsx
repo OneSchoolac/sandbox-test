@@ -9,6 +9,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { FormProvider, useForm } from "react-hook-form";
 import type { z } from "zod";
 import {
+  curriculumLabels,
   groupLabels,
   levelLabels,
   practicalOptions,
@@ -57,6 +58,7 @@ export function SubjectFormDialog({
       level: subject?.level ?? "secondary",
       group: subject?.group ?? "common",
       type: subject?.type ?? "compulsory",
+      curriculum: subject?.curriculum ?? "nctb",
       fullMarks: String(subject?.fullMarks ?? 100),
       passMark: String(subject?.passMark ?? 33),
       practicalMarks: String(subject?.practicalMarks ?? 0),
@@ -81,6 +83,7 @@ export function SubjectFormDialog({
       level: values.level,
       group: values.group,
       type: values.type,
+      curriculum: values.curriculum,
       fullMarks: Number(values.fullMarks),
       passMark: Number(values.passMark),
       practicalMarks: Number(values.practicalMarks),
@@ -170,6 +173,11 @@ export function SubjectFormDialog({
               name="type"
               label="Type"
               options={optionsOf(typeLabels)}
+            />
+            <FormSelectField<SubjectValues>
+              name="curriculum"
+              label="Curriculum"
+              options={optionsOf(curriculumLabels)}
             />
             <FormTextField<SubjectValues>
               name="fullMarks"

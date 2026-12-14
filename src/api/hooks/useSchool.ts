@@ -21,6 +21,10 @@ export const schoolKeys = {
   classLevels: ["school", "class-levels"] as const,
   classLevelSubjects: (id: string) =>
     ["school", "class-levels", id, "subjects"] as const,
+  subjectPlan: (id: string) =>
+    ["school", "class-levels", id, "subject-plan"] as const,
+  studentSubjects: (id: string, enrollmentId?: string) =>
+    ["school", "students", "detail", id, "subjects", enrollmentId ?? "current"] as const,
   sections: (yearId: string | undefined) =>
     ["school", "sections", yearId ?? "all"] as const,
   subjects: ["school", "subjects"] as const,
@@ -51,6 +55,9 @@ export const schoolKeys = {
     ["school", "students", "detail", id, "documents"] as const,
   account: (membershipId: string) =>
     ["school", "account", membershipId] as const,
+  yearEnd: (yearId: string) => ["school", "year-end", yearId] as const,
+  yearEndSection: (yearId: string, sectionId: string) =>
+    ["school", "year-end", yearId, sectionId] as const,
 };
 
 const STALE = 30_000;
@@ -139,6 +146,22 @@ export const useClassLevelSubjects = (classLevelId: string) =>
   useQuery({
     queryKey: schoolKeys.classLevelSubjects(classLevelId),
     queryFn: () => api.listClassLevelSubjects(classLevelId),
+    staleTime: STALE,
+  });
+
+/** The class's subject plan: compulsory, group and choice subjects (PRD 11). */
+export const useSubjectPlan = (classLevelId: string) =>
+  useQuery({
+    queryKey: schoolKeys.subjectPlan(classLevelId),
+    queryFn: () => api.getSubjectPlan(classLevelId),
+    staleTime: STALE,
+  });
+
+/** A student's subject list for one enrolment (the current one by default). */
+export const useStudentSubjects = (studentId: string, enrollmentId?: string) =>
+  useQuery({
+    queryKey: schoolKeys.studentSubjects(studentId, enrollmentId),
+    queryFn: () => api.getStudentSubjects(studentId, enrollmentId),
     staleTime: STALE,
   });
 
@@ -309,6 +332,20 @@ export const useApplyStudentPromotions = () =>
     mutationFn: api.applyStudentPromotions,
     invalidate: [schoolKeys.all],
     success: (result) => `${result.promoted} students promoted`,
+  });
+
+export const useYearEnd = (yearId: string | undefined) =>
+  useQuery({
+    queryKey: schoolKeys.yearEnd(yearId ?? ""),
+    queryFn: () => api.getYearEnd(yearId ?? ""),
+    enabled: !!yearId,
+  });
+
+export const useYearEndSection = (yearId: string | undefined, sectionId: string | undefined) =>
+  useQuery({
+    queryKey: schoolKeys.yearEndSection(yearId ?? "", sectionId ?? ""),
+    queryFn: () => api.getYearEndSection(yearId ?? "", sectionId ?? ""),
+    enabled: !!yearId && !!sectionId,
   });
 
 /** A login account by membership id (e.g. a student's), from `/users/{id}`. */

@@ -176,7 +176,7 @@ export function AccountsCard({
               <dd className="min-w-0 text-right font-medium break-words">
                 {contact.name}
                 <span className="text-muted-foreground block text-xs font-normal">
-                  {maskPhone(contact.phone)}
+                  {canManage ? (contact.phone ?? "—") : maskPhone(contact.phone)}
                   {contact.email ? ` · ${contact.email}` : ""}
                 </span>
               </dd>

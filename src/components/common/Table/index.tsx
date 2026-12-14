@@ -1,5 +1,9 @@
 import { cn } from "@/lib/utils";
-import { flexRender, type Table as TableType } from "@tanstack/react-table";
+import {
+  flexRender,
+  type Row,
+  type Table as TableType,
+} from "@tanstack/react-table";
 import TableBody from "./TableBody";
 import TableCell from "./TableCell";
 import TableHead from "./TableHead";
@@ -12,13 +16,33 @@ type TableProps<TData> = {
   table: TableType<TData>;
   /** Shown in the single empty row; defaults to "No results". */
   emptyMessage?: React.ReactNode;
+  /** Makes the whole row clickable. Clicks on links, buttons, inputs and
+   * labels inside the row, and text selections, are ignored. */
+  onRowClick?: (row: Row<TData>, event: React.MouseEvent<HTMLElement>) => void;
 };
+
+const INTERACTIVE =
+  "a, button, input, select, textarea, label, [role='checkbox'], [role='menuitem']";
+
+function rowClickHandler<TData>(
+  row: Row<TData>,
+  onRowClick: TableProps<TData>["onRowClick"]
+) {
+  if (!onRowClick) return undefined;
+  return (event: React.MouseEvent<HTMLTableRowElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest(INTERACTIVE)) return;
+    if (window.getSelection()?.toString()) return;
+    onRowClick(row, event);
+  };
+}
 
 function Table<TData>({
   className,
   isLoading,
   table,
   emptyMessage = "No results",
+  onRowClick,
 }: TableProps<TData>) {
   return (
     <div
@@ -35,20 +59,32 @@ function Table<TData>({
               {headerGroup.headers.map((header) => {
                 return (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : header.column.getCanSort() ? (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                          onClick={header.column.getToggleSortingHandler()}
-                          aria-label={`Sort by ${typeof header.column.columnDef.header === "string" ? header.column.columnDef.header : header.column.id}`}
-                          title="Toggle sort order"
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          <span aria-hidden="true">{header.column.getIsSorted() === "asc" ? "↑" : header.column.getIsSorted() === "desc" ? "↓" : "↕"}</span>
-                        </button>
-                      ) : flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        onClick={header.column.getToggleSortingHandler()}
+                        aria-label={`Sort by ${typeof header.column.columnDef.header === "string" ? header.column.columnDef.header : header.column.id}`}
+                        title="Toggle sort order"
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                        <span aria-hidden="true">
+                          {header.column.getIsSorted() === "asc"
+                            ? "↑"
+                            : header.column.getIsSorted() === "desc"
+                              ? "↓"
+                              : "↕"}
+                        </span>
+                      </button>
+                    ) : (
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )
+                    )}
                   </TableHead>
                 );
               })}
@@ -58,7 +94,12 @@ function Table<TData>({
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() ? "selected" : undefined}
+                onClick={rowClickHandler(row, onRowClick)}
+                className={onRowClick ? "cursor-pointer" : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

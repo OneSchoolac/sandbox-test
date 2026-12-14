@@ -19,10 +19,12 @@ export const PUBLIC_ROUTES_ALLOW_SIGNED_IN = [
   "/confirm-email",
   // Staff open their own institute's form to test it while signed in.
   "/apply",
+  // A signed-in guardian may still use the public result link.
+  "/check-result",
 ];
 
-// Public admission pages (pilot D2/D9) with their own parent-facing shell.
-export const APPLICANT_ROUTES = ["/apply"];
+// Public pages for parents with their own shell: admission (pilot D2/D9) and the result check (PRD 08).
+export const APPLICANT_ROUTES = ["/apply", "/check-result"];
 
 export const matchesRoute = (pathname: string, routes: string[]) =>
   routes.some(

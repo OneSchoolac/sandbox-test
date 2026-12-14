@@ -1,5 +1,5 @@
 import Button from "@/components/common/Button";
-import { Input } from "@/components/common/Input";
+import { DialogShell } from "@/components/DialogShell";
 import { useAuth } from "@/hooks/useAuth";
 import {
   IconCopy,
@@ -13,13 +13,20 @@ import { toast } from "react-toastify";
 
 /**
  * The institute's public admission link and a QR code for notice boards and
- * banners (pilot D16). Most pilot institutes have no website to embed a form.
+ * banners (pilot D16), plus the status check link (D9). Most pilot institutes
+ * have no website to embed a form. Re-admission (PRD 12 §4.5) has its own link,
+ * shown once the institute has a re-admission form.
  */
-export function ShareApplyLink() {
+export function ShareApplyLink({
+  readmission = false,
+}: {
+  readmission?: boolean;
+}) {
   const { me } = useAuth();
   const slug = me?.institute?.slug;
   const url = slug ? `${window.location.origin}/apply/${slug}` : "";
   const [qr, setQr] = useState("");
+  const [showQr, setShowQr] = useState(false);
 
   useEffect(() => {
     if (!url) return;
@@ -34,9 +41,11 @@ export function ShareApplyLink() {
 
   if (!slug) return null;
 
-  const copy = async () => {
+  const statusUrl = `${url}/status`;
+
+  const copy = async (link: string) => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(link);
       toast.success("Link copied");
     } catch {
       toast.error("Couldn't copy. Select the link and copy it.");
@@ -44,54 +53,96 @@ export function ShareApplyLink() {
   };
 
   return (
-    <section className="bg-card flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center">
-      {qr ? (
+    <section className="bg-card divide-y rounded-xl border">
+      <LinkRow
+        title="Online admission link"
+        url={url}
+        openLabel="Open form"
+        onCopy={copy}
+      >
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!qr}
+          onClick={() => setShowQr(true)}
+        >
+          <IconQrcode />
+          QR code
+        </Button>
+      </LinkRow>
+      <LinkRow
+        title="Application status check link"
+        url={statusUrl}
+        openLabel="Open page"
+        onCopy={copy}
+      />
+      {readmission && (
+        <LinkRow
+          title="Re-admission link (current students)"
+          url={`${url}/readmission`}
+          openLabel="Open page"
+          onCopy={copy}
+        />
+      )}
+      <DialogShell
+        open={showQr}
+        onOpenChange={setShowQr}
+        size="sm"
+        title="Admission QR code"
+        description="Print it for the notice board. Parents see the forms that are open right now."
+        footer={
+          <Button asChild>
+            <a href={qr} download={`admission-qr-${slug}.png`}>
+              <IconDownload />
+              Download QR code
+            </a>
+          </Button>
+        }
+      >
         <img
           src={qr}
           alt="QR code for the admission form"
-          className="size-28 shrink-0 self-center rounded-md border sm:self-auto"
+          className="mx-auto size-56 rounded-md border"
         />
-      ) : (
-        <span className="bg-muted flex size-28 shrink-0 items-center justify-center self-center rounded-md sm:self-auto">
-          <IconQrcode className="text-muted-foreground size-10" />
-        </span>
-      )}
-      <div className="grid min-w-0 flex-1 gap-3">
-        <div className="grid gap-1">
-          <h2 className="font-semibold">Online admission link</h2>
-          <p className="text-muted-foreground text-sm">
-            Share it with parents, or print the QR code for the notice board.
-            Parents see the forms that are open right now.
-          </p>
-        </div>
-        <Input
-          readOnly
-          value={url}
-          aria-label="Admission link"
-          onFocus={(event) => event.target.select()}
-          className="font-mono text-sm"
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={copy}>
-            <IconCopy />
-            Copy link
-          </Button>
-          {qr && (
-            <Button size="sm" variant="outline" asChild>
-              <a href={qr} download={`admission-qr-${slug}.png`}>
-                <IconDownload />
-                Download QR code
-              </a>
-            </Button>
-          )}
-          <Button size="sm" variant="ghost" asChild>
-            <a href={url} target="_blank" rel="noreferrer">
-              <IconExternalLink />
-              Open form
-            </a>
-          </Button>
-        </div>
-      </div>
+      </DialogShell>
     </section>
+  );
+}
+
+type LinkRowProps = {
+  title: string;
+  url: string;
+  openLabel: string;
+  onCopy: (url: string) => void;
+  /** Extra buttons between Copy and Open. */
+  children?: React.ReactNode;
+};
+
+function LinkRow({ title, url, openLabel, onCopy, children }: LinkRowProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div className="min-w-0 flex-1 basis-72">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        <p
+          className="text-muted-foreground truncate font-mono text-sm"
+          title={url}
+        >
+          {url}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={() => onCopy(url)}>
+          <IconCopy />
+          Copy link
+        </Button>
+        {children}
+        <Button size="sm" variant="ghost" asChild>
+          <a href={url} target="_blank" rel="noreferrer">
+            <IconExternalLink />
+            {openLabel}
+          </a>
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -18,6 +18,7 @@ import { FeaturesTab } from "./components/FeaturesTab";
 import { InstituteHeader } from "./components/InstituteHeader";
 import { OverviewTab } from "./components/OverviewTab";
 import { PaymentsTab } from "./components/PaymentsTab";
+import { SettingsTab } from "./components/SettingsTab";
 import { UsersTab } from "./components/UsersTab";
 
 const route = getRouteApi("/institutes/$instituteId");
@@ -102,6 +103,7 @@ function InstituteDetail() {
       {tab === "features" && (
         <FeaturesTab institute={institute} profile={profile} />
       )}
+      {tab === "settings" && <SettingsTab instituteId={institute.id} />}
       {tab === "documents" && <DocumentsTab institute={institute} />}
     </Page>
   );

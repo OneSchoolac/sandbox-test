@@ -13,33 +13,33 @@ import type { ConsoleConfig } from "./type";
 // Figma: Sidebar/Owner + Topbar/Owner (01.00 · Institutes, node 10:6).
 export const ownerConsole: ConsoleConfig = {
   role: "owner",
-  subtitle: "Owner console",
-  searchPlaceholder: "Search institutes, EIIN, users or invoices",
+  subtitle: "",
+  searchPlaceholder: "owner",
   search: searchOwnerConsole,
   navGroups: [
     {
-      label: "Workspace",
+      label: "workspace",
       items: [
         {
-          title: "Institutes",
+          title: "institutes",
           icon: IconBuilding,
           to: "/institutes",
           useBadge: useInstitutesBadge,
         },
         {
-          title: "Admission Forms",
+          title: "admissionForms",
           icon: IconFileText,
           to: "/admission-forms",
         },
-        { title: "Subjects Directory", icon: IconBook2, to: "/subjects" },
-        { title: "Holiday lists", icon: IconCalendarEvent, to: "/holiday-templates" },
+        { title: "subjectsDirectory", icon: IconBook2, to: "/subjects" },
+        { title: "holidayLists", icon: IconCalendarEvent, to: "/holiday-templates" },
         {
-          title: "Payments",
+          title: "payments",
           icon: IconWallet,
           to: "/payments",
           useBadge: useDueBadge,
         },
-        { title: "Account", icon: IconUser, to: "/account" },
+        { title: "account", icon: IconUser, to: "/account" },
       ],
     },
   ],

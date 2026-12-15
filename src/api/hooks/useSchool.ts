@@ -295,8 +295,12 @@ export const useStudentNotes = (id: string, enabled = true) =>
   });
 
 export const useAddStudentNote = () =>
-  useSchoolMutation<{ studentId: string; body: string }, api.ApiStudentNote>({
-    mutationFn: ({ studentId, body }) => api.createStudentNote(studentId, body),
+  useSchoolMutation<
+    { studentId: string; body: string; visibleToGuardians?: boolean },
+    api.ApiStudentNote
+  >({
+    mutationFn: ({ studentId, body, visibleToGuardians }) =>
+      api.createStudentNote(studentId, body, visibleToGuardians),
     invalidate: [schoolKeys.students],
     success: () => "Note added",
   });

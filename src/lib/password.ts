@@ -3,7 +3,8 @@ import { z } from "zod";
 // Password rules shared by sign-up, change password and the strength meter.
 
 export type PasswordRule = {
-  id: string;
+  id: "length" | "number" | "mix";
+  /** English label; the UI shows `common:password.rules.<id>`. */
   label: string;
   test: (value: string) => boolean;
 };
@@ -37,13 +38,14 @@ export const newPasswordSchema = z
       .string()
       .refine(
         (value) => strongPasswordRules.every((rule) => rule.test(value)),
-        "Meet all three rules below"
+        // An i18n key: FormMessage translates messages that are keys.
+        "password.meetRules"
       ),
     confirm: z.string(),
   })
   .refine((values) => values.password === values.confirm, {
     path: ["confirm"],
-    message: "The two passwords don't match.",
+    message: "password.mismatch",
   });
 
 export type NewPasswordValues = z.infer<typeof newPasswordSchema>;

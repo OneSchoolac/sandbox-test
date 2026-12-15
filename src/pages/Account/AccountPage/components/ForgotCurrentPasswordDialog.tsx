@@ -14,15 +14,12 @@ import { newPasswordSchema, type NewPasswordValues } from "@/lib/password";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconCircleCheck, IconKey, IconLoader2 } from "@tabler/icons-react";
 import { useContext, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
 import type { DialogProps } from "../type";
 
 type Channel = "sms" | "email";
 
-const codeErrors: Record<string, string> = {
-  code_expired: "That code has expired. Send a new one.",
-  code_attempts_exceeded: "Too many wrong codes. Send a new one.",
-};
 
 // PRD identity/02 §In-app variant (Figma A13.06 – A13.07). The user never types
 // the identifier; after the reset every session ends, this one included.
@@ -31,6 +28,11 @@ export function ForgotCurrentPasswordDialog({
   onOpenChange,
 }: DialogProps) {
   const { logout, me } = useContext(AuthContext);
+  const { t } = useTranslation("account");
+  const codeErrors: Record<string, string> = {
+    code_expired: t("dialogs.codeExpired"),
+    code_attempts_exceeded: t("dialogs.codeAttempts"),
+  };
   const email = me?.user.email ?? "";
   const phoneMasked = me?.user.phone_masked ?? null;
   const [step, setStep] = useState<"channel" | "reset" | "done">("channel");
@@ -78,13 +80,12 @@ export function ForgotCurrentPasswordDialog({
     } catch (err) {
       if (isApiError(err) && err.error === "weak_password") {
         form.setError("password", {
-          message:
-            "This password is too common or contains your email. Choose another.",
+          message: t("security.weakPassword"),
         });
       } else if (isApiError(err)) {
         setCodeError(
           codeErrors[err.error] ??
-            "That code isn't right. Check the latest message we sent."
+            t("dialogs.wrongCodeLatest")
         );
       }
     }
@@ -98,11 +99,11 @@ export function ForgotCurrentPasswordDialog({
         size="sm"
         icon={IconCircleCheck}
         iconTone="success"
-        title="Password updated"
-        description="Sign in with your new password. Other devices were signed out for safety."
+        title={t("dialogs.passwordUpdated")}
+        description={t("dialogs.passwordUpdatedHint")}
         footer={
           <Button size="lg" onClick={logout}>
-            Sign in again
+            {t("dialogs.signInAgain")}
           </Button>
         }
       />
@@ -116,8 +117,8 @@ export function ForgotCurrentPasswordDialog({
         onOpenChange={onOpenChange}
         size="sm"
         icon={IconKey}
-        title="Where should we send the code?"
-        description="We'll send a 6-digit code to reset your password."
+        title={t("dialogs.whereToSend")}
+        description={t("dialogs.whereToSendHint")}
         footer={
           <>
             <Button
@@ -125,17 +126,17 @@ export function ForgotCurrentPasswordDialog({
               size="lg"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {t("actions.cancel", { ns: "common" })}
             </Button>
             <Button size="lg" onClick={sendCode} disabled={sending}>
               {sending && <IconLoader2 className="animate-spin" />}
-              Send code
+              {t("dialogs.sendCode")}
             </Button>
           </>
         }
       >
         <ChoiceCards
-          aria-label="Send the code to"
+          aria-label={t("dialogs.sendCodeTo")}
           value={channel}
           onValueChange={setChannel}
           indicator
@@ -144,14 +145,14 @@ export function ForgotCurrentPasswordDialog({
               ? [
                   {
                     value: "sms" as const,
-                    title: "Text me",
+                    title: t("dialogs.textMe"),
                     description: phoneMasked,
                   },
                 ]
               : []),
             {
               value: "email" as const,
-              title: "Email me",
+              title: t("dialogs.emailMe"),
               description: maskEmail(email),
             },
           ]}
@@ -166,8 +167,8 @@ export function ForgotCurrentPasswordDialog({
       onOpenChange={onOpenChange}
       size="sm"
       icon={IconKey}
-      title="Set a new password"
-      description={`We sent a 6-digit code to ${sentTo}. It works for 10 minutes.`}
+      title={t("dialogs.setNewPassword")}
+      description={t("dialogs.setNewPasswordHint", { sentTo })}
       onSubmit={update}
       footer={
         <>
@@ -177,18 +178,18 @@ export function ForgotCurrentPasswordDialog({
             size="lg"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {t("actions.cancel", { ns: "common" })}
           </Button>
           <Button type="submit" size="lg" disabled={!ready || isSubmitting}>
             {isSubmitting && <IconLoader2 className="animate-spin" />}
-            Update password
+            {t("security.updatePassword")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-5">
         <div className="grid gap-2">
-          <p className="text-sm font-semibold">Code</p>
+          <p className="text-sm font-semibold">{t("dialogs.code")}</p>
           <OtpInput
             value={code}
             onChange={(value) => {
@@ -209,7 +210,7 @@ export function ForgotCurrentPasswordDialog({
               onClick={sendCode}
               className="text-ring font-semibold hover:underline"
             >
-              Send a new code
+              {t("dialogs.sendNewCode")}
             </button>
           </div>
         </div>

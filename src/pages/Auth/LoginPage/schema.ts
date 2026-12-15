@@ -1,5 +1,7 @@
 import { z } from "zod";
-import type { LoginCopy } from "./copy";
+import type authEn from "@/i18n/locales/en/auth";
+
+type LoginCopy = typeof authEn.login;
 
 // Email + non-empty password only. Never check password rules on sign-in: old
 // passwords may predate the policy.

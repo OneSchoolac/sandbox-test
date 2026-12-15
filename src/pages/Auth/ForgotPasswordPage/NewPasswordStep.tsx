@@ -8,7 +8,9 @@ import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormAlert } from "../components/FormAlert";
-import type { ForgotCopy } from "./copy";
+import type authEn from "@/i18n/locales/en/auth";
+
+type ForgotCopy = typeof authEn.forgot;
 
 type NewPasswordStepProps = {
   copy: ForgotCopy;

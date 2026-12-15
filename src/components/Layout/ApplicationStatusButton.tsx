@@ -1,12 +1,11 @@
 import Button from "@/components/common/Button";
-import { useLocale } from "@/hooks/useLocale";
-import { applyCopy } from "@/pages/Admission/shared/copy";
+import { useStrings } from "@/i18n/strings";
 import { IconArrowRight, IconFileSearch } from "@tabler/icons-react";
 import { Link, useMatch } from "@tanstack/react-router";
 
 /** Header shortcut from the admission form to the application status check. */
 export function ApplicationStatusButton() {
-  const copy = applyCopy[useLocale()];
+  const copy = useStrings("admission", "apply");
   // Only on the form itself; the status page needs no link to itself.
   const match = useMatch({ from: "/apply/$slug/", shouldThrow: false });
   if (!match) return null;

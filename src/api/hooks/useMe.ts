@@ -33,9 +33,16 @@ export const useMe = () => useQuery(meQuery);
 export const can = (me: Me | null | undefined, permission: Permission) =>
   !!me?.permissions.includes(permission);
 
+/** A role's start page: a route path, so guards can `redirect({ to })`. */
+export type HomePath =
+  | "/"
+  | "/institutes"
+  | "/applications/overview"
+  | "/login";
+
 /** Where a role lands after sign-in (docs/auth/06 §Consoles and navigation). */
-export function homeFor(me: Pick<Me, "role"> | null | undefined): string {
-  const home: Record<Role, string> = {
+export function homeFor(me: Pick<Me, "role"> | null | undefined): HomePath {
+  const home: Record<Role, HomePath> = {
     // The Owner dashboard isn't built yet; Institutes is the Owner's start page.
     owner: "/institutes",
     admin: "/",

@@ -20,7 +20,9 @@ import { IconCalendarWeek, IconChevronRight } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BulkSubjectsDialog } from "./BulkSubjectsDialog";
+import { SubjectTeacherDialog } from "../../shared/teachers/SubjectTeacherDialog";
 import {
+  sectionTitle,
   fullName,
   type ClassRow,
   type ClassStructure,
@@ -48,6 +50,12 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
   });
   const teaching = useTeachingOverview(isTeacher);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const canAssign = can("teachers:manage");
+  const [editing, setEditing] = useState<{
+    subject: { id: string; name: string };
+    current: { id: string; name: string } | null;
+  } | null>(null);
+  const label = sectionTitle(row.name, section.name, row.usesSections);
   // Subjects the signed-in teacher teaches here; empty for everyone else.
   const mine = isTeacher
     ? teaching.data?.classes.find((item) => item.section_id === section.id)
@@ -171,6 +179,17 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
         classLevelId={row.id}
         students={students}
       />
+      {editing && (
+        <SubjectTeacherDialog
+          key={`${section.id}:${editing.subject.id}`}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          sectionLabel={label}
+          sectionId={section.id}
+          subject={editing.subject}
+          current={editing.current}
+        />
+      )}
 
       <div className="flex min-w-0 flex-col gap-6">
         <QueryState
@@ -214,11 +233,38 @@ export function SectionPanel({ row, section, structure }: SectionPanelProps) {
                               {subject.name}
                             </p>
                             <p className="text-muted-foreground truncate text-sm">
-                              {subject.teacher?.name ?? "No teacher assigned"}
+                              {subject.teacher && can("teachers:read") ? (
+                                <Link
+                                  to="/teachers/$teacherId"
+                                  params={{ teacherId: subject.teacher.id }}
+                                  className="hover:text-foreground underline-offset-4 hover:underline"
+                                >
+                                  {subject.teacher.name}
+                                </Link>
+                              ) : (
+                                (subject.teacher?.name ?? "No teacher assigned")
+                              )}
                             </p>
                           </div>
                           {mySubjects.has(subject.id) && (
                             <StatusBadge tone="brand">You teach</StatusBadge>
+                          )}
+                          {canAssign && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setEditing({
+                                  subject: { id: subject.id, name: subject.name },
+                                  current: subject.teacher,
+                                })
+                              }
+                            >
+                              {subject.teacher ? "Change" : "Assign"}
+                              <span className="sr-only">
+                                {" "}teacher for {subject.name}
+                              </span>
+                            </Button>
                           )}
                         </li>
                       ))}

@@ -8,6 +8,7 @@ import { DialogShell } from "@/components/DialogShell";
 import { OtpInput } from "@/components/OtpInput";
 import { IconDeviceMobile, IconLoader2 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { e164Mobile } from "../store";
 import type { DialogProps } from "../type";
@@ -18,11 +19,6 @@ type ChangeMobileDialogProps = DialogProps & {
   onConfirmed: () => void;
 };
 
-const codeErrors: Record<string, string> = {
-  code_expired: "That code has expired. Send a new one.",
-  code_attempts_exceeded: "Too many wrong codes. Send a new one.",
-  rate_limited: "Wait a moment before asking for another code.",
-};
 
 // PRD identity/05 ² Mobile change: the new number is saved only after the code
 // sent to it is entered (POST /me/phone → /me/phone/confirm).
@@ -32,6 +28,12 @@ export function ChangeMobileDialog({
   mobile,
   onConfirmed,
 }: ChangeMobileDialogProps) {
+  const { t } = useTranslation("account");
+  const codeErrors: Record<string, string> = {
+    code_expired: t("dialogs.codeExpired"),
+    code_attempts_exceeded: t("dialogs.codeAttempts"),
+    rate_limited: t("dialogs.codeWait"),
+  };
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -44,7 +46,7 @@ export function ChangeMobileDialog({
     } catch (err) {
       setError(
         (isApiError(err) && (codeErrors[err.error] ?? err.fields?.phone)) ||
-          "Couldn't send a code to this number."
+          t("dialogs.codeSendFailed")
       );
       return false;
     }
@@ -60,7 +62,7 @@ export function ChangeMobileDialog({
 
   const confirm = async (value = code) => {
     if (value.length !== 6) {
-      setError("Enter the 6-digit code");
+      setError(t("dialogs.enterCode"));
       return;
     }
     setPending(true);
@@ -70,7 +72,7 @@ export function ChangeMobileDialog({
       onOpenChange(false);
     } catch (err) {
       setError(
-        (isApiError(err) && codeErrors[err.error]) || "That code isn't right."
+        (isApiError(err) && codeErrors[err.error]) || t("dialogs.wrongCode")
       );
       setCode("");
     } finally {
@@ -84,8 +86,8 @@ export function ChangeMobileDialog({
       onOpenChange={onOpenChange}
       size="sm"
       icon={IconDeviceMobile}
-      title="Confirm your new mobile"
-      description={`Enter the code we sent to +880 ${mobile}. Until you do, your old number stays on file.`}
+      title={t("dialogs.confirmMobile")}
+      description={t("dialogs.confirmMobileHint", { mobile })}
       onSubmit={(event) => {
         event.preventDefault();
         void confirm();
@@ -98,11 +100,11 @@ export function ChangeMobileDialog({
             size="lg"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {t("actions.cancel", { ns: "common" })}
           </Button>
           <Button type="submit" size="lg" disabled={pending}>
             {pending && <IconLoader2 className="animate-spin" />}
-            Confirm number
+            {t("dialogs.confirmNumber")}
           </Button>
         </>
       }
@@ -130,10 +132,10 @@ export function ChangeMobileDialog({
           className="text-ring mx-auto h-auto p-0"
           onClick={async () => {
             setError(undefined);
-            if (await send()) toast.info(`New code sent to +880 ${mobile}`);
+            if (await send()) toast.info(t("dialogs.newCodeSent", { mobile }));
           }}
         >
-          Send a new code
+          {t("dialogs.sendNewCode")}
         </Button>
       </div>
     </DialogShell>

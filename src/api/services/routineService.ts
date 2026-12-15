@@ -88,6 +88,8 @@ export type ApiSectionRoutine = {
   section: {
     id: string;
     label: string;
+    /** Absent until the API restarts with the field (2026-12-15). */
+    class_level_id?: string;
     class_level_name: string;
     section_name: string | null;
     academic_year: { id: string; name: string } | null;

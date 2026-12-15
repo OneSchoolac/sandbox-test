@@ -17,6 +17,7 @@ export type Positions = { section: number | null; class: number | null };
 export type MarksheetPaper = {
   subject_code: string;
   subject_name: string;
+  subject_name_bn?: string | null;
   full_marks: number | string | null;
   pass_mark: number | string | null;
   marks_obtained: number | string | null;
@@ -32,6 +33,8 @@ export type MarksheetPaper = {
   in_gpa?: boolean;
 };
 
+export type DocumentLocale = "en" | "bn" | "both";
+
 export type PublishedMarksheet = {
   exam: {
     id: string;
@@ -43,8 +46,10 @@ export type PublishedMarksheet = {
   student: {
     id: string;
     name: string;
+    name_bn?: string | null;
     admission_number: string | null;
     class_level_name: string | null;
+    class_level_name_bn?: string | null;
     class_section_name: string | null;
     roll_number: number | null;
   };
@@ -60,6 +65,8 @@ export type PublishedMarksheet = {
   } | null;
   positions: Positions | null;
   corrected_at: string | null;
+  /** The school's language for printed documents (institute settings). */
+  document_locale?: DocumentLocale;
   summary: {
     subject_count: number;
     passed: number;
@@ -126,8 +133,11 @@ export type FamilyResult = {
 export type FamilyChild = {
   id: string;
   name: string;
+  /** Bangla name when the school entered one (i18n: the client picks). */
+  name_bn: string | null;
   admission_number: string | null;
   class_level_name: string | null;
+  class_level_name_bn: string | null;
   class_section_name: string | null;
   roll_number: number | null;
   results: FamilyResult[];

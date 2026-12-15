@@ -3,20 +3,22 @@
 // - Field problems (`fields`) go onto the form, next to the input.
 // - Everything else is a toast with the API's display-ready `message`.
 // - No connection gets one fixed line.
+import i18n from "@/i18n";
 import { toast } from "react-toastify";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { isApiError, toApiError } from "./services/identityService";
 
-export const NETWORK_MESSAGE =
-  "Can't reach OneSchool. Check your connection and try again.";
-const FALLBACK = "Something went wrong. Try again.";
+// The API words its own `message` in the person's language (i18n spec); these
+// two are the client's own lines.
+export const networkMessage = () => i18n.t("states.network");
+const fallbackMessage = () => i18n.t("states.generic");
 
 /** The sentence to show for any thrown error. */
 export function errorMessage(err: unknown): string {
   const apiError = toApiError(err);
-  if (apiError.error === "network") return NETWORK_MESSAGE;
+  if (apiError.error === "network") return networkMessage();
   const message = apiError.details.message;
-  const base = typeof message === "string" && message ? message : FALLBACK;
+  const base = typeof message === "string" && message ? message : fallbackMessage();
   const requestId = apiError.details.request_id;
   // Support can find a 500 in the logs by its request id.
   return apiError.status >= 500 && typeof requestId === "string"

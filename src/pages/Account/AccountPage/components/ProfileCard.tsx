@@ -14,10 +14,11 @@ import { IconUpload } from "@tabler/icons-react";
 import { isApiError } from "@/api/services/identityService";
 import { AuthContext } from "@/context/AuthProvider";
 import { initialsOf } from "@/lib/identity";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import { profileSchema, roleLabels, type ProfileValues } from "../data";
+import { makeProfileSchema, type ProfileValues } from "../data";
 import { cancelEmailChange, saveProfile, setPhoto, useAccount } from "../store";
 import { ChangeMobileDialog } from "./ChangeMobileDialog";
 
@@ -38,6 +39,8 @@ export function ProfileCard({
   onDirtyChange,
 }: ProfileCardProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation("account");
+  const profileSchema = useMemo(() => makeProfileSchema(t), [t]);
   const { me } = useContext(AuthContext);
   const { photoUrl, profile, pendingEmail, editable, loading } = useAccount();
   const [mobileToConfirm, setMobileToConfirm] = useState<ProfileValues>();
@@ -65,9 +68,9 @@ export function ProfileCard({
     try {
       await saveProfile(values, editable);
       form.reset(values);
-      toast.success("Profile saved");
+      toast.success(t("profile.saved"));
     } catch {
-      toast.error("Couldn't save your profile. Try again.");
+      toast.error(t("profile.saveFailed"));
     }
   };
 
@@ -81,18 +84,18 @@ export function ProfileCard({
   const onPhoto = (file: File | undefined) => {
     if (!file) return;
     if (!/^image\/(png|jpe?g)$/.test(file.type)) {
-      toast.error("Choose a JPG or PNG image");
+      toast.error(t("profile.photoType"));
       return;
     }
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
-      toast.error(`The photo must be ${MAX_PHOTO_MB} MB or smaller`);
+      toast.error(t("profile.photoSize", { mb: MAX_PHOTO_MB }));
       return;
     }
     setPhoto(file)
-      .then(() => toast.success("Profile photo updated"))
+      .then(() => toast.success(t("profile.photoUpdated")))
       .catch((err) =>
         toast.error(
-          (isApiError(err) && err.fields?.file) || "Couldn't upload the photo."
+          (isApiError(err) && err.fields?.file) || t("profile.photoFailed")
         )
       );
   };
@@ -100,10 +103,8 @@ export function ProfileCard({
   return (
     <Card className="gap-0 py-0 shadow-xs">
       <CardHeader className="gap-1 border-b py-5 [.border-b]:pb-5">
-        <CardTitle className="text-base">Your account</CardTitle>
-        <CardDescription>
-          Shown to institute admins on notices you send
-        </CardDescription>
+        <CardTitle className="text-base">{t("profile.title")}</CardTitle>
+        <CardDescription>{t("profile.hint")}</CardDescription>
       </CardHeader>
 
       <FormProvider {...form}>
@@ -113,7 +114,7 @@ export function ProfileCard({
               {photoUrl ? (
                 <img
                   src={photoUrl}
-                  alt="Your profile photo"
+                  alt={t("profile.photoAlt")}
                   className="size-18 rounded-full object-cover"
                 />
               ) : (
@@ -129,7 +130,7 @@ export function ProfileCard({
                   {profile.fullName}
                   {me && (
                     <StatusBadge tone="brand">
-                      {roleLabels[me.role]}
+                      {t(`roleLabels.${me.role}`)}
                     </StatusBadge>
                   )}
                 </p>
@@ -141,7 +142,7 @@ export function ProfileCard({
                       onClick={() => fileRef.current?.click()}
                     >
                       <IconUpload />
-                      {photoUrl ? "Change photo" : "Upload photo"}
+                      {photoUrl ? t("profile.changePhoto") : t("profile.uploadPhoto")}
                     </Button>
                     {photoUrl && (
                       <Button
@@ -149,7 +150,7 @@ export function ProfileCard({
                         variant="ghost"
                         onClick={onRemovePhoto}
                       >
-                        Remove
+                        {t("profile.remove")}
                       </Button>
                     )}
                     <input
@@ -167,8 +168,7 @@ export function ProfileCard({
                 )}
                 {can("photo") && (
                   <p className="text-muted-foreground text-xs">
-                    Square JPG or PNG, at least 400 × 400 px, up to{" "}
-                    {MAX_PHOTO_MB} MB
+                    {t("profile.photoHint", { mb: MAX_PHOTO_MB })}
                   </p>
                 )}
               </div>
@@ -177,7 +177,7 @@ export function ProfileCard({
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
               <FormTextField<ProfileValues>
                 name="fullName"
-                label="Full name"
+                label={t("profile.fullName")}
                 autoComplete="name"
                 readOnly={!can("name")}
               />
@@ -185,7 +185,7 @@ export function ProfileCard({
                 <div className="flex items-end gap-2">
                   <FormTextField<ProfileValues>
                     name="email"
-                    label="Sign-in email"
+                    label={t("profile.signInEmail")}
                     type="email"
                     readOnly
                     className="min-w-0 flex-1"
@@ -197,7 +197,7 @@ export function ProfileCard({
                       className="h-11"
                       onClick={onChangeEmail}
                     >
-                      Change
+                      {t("profile.change")}
                     </Button>
                   )}
                 </div>
@@ -206,43 +206,45 @@ export function ProfileCard({
                     className={`text-xs ${toneTextClass.warning}`}
                     aria-live="polite"
                   >
-                    Waiting for you to open the link sent to {pendingEmail}.
-                    Until then, keep using {profile.email}.{" "}
+                    {t("profile.pendingEmail", {
+                      pending: pendingEmail,
+                      current: profile.email,
+                    })}{" "}
                     <button
                       type="button"
                       onClick={cancelEmailChange}
                       className="font-semibold underline"
                     >
-                      Cancel change
+                      {t("profile.cancelChange")}
                     </button>
                   </p>
                 ) : (
                   <p className="text-muted-foreground text-xs">
                     {can("email")
-                      ? "You sign in with this email. Changing it sends a confirmation link."
-                      : "Ask the school office to change your sign-in email."}
+                      ? t("profile.emailHint")
+                      : t("profile.emailLocked")}
                   </p>
                 )}
               </div>
               <FormTextField<ProfileValues>
                 name="mobile"
-                label="Mobile"
+                label={t("profile.mobile")}
                 type="tel"
                 prefix="+880"
                 autoComplete="tel-national"
-                description="Sign-in codes and reset codes go here."
+                description={t("profile.mobileHint")}
                 readOnly={!can("phone")}
               />
               {isOwner && (
                 <>
                   <FormTextField<ProfileValues>
                     name="company"
-                    label="Company"
+                    label={t("profile.company")}
                     autoComplete="organization"
                   />
                   <FormTextField<ProfileValues>
                     name="address"
-                    label="Office address"
+                    label={t("profile.officeAddress")}
                     autoComplete="street-address"
                   />
                 </>
@@ -256,7 +258,7 @@ export function ProfileCard({
                 className={`mr-auto text-sm font-medium ${toneTextClass.warning}`}
                 aria-live="polite"
               >
-                You have unsaved changes
+                {t("profile.unsaved")}
               </p>
             )}
             <Button
@@ -267,7 +269,7 @@ export function ProfileCard({
               disabled={!isDirty || isSubmitting}
               onClick={() => form.reset()}
             >
-              Discard
+              {t("profile.discard")}
             </Button>
             <Button
               type="submit"
@@ -275,7 +277,7 @@ export function ProfileCard({
               className="px-4"
               disabled={!isDirty || isSubmitting}
             >
-              Save changes
+              {t("profile.saveChanges")}
             </Button>
           </CardFooter>
         </form>
@@ -287,7 +289,7 @@ export function ProfileCard({
           onOpenChange={(open) => !open && setMobileToConfirm(undefined)}
           mobile={mobileToConfirm.mobile}
           onConfirmed={() => {
-            toast.success("Mobile number confirmed");
+            toast.success(t("profile.mobileConfirmed"));
             void save(mobileToConfirm);
           }}
         />

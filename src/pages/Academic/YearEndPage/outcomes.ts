@@ -27,3 +27,21 @@ export const decidedLabel: Record<string, { label: string; tone: Tone }> = {
   withdrawn: { label: "Withdrawn", tone: "neutral" },
   completed: { label: "Completed", tone: "neutral" },
 };
+
+/**
+ * Mirrors the API rule: a reason is required when the decision goes against
+ * the result (promoting a failed student, keeping back one who passed) and for
+ * "promote on condition", where the reason is the condition.
+ */
+export function needsReason(
+  outcome: YearEndOutcome,
+  suggested: YearEndOutcome | undefined
+) {
+  if (outcome === "promote_conditional") return true;
+  if (suggested === "repeat")
+    return outcome === "promote" || outcome === "graduate";
+  return (
+    (suggested === "promote" || suggested === "graduate") &&
+    outcome === "repeat"
+  );
+}

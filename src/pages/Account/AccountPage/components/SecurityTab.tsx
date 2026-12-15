@@ -24,26 +24,30 @@ import { AuthContext } from "@/context/AuthProvider";
 import { maskEmail } from "@/lib/identity";
 import { Link } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
-import { useContext } from "react";
+import { dateLocale, localizedDigits } from "@/i18n/format";
+import type { TFunction } from "i18next";
+import { useContext, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { z } from "zod";
 import { passwordChanged, signOutSession, useAccount } from "../store";
 import type { AccountDialog } from "../type";
 
-const passwordSchema = newPasswordSchema
-  .innerType()
-  .extend({ current: z.string().min(1, "Enter your current password") })
-  .refine((values) => values.password === values.confirm, {
-    path: ["confirm"],
-    message: "The two new passwords don't match.",
-  })
-  .refine((values) => values.password !== values.current, {
-    path: ["password"],
-    message: "Use a password you haven't used here",
-  });
+const makePasswordSchema = (t: TFunction<"account">) =>
+  newPasswordSchema
+    .innerType()
+    .extend({ current: z.string().min(1, t("security.enterCurrent")) })
+    .refine((values) => values.password === values.confirm, {
+      path: ["confirm"],
+      message: t("security.mismatch"),
+    })
+    .refine((values) => values.password !== values.current, {
+      path: ["password"],
+      message: t("security.reused"),
+    });
 
-type PasswordValues = z.infer<typeof passwordSchema>;
+type PasswordValues = z.infer<ReturnType<typeof makePasswordSchema>>;
 
 type OpenDialog = { openDialog: (dialog: AccountDialog) => void };
 
@@ -51,6 +55,8 @@ type OpenDialog = { openDialog: (dialog: AccountDialog) => void };
 // other device.
 function ChangePasswordCard({ openDialog }: OpenDialog) {
   const { passwordChangedAt } = useAccount();
+  const { t } = useTranslation("account");
+  const passwordSchema = useMemo(() => makePasswordSchema(t), [t]);
   const form = useForm<PasswordValues>({
     resolver: zodResolver(passwordSchema),
     mode: "onTouched",
@@ -67,16 +73,15 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
       });
       void passwordChanged();
       form.reset();
-      toast.success("Password updated · other devices signed out");
+      toast.success(t("security.passwordUpdated"));
     } catch (err) {
       if (isApiError(err) && err.error === "invalid_credentials") {
         form.setError("current", {
-          message: "That isn't your current password.",
+          message: t("security.wrongCurrent"),
         });
       } else if (isApiError(err) && err.error === "weak_password") {
         form.setError("password", {
-          message:
-            "This password is too common or contains your email. Choose another.",
+          message: t("security.weakPassword"),
         });
       }
     }
@@ -85,13 +90,20 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
   return (
     <Card className="gap-0 py-0 shadow-xs">
       <CardHeader className="gap-1 border-b py-5 [.border-b]:pb-5">
-        <CardTitle className="text-base">Change password</CardTitle>
+        <CardTitle className="text-base">
+          {t("security.changePassword")}
+        </CardTitle>
         <CardDescription>
-          After you change it, your other devices are signed out.
+          {t("security.changePasswordHint")}
           {passwordChangedAt &&
-            ` Last changed ${formatDistanceToNow(new Date(passwordChangedAt), {
-              addSuffix: true,
-            })}.`}
+            ` ${t("security.lastChanged", {
+              when: localizedDigits(
+                formatDistanceToNow(new Date(passwordChangedAt), {
+                  addSuffix: true,
+                  locale: dateLocale(),
+                })
+              ),
+            })}`}
         </CardDescription>
       </CardHeader>
       <FormProvider {...form}>
@@ -100,7 +112,7 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
             <div className="grid gap-2">
               <FormPasswordField<PasswordValues>
                 name="current"
-                label="Current password"
+                label={t("security.currentPassword")}
                 autoComplete="current-password"
               />
               <button
@@ -108,7 +120,7 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
                 onClick={() => openDialog("forgotPassword")}
                 className="text-ring justify-self-start text-sm font-semibold hover:underline"
               >
-                Forgot current password?
+                {t("security.forgotCurrent")}
               </button>
             </div>
             <NewPasswordFields />
@@ -121,7 +133,7 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
               disabled={!valid || isSubmitting}
             >
               {isSubmitting && <IconLoader2 className="animate-spin" />}
-              Update password
+              {t("security.updatePassword")}
             </Button>
           </CardFooter>
         </form>
@@ -134,6 +146,7 @@ function ChangePasswordCard({ openDialog }: OpenDialog) {
 // (deviation from Figma 05.01's optional 2-step).
 function SignInCodeCard() {
   const { me } = useContext(AuthContext);
+  const { t } = useTranslation("account");
   // Owner, Admin and Teacher only (me.user.sign_in_code); hidden otherwise.
   if (!me?.user.sign_in_code) return null;
   const phone = me.user.phone_masked;
@@ -149,26 +162,25 @@ function SignInCodeCard() {
         <IconShieldCheck className="size-5" />
       </span>
       <div className="grid flex-1 gap-1">
-        <p className="font-semibold">Sign-in code</p>
+        <p className="font-semibold">{t("security.signInCode")}</p>
         {phone ? (
           <p className="text-muted-foreground text-sm">
-            Every time you sign in, we send a 6-digit code to {phone}. If your
-            phone isn't with you, you can get it by email instead.
+            {t("security.signInCodePhone", { phone })}
           </p>
         ) : (
           <p className="text-muted-foreground text-sm">
-            We send your sign-in code to {maskEmail(me.user.email)}.{" "}
+            {t("security.signInCodeEmail", { email: maskEmail(me.user.email) })}{" "}
             <Link
               to="/account"
               className="text-ring font-semibold hover:underline"
             >
-              Add a mobile number in Profile
+              {t("security.addMobile")}
             </Link>{" "}
-            to get it by SMS.
+            {t("security.toGetBySms")}
           </p>
         )}
       </div>
-      <StatusBadge>Always on</StatusBadge>
+      <StatusBadge>{t("security.alwaysOn")}</StatusBadge>
     </Card>
   );
 }
@@ -176,15 +188,15 @@ function SignInCodeCard() {
 // Figma 05.03 / 05.07, merged into Security (P3).
 function DevicesCard({ openDialog }: OpenDialog) {
   const { sessions } = useAccount();
+  const { t } = useTranslation("account");
   const others = sessions.filter((session) => !session.current);
 
   return (
     <Card className="gap-0 overflow-hidden py-0 shadow-xs">
       <CardHeader className="gap-1 border-b py-5 [.border-b]:pb-5">
-        <CardTitle className="text-base">Signed-in devices</CardTitle>
+        <CardTitle className="text-base">{t("security.devices")}</CardTitle>
         <CardDescription>
-          {sessions.length} device{sessions.length === 1 ? "" : "s"} signed in
-          to this account
+          {t("security.deviceCount", { count: sessions.length })}
         </CardDescription>
         {others.length > 0 && (
           <CardAction>
@@ -193,7 +205,7 @@ function DevicesCard({ openDialog }: OpenDialog) {
               className="text-destructive border-destructive/30 hover:text-destructive font-semibold"
               onClick={() => openDialog("signOutOthers")}
             >
-              Sign out all others
+              {t("security.signOutOthers")}
             </Button>
           </CardAction>
         )}
@@ -212,7 +224,9 @@ function DevicesCard({ openDialog }: OpenDialog) {
                 <p className="flex flex-wrap items-center gap-2 font-semibold">
                   {session.device}
                   {session.current && (
-                    <StatusBadge tone="success">This device</StatusBadge>
+                    <StatusBadge tone="success">
+                      {t("security.thisDevice")}
+                    </StatusBadge>
                   )}
                 </p>
                 <p className="text-muted-foreground text-sm">
@@ -227,14 +241,16 @@ function DevicesCard({ openDialog }: OpenDialog) {
                   onClick={() =>
                     signOutSession(session.id)
                       .then(() =>
-                        toast.success(`Signed out of ${session.device}`)
+                        toast.success(
+                          t("security.signedOutOf", { device: session.device })
+                        )
                       )
                       .catch(() =>
-                        toast.error("Couldn't sign that device out.")
+                        toast.error(t("security.signOutFailed"))
                       )
                   }
                 >
-                  Sign out
+                  {t("security.signOut")}
                 </Button>
               )}
             </li>
@@ -243,7 +259,7 @@ function DevicesCard({ openDialog }: OpenDialog) {
       </ul>
 
       <p className="text-muted-foreground border-t px-6 py-4 text-sm">
-        Don't recognise a device? Sign it out, then change your password.
+        {t("security.unknownDevice")}
       </p>
     </Card>
   );

@@ -1,3 +1,4 @@
+import { fill } from "@/i18n/strings";
 import type {
   SubjectChoiceForm,
   SubjectChoices,
@@ -16,7 +17,8 @@ export type SubjectChoicesCopy = {
   group: string;
   groupHint: string;
   pickOne: string;
-  pickUpTo: (n: number) => string;
+  /** "Choose up to {{count}}." */
+  pickUpTo: string;
   optional: string;
   religionNote: string;
   fourthNote: string;
@@ -92,7 +94,7 @@ export function SubjectChoicesFields({
             <p className="text-muted-foreground text-xs">
               {slot.max_picks === 1
                 ? copy.pickOne
-                : copy.pickUpTo(slot.max_picks)}
+                : fill(copy.pickUpTo, { count: slot.max_picks })}
               {slot.kind === "fourth" && ` ${copy.fourthNote}`}
             </p>
             {slot.max_picks === 1 ? (

@@ -7,7 +7,7 @@ import {
 import Button from "@/components/common/Button";
 import { Skeleton } from "@/components/common/skeleton";
 import { StatusBadge } from "@/components/StatusBadge";
-import { applyCopy } from "@/pages/Admission/shared/copy";
+import { useStrings } from "@/i18n/strings";
 import { SubjectChoicesFields } from "@/pages/Admission/shared/SubjectChoicesFields";
 import {
   askedSlots,
@@ -20,8 +20,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Panel } from "./Panel";
 
-const copy = applyCopy.en.subjects;
-
 /** The family's subject choices for the applied-for class; the office confirms
  * or changes them before enrolment (PRD 11 step 3, decision S1). */
 export function SubjectsPanel({
@@ -31,6 +29,7 @@ export function SubjectsPanel({
   applicationId: string;
   writable: boolean;
 }) {
+  const copy = useStrings("admission", "apply").subjects;
   const query = useQuery({
     queryKey: ["admissions", applicationId, "subjects"],
     queryFn: () => getApplicationSubjects(applicationId),

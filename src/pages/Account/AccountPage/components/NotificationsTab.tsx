@@ -12,6 +12,8 @@ import { SelectItem } from "@/components/common/Select/SelectItem";
 import { SelectTrigger } from "@/components/common/Select/SelectTrigger";
 import { SelectValue } from "@/components/common/Select/SelectValue";
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
+import type account from "@/i18n/locales/en/account";
 import { toast } from "react-toastify";
 import { quietHourOptions, summaryTimeOptions } from "../data";
 import {
@@ -21,6 +23,11 @@ import {
   setSummaryTime,
   useAccount,
 } from "../store";
+
+type Copy = (typeof account)["notifications"];
+type EventId = keyof Copy["events"];
+type Time = keyof Copy["times"];
+type Quiet = keyof Copy["quiet"];
 
 const checkboxClassName =
   "dark:data-[state=checked]:border-ring dark:data-[state=checked]:bg-ring size-4.5";
@@ -63,31 +70,41 @@ function SettingSelect({
 
 // Figma 05.02 · Notifications: every change saves at once with a toast.
 export function NotificationsTab() {
+  const { t } = useTranslation("account");
   const { notifications, summaryTime, quietHours } = useAccount();
+  const label = (id: string) =>
+    t(`notifications.events.${id as EventId}.label`);
+  const channelName = (channel: "email" | "sms") =>
+    t(`notifications.${channel}`);
+  const times = summaryTimeOptions.map((o) => ({
+    value: o.value,
+    label: t(`notifications.times.${o.value.replace(":00 ", "") as Time}`),
+  }));
+  const quiets = quietHourOptions.map((o) => ({
+    value: o.value,
+    label: t(`notifications.quiet.${o.value as Quiet}`),
+  }));
   const anyOn = notifications.some((item) => item.email || item.sms);
 
-  const toggle = (
-    id: string,
-    label: string,
-    channel: "email" | "sms",
-    on: boolean
-  ) => {
+  const toggle = (id: string, channel: "email" | "sms", on: boolean) => {
     setNotification(id, channel, on)
       .then(() =>
         toast.success(
-          `${label}: ${channel === "sms" ? "SMS" : "email"} ${on ? "on" : "off"}`
+          t("notifications.saved", {
+            alert: label(id),
+            channel: channelName(channel),
+            state: on ? t("notifications.on") : t("notifications.off"),
+          })
         )
       )
-      .catch(() => toast.error("Couldn't save that setting."));
+      .catch(() => toast.error(t("notifications.saveFailed")));
   };
 
   return (
     <Card className="gap-0 overflow-hidden py-0 shadow-xs">
       <CardHeader className="gap-1 border-b py-5 [.border-b]:pb-5">
-        <CardTitle className="text-base">Notifications</CardTitle>
-        <CardDescription>
-          Choose what reaches you, and how. Saved as soon as you change it.
-        </CardDescription>
+        <CardTitle className="text-base">{t("notifications.title")}</CardTitle>
+        <CardDescription>{t("notifications.hint")}</CardDescription>
         <CardAction>
           <Button
             variant="ghost"
@@ -96,12 +113,12 @@ export function NotificationsTab() {
               setAllNotifications(!anyOn);
               toast.success(
                 anyOn
-                  ? "All notifications turned off"
-                  : "All notifications turned on"
+                  ? t("notifications.turnedOff")
+                  : t("notifications.turnedOn")
               );
             }}
           >
-            {anyOn ? "Turn all off" : "Turn all on"}
+            {anyOn ? t("notifications.allOff") : t("notifications.allOn")}
           </Button>
         </CardAction>
       </CardHeader>
@@ -110,18 +127,26 @@ export function NotificationsTab() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 border-b">
             <tr className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-              <th className="h-11 px-6 text-left">Alert</th>
-              <th className="w-24 px-3 text-center">Email</th>
-              <th className="w-24 px-6 text-center">SMS</th>
+              <th className="h-11 px-6 text-left">
+                {t("notifications.alert")}
+              </th>
+              <th className="w-24 px-3 text-center">
+                {t("notifications.email")}
+              </th>
+              <th className="w-24 px-6 text-center">
+                {t("notifications.sms")}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {notifications.map((item) => (
               <tr key={item.id}>
                 <td className="px-6 py-3.5">
-                  <p className="font-semibold">{item.label}</p>
+                  <p className="font-semibold">{label(item.id)}</p>
                   <p className="text-muted-foreground text-xs">
-                    {item.description}
+                    {t(
+                      `notifications.events.${item.id as EventId}.description`
+                    )}
                   </p>
                 </td>
                 {(["email", "sms"] as const).map((channel) => (
@@ -129,9 +154,12 @@ export function NotificationsTab() {
                     <Checkbox
                       checked={item[channel]}
                       onCheckedChange={(on) =>
-                        toggle(item.id, item.label, channel, on === true)
+                        toggle(item.id, channel, on === true)
                       }
-                      aria-label={`${item.label} by ${channel === "sms" ? "SMS" : "email"}`}
+                      aria-label={t("notifications.by", {
+                        alert: label(item.id),
+                        channel: channelName(channel),
+                      })}
                       className={checkboxClassName}
                     />
                   </td>
@@ -144,25 +172,31 @@ export function NotificationsTab() {
 
       <div className="flex flex-wrap gap-5 border-t px-6 py-5">
         <SettingSelect
-          label="Daily summary time"
+          label={t("notifications.summaryTime")}
           value={summaryTime}
-          options={summaryTimeOptions}
+          options={times}
           onChange={(value) => {
             setSummaryTime(value);
-            toast.success(`Daily summary at ${value}`);
+            toast.success(
+              t("notifications.summaryAt", {
+                time: times.find((o) => o.value === value)?.label ?? value,
+              })
+            );
           }}
         />
         <SettingSelect
-          label="Quiet hours (no SMS)"
+          label={t("notifications.quietHours")}
           value={quietHours}
-          options={quietHourOptions}
+          options={quiets}
           onChange={(value) => {
             setQuietHours(value);
-            const label = quietHourOptions.find(
+            const range = quiets.find(
               (option) => option.value === value
             )?.label;
             toast.success(
-              value === "none" ? "Quiet hours off" : `Quiet hours: ${label}`
+              value === "none"
+                ? t("notifications.quietOff")
+                : t("notifications.quietSet", { range })
             );
           }}
         />

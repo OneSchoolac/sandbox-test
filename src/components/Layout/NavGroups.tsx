@@ -7,6 +7,7 @@ import SidebarMenuItem from "@/components/common/Sidebar/SidebarMenuItem";
 import { StatusBadge } from "@/components/StatusBadge";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { isNavItemActive } from "./consoles";
 import type {
   ConsoleNavGroup,
@@ -49,11 +50,12 @@ function NavItemContent({
   isActive?: boolean;
 }) {
   const Icon = item.icon;
+  const { t } = useTranslation();
 
   return (
     <>
       <Icon />
-      <span className="flex-1 truncate">{item.title}</span>
+      <span className="flex-1 truncate">{t(`nav.${item.title}`)}</span>
       {item.useBadge ? (
         <LiveBadge useBadge={item.useBadge} isActive={isActive} />
       ) : (
@@ -65,11 +67,12 @@ function NavItemContent({
 
 export function NavGroups({ groups }: { groups: ConsoleNavGroup[] }) {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
 
   return groups.map((group) => (
     <SidebarGroup key={group.label} className="p-0">
       <SidebarGroupLabel className="text-muted-foreground h-auto px-3 pt-1.5 pb-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase">
-        {group.label}
+        {t(`nav.${group.label}`)}
       </SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
@@ -94,7 +97,7 @@ export function NavGroups({ groups }: { groups: ConsoleNavGroup[] }) {
                 ) : (
                   <SidebarMenuButton
                     aria-disabled
-                    title="Coming soon"
+                    title={t("nav.comingSoon")}
                     className={cn(itemClassName, placeholderClassName)}
                   >
                     <NavItemContent item={item} />

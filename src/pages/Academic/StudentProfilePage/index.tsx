@@ -199,6 +199,7 @@ export default function StudentProfilePage() {
           <div className="flex flex-col gap-6">
             <RollHistoryCard
               placements={placements}
+              results={results.data?.items}
               onEditRoll={canManage ? (enrollment) => dialogs.openDialog({ kind: "roll", student, enrollment }) : undefined}
             />
             <AccountsCard

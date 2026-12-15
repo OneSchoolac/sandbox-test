@@ -2,6 +2,7 @@ import { AuthContext } from "@/context/AuthProvider";
 import { initialsOf } from "@/lib/identity";
 import type { Me, Role } from "@/types/auth";
 import { useContext, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useImpersonation } from "../impersonation/store";
 import { useActiveMembership } from "../membership/store";
 import { adminConsole, adminPlanCard } from "./admin";
@@ -9,7 +10,12 @@ import { guardianConsole } from "./guardian";
 import { ownerConsole } from "./owner";
 import { studentConsole } from "./student";
 import { teacherConsole } from "./teacher";
-import type { ConsoleConfig, ConsoleNavGroup, ConsoleRole } from "./type";
+import type {
+  ConsoleConfig,
+  ConsoleNavGroup,
+  ConsoleNavItem,
+  ConsoleRole,
+} from "./type";
 
 const consoles: Record<ConsoleRole, ConsoleConfig> = {
   admin: adminConsole,
@@ -28,21 +34,23 @@ export const isNavItemActive = (pathname: string, to: string) =>
     ? pathname === "/"
     : pathname === to || pathname.startsWith(`${to}/`);
 
+/** Items the user can open. */
+const itemsFor = (items: ConsoleNavItem[], me: Me | null) => {
+  const allowed = new Set(me?.permissions ?? []);
+  return items.filter(
+    (item) =>
+      (!item.requires || allowed.has(item.requires)) &&
+      (!item.teachingOnly || !!me?.teaches)
+  );
+};
+
 /** Drop items the user can't open, then groups that end up empty. */
 export function navFor(
   groups: ConsoleNavGroup[],
   me: Me | null
 ): ConsoleNavGroup[] {
-  const allowed = new Set(me?.permissions ?? []);
   return groups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter(
-        (item) =>
-          (!item.requires || allowed.has(item.requires)) &&
-          (!item.teachingOnly || !!me?.teaches)
-      ),
-    }))
+    .map((group) => ({ ...group, items: itemsFor(group.items, me) }))
     .filter((group) => group.items.length > 0);
 }
 
@@ -55,6 +63,7 @@ export function useConsole(): ConsoleConfig {
   const { me } = useContext(AuthContext);
   const membership = useActiveMembership();
   const impersonation = useImpersonation();
+  const { t } = useTranslation();
 
   return useMemo<ConsoleConfig>(() => {
     // Owner "View as user" (docs/auth/08, R2.2): the target's console, one
@@ -76,10 +85,14 @@ export function useConsole(): ConsoleConfig {
     return {
       ...base,
       navGroups: navFor(base.navGroups, me),
+      tabBar: base.tabBar && {
+        tabs: itemsFor(base.tabBar.tabs, me),
+        more: itemsFor(base.tabBar.more, me),
+      },
       subtitle: me?.institute?.name ?? base.subtitle,
       footerCard:
         base.role === "admin" && me?.institute
-          ? adminPlanCard(me.institute)
+          ? adminPlanCard(me.institute, t)
           : base.footerCard,
       institute: base.multiInstitute ? membership?.institute : undefined,
       user: {
@@ -89,5 +102,5 @@ export function useConsole(): ConsoleConfig {
         photoUrl: me?.user.photo_url ?? undefined,
       },
     };
-  }, [impersonation, me, membership]);
+  }, [impersonation, me, membership, t]);
 }

@@ -2,6 +2,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import ReactDOM from "react-dom/client";
 import "react-modern-drawer/dist/index.css";
 import { queryClient } from "./api/queryClient";
+import "./i18n";
 import "./index.css";
 
 // Import the generated route tree

@@ -1,34 +1,23 @@
-import type { Role } from "@/types/auth";
+import type { TFunction } from "i18next";
 import { z } from "zod";
 import type { NotificationPref } from "./type";
 
 // Profile form from Figma "05.00 · Account · Profile (default)" (node 38:11952).
 
-export const profileSchema = z.object({
-  fullName: z.string().trim().min(2, "Enter your full name"),
-  email: z.string().trim().email("Enter a valid email address"),
-  // Bangladeshi mobile without the +880 prefix, e.g. 1712-345678.
-  mobile: z
-    .string()
-    .trim()
-    .regex(
-      /^(1\d{3}-?\d{6})?$/,
-      "Enter a 10-digit mobile number, e.g. 1712-345678"
-    ),
-  company: z.string().trim(),
-  address: z.string().trim(),
-});
+export const makeProfileSchema = (t: TFunction<"account">) =>
+  z.object({
+    fullName: z.string().trim().min(2, t("profile.errors.fullName")),
+    email: z.string().trim().email(t("profile.errors.email")),
+    // Bangladeshi mobile without the +880 prefix, e.g. 1712-345678.
+    mobile: z
+      .string()
+      .trim()
+      .regex(/^(1\d{3}-?\d{6})?$/, t("profile.errors.mobile")),
+    company: z.string().trim(),
+    address: z.string().trim(),
+  });
 
-export type ProfileValues = z.infer<typeof profileSchema>;
-
-export const roleLabels: Record<Role, string> = {
-  owner: "Product Owner",
-  admin: "Admin",
-  staff: "Staff",
-  teacher: "Teacher",
-  student: "Student",
-  guardian: "Guardian",
-};
+export type ProfileValues = z.infer<ReturnType<typeof makeProfileSchema>>;
 
 // Figma 05.02 · Notifications.
 export const initialNotifications: NotificationPref[] = [

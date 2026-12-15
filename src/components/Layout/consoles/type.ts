@@ -1,3 +1,4 @@
+import type commonEn from "@/i18n/locales/en/common";
 import type { Tone } from "@/lib/tones";
 import type { Permission } from "@/types/auth";
 import type { MembershipInstitute } from "../membership/type";
@@ -11,8 +12,14 @@ export type ConsoleRole =
 
 export type NavBadge = { label: string; tone: Tone };
 
+/** A key in the `common:nav` catalog. */
+export type NavKey = keyof typeof commonEn.nav;
+/** A key in the `common:search` catalog. */
+export type SearchKey = "admin" | "owner" | "teacher" | "family";
+
 export type ConsoleNavItem = {
-  title: string;
+  /** Translated by the nav (`common:nav.<title>`). */
+  title: NavKey;
   icon: React.ComponentType<{ className?: string }>;
   /** Route path. Items without one are rendered but not navigable yet. */
   to?: string;
@@ -27,7 +34,7 @@ export type ConsoleNavItem = {
 };
 
 export type ConsoleNavGroup = {
-  label: string;
+  label: NavKey;
   items: ConsoleNavItem[];
 };
 
@@ -55,7 +62,7 @@ export type ConsoleConfig = {
   /** Line under the OneSchool wordmark, e.g. "Owner console" or the institute name. */
   subtitle: string;
   navGroups: ConsoleNavGroup[];
-  searchPlaceholder: string;
+  searchPlaceholder: SearchKey;
   /** Topbar search source; without it the search box is inert. */
   search?: (query: string) => ConsoleSearchResult[];
   /** Bell panel items; without them the bell is inert. */
@@ -73,6 +80,13 @@ export type ConsoleConfig = {
   accountPath?: string;
   /** The user's own role profile (teacher: /my-profile), offered next to Account. */
   profilePath?: string;
+  /** Family consoles use the Playful theme (`data-theme`, docs/design-themes). */
+  theme?: "playful";
+  /**
+   * Below 768px a bottom tab bar replaces the sidebar: the tabs, then More (a
+   * Sheet with the rest and the school switcher). From 768px the sidebar.
+   */
+  tabBar?: { tabs: ConsoleNavItem[]; more: ConsoleNavItem[] };
   /** Filled from `me.user` by `useConsole()`. */
   user: { name: string; email?: string; initials: string; photoUrl?: string };
 };

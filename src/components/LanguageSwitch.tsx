@@ -1,11 +1,16 @@
 import ToggleGroup from "@/components/common/ToggleGroup";
 import ToggleGroupItem from "@/components/common/ToggleGroup/ToggleGroupItem";
-import { setLocale, useLocale, type Locale } from "@/hooks/useLocale";
+import { isLocale, useAppLocale, useChangeLocale } from "@/i18n/locale";
+import { markPickedBeforeSignIn } from "@/i18n/storage";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
-/** English ↔ বাংলা switch for public pages (Figma 00.01). */
+/** English ↔ বাংলা switch for public pages (Figma 00.01). A choice made here
+ * is saved to the account on first sign-in when the account has none (I18N-04). */
 export function LanguageSwitch({ className }: { className?: string }) {
-  const locale = useLocale();
+  const locale = useAppLocale();
+  const changeLocale = useChangeLocale();
+  const { t } = useTranslation();
 
   return (
     <ToggleGroup
@@ -13,8 +18,12 @@ export function LanguageSwitch({ className }: { className?: string }) {
       variant="outline"
       size="sm"
       value={locale}
-      onValueChange={(value) => value && setLocale(value as Locale)}
-      aria-label="Language"
+      onValueChange={(value) => {
+        if (!isLocale(value)) return;
+        markPickedBeforeSignIn();
+        void changeLocale(value);
+      }}
+      aria-label={t("language.label")}
       className={cn("bg-background", className)}
     >
       <ToggleGroupItem value="en" lang="en" className="px-2.5 text-xs">

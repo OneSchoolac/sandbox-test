@@ -16,19 +16,19 @@ import { SelectValue } from "@/components/common/Select/SelectValue";
 import { FilterTabs } from "@/components/FilterTabs";
 import { toAsciiDigits } from "@/components/FormEngine/utils";
 import { Marksheet } from "@/components/Marksheet";
+import { useDocumentLocale } from "@/components/Marksheet/useDocumentLocale";
 import {
   examLabel,
   marksheetFromPublished,
-  marksheetLabels,
 } from "@/components/Marksheet/utils";
-import { useLocale } from "@/hooks/useLocale";
+import { useAppLocale } from "@/i18n/locale";
+import { useStrings } from "@/i18n/strings";
 import { InstituteHeader } from "@/pages/Admission/shared/InstituteHeader";
 import { Notice } from "@/pages/Admission/shared/Notice";
 import { IconPrinter } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
-import { checkResultCopy } from "./copy";
 
 const route = getRouteApi("/check-result/$slug/");
 
@@ -42,8 +42,7 @@ const isEmail = (value: string) => value.includes("@");
  */
 export default function CheckResultPage() {
   const { slug } = route.useParams();
-  const locale = useLocale();
-  const copy = checkResultCopy[locale];
+  const copy = useStrings("public", "checkResult");
   const [examId, setExamId] = useState("");
   const [mode, setMode] = useState<Mode>("id");
   const [admissionNumber, setAdmissionNumber] = useState("");
@@ -284,22 +283,21 @@ function Checked({
   school?: string;
   onAnother: () => void;
 }) {
-  const locale = useLocale();
-  const copy = checkResultCopy[locale];
-  const data = marksheetFromPublished(result, {
-    school,
-    bangla: locale === "bn",
-  });
+  const locale = useAppLocale();
+  const copy = useStrings("public", "checkResult");
+  const data = marksheetFromPublished(result, { school });
+  const documentLocale = useDocumentLocale(data.documentLocale);
   return (
     <>
       <section
         aria-live="polite"
-        className="bg-card rounded-xl border p-5"
-        data-print-root
-        data-print-portrait
+        className="bg-card rounded-xl border p-5 print:hidden"
       >
-        <Marksheet data={data} labels={marksheetLabels[locale]} />
+        <Marksheet data={data} locale={locale} />
       </section>
+      <div data-print-root data-print-portrait className="hidden print:block">
+        <Marksheet data={data} locale={documentLocale} className="p-2" />
+      </div>
       {result.copy.sent.length > 0 && (
         <Notice
           title={`${copy.sent} ${result.copy.sent.map((channel) => copy.channels[channel]).join(", ")}.`}

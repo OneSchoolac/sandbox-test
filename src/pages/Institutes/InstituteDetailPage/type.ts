@@ -5,6 +5,7 @@ export const instituteTabs = [
   "admission",
   "payments",
   "features",
+  "settings",
   "documents",
 ] as const;
 

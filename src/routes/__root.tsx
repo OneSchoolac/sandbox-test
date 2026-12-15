@@ -3,6 +3,7 @@ import Layout from "@/components/Layout";
 import { NoAccess } from "@/components/NoAccess";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/context/AuthProvider";
+import { LocaleSync } from "@/i18n/LocaleSync";
 import {
   matchesRoute,
   PUBLIC_ROUTES,
@@ -41,7 +42,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       isPublic &&
       !matchesRoute(location.pathname, PUBLIC_ROUTES_ALLOW_SIGNED_IN)
     ) {
-      throw redirect({ href: homeFor(me) });
+      // `to`, not `href`: an href redirect thrown from the root route on the
+      // first load changed the URL but left the page blank.
+      throw redirect({ to: homeFor(me), replace: true });
     }
     return { me };
   },
@@ -55,6 +58,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastContainer />
+      <LocaleSync />
       <AuthProvider>
         <ThemeProvider defaultTheme="system">
           <Layout>

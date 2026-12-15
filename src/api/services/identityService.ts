@@ -20,6 +20,7 @@ export type ApiErrorCode =
   | "membership_unusable"
   | "institute_suspended"
   | "role_disabled"
+  | "student_login_below_min_class"
   | "email_taken"
   | "seat_limit_reached"
   | "last_admin"

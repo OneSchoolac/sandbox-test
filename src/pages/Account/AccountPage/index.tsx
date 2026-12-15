@@ -10,6 +10,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { getRouteApi, useBlocker } from "@tanstack/react-router";
 import { AuthContext } from "@/context/AuthProvider";
 import { useContext, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import {
   RemovePhotoDialog,
@@ -18,6 +19,7 @@ import {
 import { ChangeEmailDialog } from "./components/ChangeEmailDialog";
 import { ForgotCurrentPasswordDialog } from "./components/ForgotCurrentPasswordDialog";
 import { NotificationsTab } from "./components/NotificationsTab";
+import { PreferencesTab } from "./components/PreferencesTab";
 import { ProfileCard } from "./components/ProfileCard";
 import { SecurityTab } from "./components/SecurityTab";
 import { confirmEmailChange } from "./store";
@@ -29,13 +31,13 @@ const route = getRouteApi("/account/");
 // for every role; Notifications is Owner-only. The tab lives in the URL (?tab=…).
 export default function AccountPage() {
   const { me } = useContext(AuthContext);
+  const { t } = useTranslation("account");
   const isOwner = me?.role === "owner";
   const tabs = accountTabs.filter(
-    (item) => item.value !== "notifications" || isOwner
+    (item) => item !== "notifications" || isOwner
   );
   const search = route.useSearch();
-  const tab =
-    tabs.find((item) => item.value === search.tab)?.value ?? "profile";
+  const tab = tabs.find((item) => item === search.tab) ?? "profile";
   const { email_confirmed } = search;
   const navigate = route.useNavigate();
 
@@ -66,10 +68,10 @@ export default function AccountPage() {
   useEffect(() => {
     if (!email_confirmed) return;
     void confirmEmailChange().then(() =>
-      toast.success("Sign-in email updated")
+      toast.success(t("emailUpdated"))
     );
     navigate({ search: tab === "profile" ? {} : { tab }, replace: true });
-  }, [email_confirmed, navigate, tab]);
+  }, [email_confirmed, navigate, tab, t]);
 
   const discardOpen = blocker.status === "blocked" || !!pendingTab;
   const keepEditing = () => {
@@ -86,12 +88,8 @@ export default function AccountPage() {
   return (
     <Page>
       <PageHeader
-        title="Account"
-        description={
-          isOwner
-            ? "Your owner profile, sign-in security and the alerts OneSchool sends you."
-            : "Your profile and sign-in security."
-        }
+        title={t("title")}
+        description={isOwner ? t("descriptionOwner") : t("description")}
       />
 
       <Tabs
@@ -106,11 +104,11 @@ export default function AccountPage() {
         <TabsList className="h-auto w-full flex-row items-stretch gap-1 overflow-x-auto bg-transparent p-0 lg:w-60 lg:flex-col">
           {tabs.map((item) => (
             <TabsTrigger
-              key={item.value}
-              value={item.value}
+              key={item}
+              value={item}
               className="text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-card dark:data-[state=active]:bg-card data-[state=active]:border-border h-10 flex-none justify-start px-3 data-[state=active]:font-semibold data-[state=active]:shadow-xs"
             >
-              {item.label}
+              {t(`tabs.${item}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -120,6 +118,9 @@ export default function AccountPage() {
             onChangeEmail={() => openDialog("changeEmail")}
             onDirtyChange={setDirty}
           />
+        </TabsContent>
+        <TabsContent value="preferences" className="min-w-0 flex-1">
+          <PreferencesTab />
         </TabsContent>
         <TabsContent value="security" className="min-w-0 flex-1">
           <SecurityTab openDialog={openDialog} />
@@ -150,15 +151,15 @@ export default function AccountPage() {
         size="sm"
         icon={IconAlertTriangle}
         iconTone="warning"
-        title="Discard your changes?"
-        description="Your profile edits aren't saved yet."
+        title={t("discardTitle")}
+        description={t("discardHint")}
         footer={
           <>
             <Button variant="outline" size="lg" onClick={keepEditing}>
-              Keep editing
+              {t("actions.keepEditing", { ns: "common" })}
             </Button>
             <Button variant="destructive" size="lg" onClick={discard}>
-              Discard changes
+              {t("actions.discard", { ns: "common" })}
             </Button>
           </>
         }

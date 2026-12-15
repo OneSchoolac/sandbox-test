@@ -16,14 +16,14 @@ import { SelectValue } from "@/components/common/Select/SelectValue";
 import { Skeleton } from "@/components/common/skeleton";
 import { CLASS_FIELD_KEY, type Answers } from "@/components/FormEngine/answers";
 import { FormRenderer } from "@/components/FormEngine/FormRenderer";
-import { suggestLocale, useLocale } from "@/hooks/useLocale";
+import { suggestLocale, useAppLocale } from "@/i18n/locale";
+import { fill, useStrings } from "@/i18n/strings";
 import { formatTaka } from "@/utils/currency";
 import { IconCalendarDue, IconCash, IconSearch } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDhaka } from "@/utils/dhakaTime";
-import { applyCopy, readmissionCopy } from "../shared/copy";
 import { Notice } from "../shared/Notice";
 import { InstituteHeader } from "../shared/InstituteHeader";
 import { SubjectChoicesFields } from "../shared/SubjectChoicesFields";
@@ -44,8 +44,8 @@ const route = getRouteApi("/apply/$slug/");
  */
 export default function ApplyPage() {
   const { slug } = route.useParams();
-  const locale = useLocale();
-  const copy = applyCopy[locale];
+  const copy = useStrings("admission", "apply");
+  const readmission = useStrings("admission", "readmission");
   const [className, setClassName] = useState("");
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -152,7 +152,7 @@ export default function ApplyPage() {
           params={{ slug }}
           className="text-ring flex items-center gap-1.5 self-center text-sm font-semibold hover:underline"
         >
-          {readmissionCopy[locale].link}
+          {readmission.link}
         </Link>
       )}
       <Link
@@ -180,8 +180,8 @@ function ApplicationForm({
   className,
   onSubmitted,
 }: ApplicationFormProps) {
-  const locale = useLocale();
-  const copy = applyCopy[locale];
+  const locale = useAppLocale();
+  const copy = useStrings("admission", "apply");
   // One key per filled-in form: pressing Submit again after a network error
   // can't create a second application.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -334,13 +334,13 @@ function ApplicationForm({
           {closesAt && (
             <li className="flex items-center gap-2">
               <IconCalendarDue className="size-4 shrink-0" />
-              {copy.lastDate(formatDhaka(closesAt))}
+              {fill(copy.lastDate, { date: formatDhaka(closesAt) })}
             </li>
           )}
           {fee ? (
             <li className="flex items-center gap-2">
               <IconCash className="size-4 shrink-0" />
-              {copy.fee(formatTaka(fee))}
+              {fill(copy.fee, { amount: formatTaka(fee) })}
             </li>
           ) : null}
         </ul>

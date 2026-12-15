@@ -1,3 +1,5 @@
+import i18n from "@/i18n";
+import { fill } from "@/i18n/strings";
 import type {
   ChoiceOption,
   ChoiceSlot,
@@ -87,8 +89,8 @@ export function forGroup(
 
 export type ChoiceCopy = {
   chooseGroup: string;
-  chooseN: (n: number) => string;
-  chooseAtLeast: (n: number) => string;
+  /** "Choose at least {{count}}." */
+  chooseAtLeast: string;
 };
 
 /** Field errors keyed like the server's (`subject_group`, `slot:<id>`). */
@@ -106,8 +108,11 @@ export function choiceProblems(
     if (n < slot.min_picks)
       out[`slot:${slot.id}`] =
         slot.min_picks === slot.max_picks
-          ? copy.chooseN(slot.min_picks)
-          : copy.chooseAtLeast(slot.min_picks);
+          ? i18n.t("apply.subjects.chooseN", {
+              ns: "admission",
+              count: slot.min_picks,
+            })
+          : fill(copy.chooseAtLeast, { count: slot.min_picks });
   }
   return out;
 }

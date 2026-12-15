@@ -14,6 +14,7 @@ import { AuthContext } from "@/context/AuthProvider";
 import { IconLogout, IconSelector, IconId, IconUserCircle } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useContext, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ConsoleConfig } from "./consoles/type";
 import { AccountAvatar } from "./membership/AccountAvatar";
 
@@ -23,6 +24,7 @@ export function NavUser({ user, institute, accountPath, profilePath }: NavUserPr
   const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+  const { t } = useTranslation();
 
   return <>
     <div className="border-t pt-3">
@@ -33,17 +35,17 @@ export function NavUser({ user, institute, accountPath, profilePath }: NavUserPr
           <IconSelector className="text-muted-foreground size-4 shrink-0" />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
-          {profilePath && <DropdownMenuItem onSelect={() => navigate({ to: profilePath })}><IconId />My profile</DropdownMenuItem>}
-          {accountPath && <DropdownMenuItem onSelect={() => navigate({ to: accountPath })}><IconUserCircle />Account</DropdownMenuItem>}
+          {profilePath && <DropdownMenuItem onSelect={() => navigate({ to: profilePath })}><IconId />{t("account.myProfile")}</DropdownMenuItem>}
+          {accountPath && <DropdownMenuItem onSelect={() => navigate({ to: accountPath })}><IconUserCircle />{t("account.account")}</DropdownMenuItem>}
           {(profilePath || accountPath) && <DropdownMenuSeparator />}
-          <DropdownMenuItem onSelect={() => setConfirmingSignOut(true)}><IconLogout />Sign out</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setConfirmingSignOut(true)}><IconLogout />{t("account.signOut")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
     <Dialog open={confirmingSignOut} onOpenChange={setConfirmingSignOut}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Sign out?</DialogTitle><DialogDescription>You’ll need to sign in again to access OneSchool.</DialogDescription></DialogHeader>
-        <DialogFooter><Button variant="outline" onClick={() => setConfirmingSignOut(false)}>Cancel</Button><Button onClick={() => { setConfirmingSignOut(false); void logout(); }}>Sign out</Button></DialogFooter>
+        <DialogHeader><DialogTitle>{t("account.signOutTitle")}</DialogTitle><DialogDescription>{t("account.signOutHint")}</DialogDescription></DialogHeader>
+        <DialogFooter><Button variant="outline" onClick={() => setConfirmingSignOut(false)}>{t("actions.cancel")}</Button><Button onClick={() => { setConfirmingSignOut(false); void logout(); }}>{t("account.signOut")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </>;

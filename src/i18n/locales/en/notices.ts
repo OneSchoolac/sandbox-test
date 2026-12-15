@@ -1,0 +1,46 @@
+// Notices (namespace `notices`): readers and the admin who publishes.
+const notices = {
+  title: "Notices",
+  descManage: "School announcements for students, families and staff.",
+  descRead: "Current announcements from your school.",
+  create: "Create notice",
+  loadLabel: "notices",
+  posted: "Posted {{date}}",
+  until: "Until {{date}}",
+  expires: "expires {{date}}",
+  editDraft: "Edit draft",
+  publishNow: "Publish now",
+  archive: "Archive",
+  published: "Notice published",
+  archived: "Notice archived",
+  emptyManage: "No notices to show.",
+  emptyRead: "No current notices from your school.",
+  previous: "Previous",
+  next: "Next",
+  page: "Page {{page}}",
+  draftSaved: "Draft saved",
+  saveDraft: "Save draft",
+  fields: {
+    title: "Title",
+    titleBn: "Title in Bangla (optional)",
+    titleBnHint: "Shown to people who use OneSchool in Bangla.",
+    message: "Message",
+    audience: "Audience",
+    expiry: "Expiry (optional)",
+  },
+  audiences: {
+    all: "Everyone",
+    students: "Students",
+    guardians: "Guardians",
+    teachers: "Teachers",
+    staff: "Staff",
+  },
+  statuses: {
+    draft: "Draft",
+    scheduled: "Scheduled",
+    published: "Published",
+    archived: "Archived",
+  },
+};
+
+export default notices;

@@ -9,6 +9,7 @@ import { AuthContext } from "@/context/AuthProvider";
 import { IconCheck, IconLogout, IconSelector } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { AccountAvatar } from "./AccountAvatar";
 import { roleMeta } from "./data";
@@ -22,6 +23,7 @@ import type { Membership } from "./type";
  */
 export function InstituteSwitcher() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { logout, switchTo } = useContext(AuthContext);
   const memberships = useMemberships();
   const active = useActiveMembership();
@@ -39,10 +41,13 @@ export function InstituteSwitcher() {
       await switchTo(target.id);
       navigate({ to: "/" });
       toast.success(
-        `Now in ${target.institute.name} as ${roleMeta[target.role].label.toLowerCase()}.`
+        t("account.nowIn", {
+          institute: target.institute.name,
+          role: t(`roles.${target.role}`).toLowerCase(),
+        })
       );
     } catch {
-      toast.error(`Couldn't open ${target.institute.name}. Try again.`);
+      toast.error(t("account.couldNotOpen", { institute: target.institute.name }));
     }
   };
 
@@ -59,7 +64,7 @@ export function InstituteSwitcher() {
               {active.institute.shortName}
             </span>
             <span className="text-muted-foreground text-xs font-normal">
-              {roleMeta[active.role].label}
+              {t(`roles.${active.role}`)}
             </span>
           </span>
           <IconSelector className="text-muted-foreground hidden md:block" />
@@ -67,8 +72,11 @@ export function InstituteSwitcher() {
             <span className="bg-ring ring-background absolute top-0 left-7 size-2.5 rounded-full ring-2" />
           )}
           <span className="sr-only">
-            {`Account and institutes. Current: ${active.institute.name}, ${roleMeta[active.role].label}.`}
-            {waitingElsewhere && " New activity in another institute."}
+            {t("account.menuLabel", {
+              institute: active.institute.name,
+              role: t(`roles.${active.role}`),
+            })}
+            {waitingElsewhere && ` ${t("account.activityElsewhere")}`}
           </span>
         </Button>
       </DropdownMenuTrigger>
@@ -93,7 +101,7 @@ export function InstituteSwitcher() {
 
         <div className="p-1.5">
           <DropdownMenuLabel className="text-muted-foreground flex items-center justify-between px-2.5 text-xs font-semibold tracking-wide uppercase">
-            Switch institute
+            {t("account.switchInstitute")}
             <span className="font-medium normal-case">
               {memberships.length}
             </span>
@@ -124,7 +132,7 @@ export function InstituteSwitcher() {
                     <role.icon className="size-3.5 shrink-0" />
                     <span className="truncate">
                       {membership.unusableReason ??
-                        [role.label, membership.scope]
+                        [t(`roles.${membership.role}`), membership.scope]
                           .filter(Boolean)
                           .join(" · ")}
                     </span>
@@ -136,7 +144,7 @@ export function InstituteSwitcher() {
                   membership.unread > 0 && (
                     <span className="bg-destructive min-w-5 rounded-full px-1.5 text-center text-[0.6875rem] leading-5 font-semibold text-white tabular-nums">
                       {membership.unread}
-                      <span className="sr-only"> new</span>
+                      <span className="sr-only"> {t("account.newCount")}</span>
                     </span>
                   )
                 )}
@@ -146,14 +154,13 @@ export function InstituteSwitcher() {
         </div>
 
         <p className="text-muted-foreground bg-muted/40 border-t px-4 py-3 text-xs leading-normal">
-          Another school added you? Open its invite email and sign in with this
-          account. It shows up here.
+          {t("account.inviteHint")}
         </p>
 
         <div className="border-t p-1.5">
           <DropdownMenuItem onSelect={logout} className="px-2.5">
             <IconLogout />
-            Sign out
+            {t("account.signOut")}
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

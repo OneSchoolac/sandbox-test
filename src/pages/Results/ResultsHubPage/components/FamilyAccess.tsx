@@ -58,9 +58,9 @@ export function FamilyAccess() {
               How students and guardians see published results.
             </SheetDescription>
           </SheetHeader>
-          <div className="grid gap-6 p-6 text-sm">
+          <div className="grid grid-cols-1 gap-6 p-6 text-sm">
             {link && (
-              <section className="grid gap-2">
+              <section className="grid min-w-0 grid-cols-1 gap-2">
                 <h3 className="font-semibold">Public result page</h3>
                 <p className="text-muted-foreground">
                   Anyone with a student&apos;s ID or roll and the phone or email

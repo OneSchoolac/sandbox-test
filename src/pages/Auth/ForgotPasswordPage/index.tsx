@@ -3,11 +3,10 @@ import {
   isApiError,
   verifyResetCode,
 } from "@/api/services/identityService";
-import { useCopy } from "@/hooks/useLocale";
+import { useStrings } from "@/i18n/strings";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { VerifyStep } from "../components/VerifyStep";
-import { forgotCopy } from "./copy";
 import { DoneStep } from "./DoneStep";
 import { IdentifierStep } from "./IdentifierStep";
 import { NewPasswordStep } from "./NewPasswordStep";
@@ -25,7 +24,7 @@ type Step =
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const search = route.useSearch();
-  const copy = useCopy(forgotCopy);
+  const copy = useStrings("auth", "forgot");
   const [step, setStep] = useState<Step>({ name: "identifier" });
   const [typed, setTyped] = useState(search.email ?? "");
   const [identifier, setIdentifier] = useState("");

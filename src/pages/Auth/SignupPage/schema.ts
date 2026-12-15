@@ -1,6 +1,8 @@
 import { strongPasswordRules, toBdMobile } from "@/lib/password";
 import { z } from "zod";
-import type { SignupCopy } from "./copy";
+import type authEn from "@/i18n/locales/en/auth";
+
+type SignupCopy = typeof authEn.signup;
 
 export const signupSchema = (copy: SignupCopy) =>
   z.object({
@@ -23,7 +25,7 @@ export const signupSchema = (copy: SignupCopy) =>
       .string()
       .refine(
         (value) => strongPasswordRules.every((rule) => rule.test(value)),
-        "Meet all three rules below"
+        "password.meetRules"
       ),
     terms: z.boolean().refine((value) => value, copy.termsRequired),
   });

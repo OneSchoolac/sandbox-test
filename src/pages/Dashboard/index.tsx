@@ -8,6 +8,7 @@ import { ActivityCard } from "./ActivityCard";
 import { AttentionCard } from "./AttentionCard";
 import { KpiRow } from "./KpiRow";
 import { ResultCard } from "./ResultCard";
+import FamilyHomePage from "@/pages/Family/FamilyHomePage";
 import { TeacherHome } from "./TeacherHome";
 import { UpcomingCard } from "./UpcomingCard";
 
@@ -25,6 +26,8 @@ export default function DashboardPage() {
   const firstName = me?.user.name.trim().split(/\s+/)[0] || "there";
   const instituteName = me?.institute?.name || "your school";
   // The cards below read admin-only data; a teacher gets their own home.
+  // Families get their own home (family-dashboard spec), never this layout.
+  if (me?.role === "guardian" || me?.role === "student") return <FamilyHomePage />;
   if (me?.role === "teacher") return <TeacherHome greeting={`${greeting(now)}, ${firstName}`} />;
 
   return (

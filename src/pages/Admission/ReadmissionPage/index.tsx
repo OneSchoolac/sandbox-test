@@ -16,7 +16,8 @@ import { CLASS_FIELD_KEY, type Answers } from "@/components/FormEngine/answers";
 import { FormRenderer } from "@/components/FormEngine/FormRenderer";
 import { toAsciiDigits } from "@/components/FormEngine/utils";
 import { InitialsAvatar } from "@/components/InitialsAvatar";
-import { useLocale } from "@/hooks/useLocale";
+import { useAppLocale } from "@/i18n/locale";
+import { fill, useStrings } from "@/i18n/strings";
 import { initialsOf, toneFor } from "@/lib/identity";
 import { toneTextClass } from "@/lib/tones";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { withoutClassQuestion } from "../ApplyPage/utils";
-import { readmissionCopy } from "../shared/copy";
 import { InstituteHeader } from "../shared/InstituteHeader";
 import { Notice } from "../shared/Notice";
 
@@ -45,8 +45,8 @@ const localMobile = (value: string) =>
  */
 export default function ReadmissionPage() {
   const { slug } = route.useParams();
-  const locale = useLocale();
-  const copy = readmissionCopy[locale];
+  const locale = useAppLocale();
+  const copy = useStrings("admission", "readmission");
   const [studentId, setStudentId] = useState("");
   const [mobile, setMobile] = useState("");
   const [touched, setTouched] = useState(false);
@@ -69,7 +69,7 @@ export default function ReadmissionPage() {
     failure?.status === 409 && failure.error in copy.waiting
       ? locale === "en" && typeof failure.details.message === "string"
         ? failure.details.message
-        : copy.waiting[failure.error]
+        : copy.waiting[failure.error as keyof typeof copy.waiting]
       : null;
   const message =
     failure && !waiting
@@ -194,7 +194,9 @@ export default function ReadmissionPage() {
               <p className="text-muted-foreground max-w-md text-sm">
                 {result
                   ? copy.doneHint
-                  : copy.already(found.application?.application_number ?? "")}
+                  : fill(copy.already, {
+                      number: found.application?.application_number ?? "",
+                    })}
               </p>
             </div>
           ) : found.forms.length === 0 ? (
@@ -230,7 +232,7 @@ export default function ReadmissionPage() {
 }
 
 function StudentCard({ found }: { found: ReadmissionLookup }) {
-  const copy = readmissionCopy[useLocale()];
+  const copy = useStrings("admission", "readmission");
   const { student } = found;
   return (
     <div className="bg-card flex items-center gap-4 rounded-xl border p-5">
@@ -251,11 +253,14 @@ function StudentCard({ found }: { found: ReadmissionLookup }) {
         <p className="text-lg font-semibold">{student.name}</p>
         <p className="text-muted-foreground text-sm">
           {student.admission_number} ·{" "}
-          {copy.current(found.current.placement, found.current.year)}
+          {fill(copy.current, {
+            placement: found.current.placement,
+            year: found.current.year,
+          })}
           {found.decision && ` · ${copy.decision[found.decision] ?? ""}`}
         </p>
         <p className="text-ring text-sm font-semibold">
-          {copy.next(found.next_class.name)}
+          {fill(copy.next, { className: found.next_class.name })}
         </p>
       </div>
     </div>
@@ -269,7 +274,7 @@ function SiblingList({
   siblings: ReadmissionSibling[];
   onReadmit: (admissionNumber: string) => void;
 }) {
-  const copy = readmissionCopy[useLocale()];
+  const copy = useStrings("admission", "readmission");
   return (
     <section className="bg-card grid gap-3 rounded-xl border p-5">
       <div>
@@ -354,8 +359,8 @@ function ReadmissionForm({
   carried,
   onSubmitted,
 }: FormProps) {
-  const locale = useLocale();
-  const copy = readmissionCopy[locale];
+  const locale = useAppLocale();
+  const copy = useStrings("admission", "readmission");
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);

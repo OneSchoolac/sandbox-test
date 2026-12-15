@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/storage";
 import type { DateSettings } from "@/lib/dates";
 // Mirrors the backend `Role` and `Permission` enums
 // (oneschool-dashboard-backend/src/application/auth/permissions.py).
@@ -93,6 +94,19 @@ export type Me = {
     sign_in_code: boolean;
   };
   role: Role;
+  /** The language the person chose; null = never chose (i18n spec). */
+  locale: Locale | null;
+  /** What applies now: user choice → school default → role fallback. */
+  effective_locale: Locale;
+  /** Effective institute settings for the active membership (#36). */
+  settings?: {
+    locale: Locale;
+    document_locale: "en" | "bn" | "both";
+    /** Resolved from the school's mode and the user's choice (#37). */
+    playful_effects: { enabled: boolean; can_toggle: boolean; preference: boolean | null };
+    guardian_milestones: boolean;
+    refresh_seconds: number;
+  };
   institute: {
     id: string;
     slug: string;

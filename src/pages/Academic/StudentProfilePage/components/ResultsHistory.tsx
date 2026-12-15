@@ -9,6 +9,8 @@ import { IconChevronDown, IconFileText, IconLayoutGrid, IconList, IconTrendingDo
 import { useMemo, useState } from "react";
 import { formatDate } from "../../shared/utils";
 import { examTypeLabel, num, overviewOf, type ExamResult } from "./resultHistory";
+import { useSectionContext } from "./sectionContext";
+import { SectionContextLine, SubjectResultTable } from "./SubjectResultTable";
 
 type ResultsQuery = {
   isPending: boolean;
@@ -28,38 +30,14 @@ const outcomeBadge = (exam: ExamResult) =>
 
 const published = (exam: ExamResult) => (exam.publishedAt ? `Published ${formatDate(exam.publishedAt.slice(0, 10))}` : "Published");
 
-function SubjectTable({ rows }: { rows: ApiResultRow[] }) {
-  return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="text-muted-foreground border-b text-left text-xs font-semibold tracking-wide uppercase">
-          <th className="pb-2 font-semibold">Subject</th>
-          <th className="pb-2 text-right font-semibold">Marks</th>
-          <th className="pb-2 text-right font-semibold">Grade</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y">
-        {rows.map((row) => (
-          <tr key={row.subject_id}>
-            <td className="py-2"><span className="text-muted-foreground mr-2 font-mono text-xs">{row.subject_code}</span>{row.subject_name}</td>
-            <td className={cn("py-2 text-right tabular-nums", row.outcome === "fail" && "text-destructive font-semibold")}>
-              {row.entry_status === "absent" ? "Absent" : row.entry_status === "exempt" ? "Exempt" : `${num(row.marks_obtained)}/${num(row.full_marks)}`}
-            </td>
-            <td className="py-2 text-right">{row.grade ?? "—"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 function ExamCard({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: string) => void }) {
+  const context = useSectionContext(exam.rows[0]?.class_section_id);
   return (
     <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate font-semibold">{exam.name}</h3>
-          <p className="text-muted-foreground text-xs">{[exam.type && examTypeLabel[exam.type], exam.section, published(exam)].filter(Boolean).join(" · ")}</p>
+          <p className="text-muted-foreground text-xs">{[exam.type && examTypeLabel[exam.type], published(exam)].filter(Boolean).join(" · ")}</p>
         </div>
         <p className="text-2xl font-bold tabular-nums">{exam.percent === null ? "—" : `${num(exam.percent)}%`}</p>
       </div>
@@ -68,17 +46,19 @@ function ExamCard({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: string)
         {outcomeBadge(exam)}
         <Button variant="outline" size="sm" className="ml-auto" onClick={() => onOpen(exam.id)}><IconFileText />Marksheet</Button>
       </div>
-      <SubjectTable rows={exam.rows} />
+      <SectionContextLine context={context} examId={exam.id} />
+      <SubjectResultTable rows={exam.rows} context={context} />
     </article>
   );
 }
 
 function ExamListRow({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: string) => void }) {
   const [open, setOpen] = useState(false);
+  const context = useSectionContext(exam.rows[0]?.class_section_id);
   return (
     <>
       <tr className="border-t">
-        <td className="px-4 py-3"><p className="font-medium">{exam.name}</p><p className="text-muted-foreground text-xs">{[exam.type && examTypeLabel[exam.type], exam.section].filter(Boolean).join(" · ")}</p></td>
+        <td className="px-4 py-3"><p className="font-medium">{exam.name}</p><p className="text-muted-foreground text-xs">{[exam.type && examTypeLabel[exam.type], context.label ?? exam.section, context.year].filter(Boolean).join(" · ")}</p></td>
         <td className="text-muted-foreground px-4 py-3">{exam.publishedAt ? formatDate(exam.publishedAt.slice(0, 10)) : "—"}</td>
         <td className="px-4 py-3 text-right tabular-nums">{num(exam.obtained)}/{num(exam.full)}</td>
         <td className="px-4 py-3 text-right font-semibold tabular-nums">{exam.percent === null ? "—" : `${num(exam.percent)}%`}</td>
@@ -92,7 +72,7 @@ function ExamListRow({ exam, onOpen }: { exam: ExamResult; onOpen: (examId: stri
           </Button>
         </td>
       </tr>
-      {open && <tr><td colSpan={7} className="bg-muted/30 px-4 py-3"><SubjectTable rows={exam.rows} /></td></tr>}
+      {open && <tr><td colSpan={7} className="bg-muted/30 px-4 py-3"><div className="grid gap-3"><SectionContextLine context={context} examId={exam.id} /><SubjectResultTable rows={exam.rows} context={context} /></div></td></tr>}
     </>
   );
 }

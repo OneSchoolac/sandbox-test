@@ -7,6 +7,8 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { useMemo } from "react";
 import { initialNotifications, type ProfileValues } from "./data";
 import type { NotificationPref, Session } from "./type";
+import i18n from "@/i18n";
+import { dateLocale, localizedDigits } from "@/i18n/format";
 
 // The Account page's data, from /me/* and /auth/sessions (docs/auth/05 §Self).
 // Same function names as the former in-memory store, so the tabs are unchanged.
@@ -51,8 +53,13 @@ const eventKey = (id: string) => id.replace(/-/g, "_");
 function lastActive(iso: string) {
   const ms = Date.now() - new Date(iso).getTime();
   return ms < 2 * 60_000
-    ? "Active now"
-    : formatDistanceToNowStrict(new Date(iso), { addSuffix: true });
+    ? i18n.t("security.activeNow", { ns: "account" })
+    : localizedDigits(
+        formatDistanceToNowStrict(new Date(iso), {
+          addSuffix: true,
+          locale: dateLocale(),
+        })
+      );
 }
 
 const toSession = (s: api.MySession): Session => ({
@@ -60,7 +67,9 @@ const toSession = (s: api.MySession): Session => ({
   ...describeDevice(s.user_agent),
   location: "",
   ip: s.ip ?? undefined,
-  lastActive: s.current ? "Active now" : lastActive(s.last_seen_at),
+  lastActive: s.current
+    ? i18n.t("security.activeNow", { ns: "account" })
+    : lastActive(s.last_seen_at),
   current: s.current,
 });
 

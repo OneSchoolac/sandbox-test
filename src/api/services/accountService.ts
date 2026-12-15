@@ -1,3 +1,4 @@
+import type { Me } from "@/types/auth";
 // The signed-in person's own account: /me/* and /auth/sessions* (docs/auth/05).
 import { apiClient } from "../clients/apiClient";
 import { call } from "./identityService";
@@ -95,3 +96,13 @@ export const revokeSession = (id: string) =>
 
 export const revokeOtherSessions = () =>
   call<void>(apiClient.post("/auth/sessions/revoke-others"));
+
+export type PreferencesPatch = {
+  locale?: "en" | "bn" | null;
+  /** null = follow the school's playful-effects mode. */
+  playful_effects?: boolean | null;
+};
+
+/** PATCH /me/preferences — returns the fresh `me` payload. */
+export const updatePreferences = (body: PreferencesPatch) =>
+  call<Me>(apiClient.patch("/me/preferences", body));

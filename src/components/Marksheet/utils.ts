@@ -5,11 +5,18 @@ import type {
   Tabulation,
   TabulationRow,
 } from "@/api/services/assessmentsService";
-import type { PublishedMarksheet } from "@/api/services/resultsService";
+import type {
+  DocumentLocale,
+  PublishedMarksheet,
+} from "@/api/services/resultsService";
+
+export type { DocumentLocale };
 
 export type MarksheetSubject = {
   code: string;
   name: string;
+  /** Bangla name, when the school has one (documents in bn / both). */
+  nameBn?: string | null;
   fullMarks: number;
   obtained: number | null;
   /** Only for a single paper with parts (written / MCQ / practical). */
@@ -22,6 +29,7 @@ export type MarksheetSubject = {
   isFourth: boolean;
   /** Descriptive (pre-primary) classes: a rating instead of marks. */
   rating?: string | null;
+  ratingBn?: string | null;
 };
 
 /** What the shared marksheet shows; each source (tabulation, public check, portal) maps into it. */
@@ -30,8 +38,10 @@ export type MarksheetData = {
   exam: string;
   student: {
     name: string;
+    nameBn?: string | null;
     admissionNumber: string | null;
     className: string;
+    classNameBn?: string | null;
     sectionName: string;
     rollNumber: number | null;
   };
@@ -47,6 +57,8 @@ export type MarksheetData = {
   /** Left out when the school hides positions from families. */
   positions?: { section: number | null; class: number | null };
   correctedAt?: string | null;
+  /** The school's document language, when the source says (published sheets). */
+  documentLocale?: DocumentLocale;
 };
 
 /** "Annual Examination 2026", not "Annual Examination 2026 · 2026". */
@@ -122,7 +134,7 @@ const num = (value: number | string | null | undefined) =>
 /** A published marksheet (public check, portal, admin profile) as a marksheet. */
 export function marksheetFromPublished(
   sheet: PublishedMarksheet,
-  options: { school?: string; bangla?: boolean } = {}
+  options: { school?: string } = {}
 ): MarksheetData {
   const papers = new Map(
     sheet.subjects.map((paper) => [paper.subject_code, paper])
@@ -136,6 +148,7 @@ export function marksheetFromPublished(
           return {
             code: subject.code,
             name: subject.name,
+            nameBn: papers.get(subject.code)?.subject_name_bn ?? null,
             fullMarks: Number(subject.full_marks),
             obtained: num(subject.marks_obtained),
             parts: hasParts(paper?.parts) ? paper!.parts : null,
@@ -150,6 +163,7 @@ export function marksheetFromPublished(
       : sheet.subjects.map((paper) => ({
           code: paper.subject_code,
           name: paper.subject_name,
+          nameBn: paper.subject_name_bn ?? null,
           fullMarks: Number(paper.full_marks ?? 0),
           obtained: num(paper.marks_obtained),
           parts: hasParts(paper.parts) ? paper.parts : null,
@@ -159,10 +173,8 @@ export function marksheetFromPublished(
           gradePoint: num(paper.grade_point),
           inGpa: paper.in_gpa ?? true,
           isFourth: paper.is_fourth ?? false,
-          rating: paper.rating
-            ? ((options.bangla ? paper.rating_label_bn : paper.rating_label) ??
-              null)
-            : null,
+          rating: paper.rating ? (paper.rating_label ?? null) : null,
+          ratingBn: paper.rating ? (paper.rating_label_bn ?? null) : null,
         }));
   const total = Number(sheet.summary.total_obtained);
   const full = Number(sheet.summary.total_full);
@@ -172,8 +184,10 @@ export function marksheetFromPublished(
     exam: examLabel(sheet.exam.name, sheet.exam.academic_year_name),
     student: {
       name: sheet.student.name,
+      nameBn: sheet.student.name_bn ?? null,
       admissionNumber: sheet.student.admission_number,
       className: sheet.student.class_level_name ?? "",
+      classNameBn: sheet.student.class_level_name_bn ?? null,
       sectionName: sheet.student.class_section_name ?? "",
       rollNumber: sheet.student.roll_number,
     },
@@ -188,6 +202,7 @@ export function marksheetFromPublished(
     subjects,
     positions: sheet.positions ?? undefined,
     correctedAt: sheet.corrected_at,
+    documentLocale: sheet.document_locale,
   };
 }
 

@@ -4,10 +4,11 @@ import {
   type Channel,
   type CodeRequired,
 } from "@/api/services/identityService";
-import { useLocale } from "@/hooks/useLocale";
 import { useState } from "react";
 import { authErrorText } from "../errors";
-import type { LoginCopy } from "../LoginPage/copy";
+import type authEn from "@/i18n/locales/en/auth";
+
+type LoginCopy = typeof authEn.login;
 import { VerifyStep } from "./VerifyStep";
 
 type SignInCodeStepProps = {
@@ -26,20 +27,19 @@ export function SignInCodeStep({
   onSubmit,
   onBack,
 }: SignInCodeStepProps) {
-  const locale = useLocale();
   const [challenge, setChallenge] = useState(initial);
 
   const errorText = (err: unknown) => {
-    if (!isApiError(err)) return authErrorText("network", locale);
+    if (!isApiError(err)) return authErrorText("network");
     // These end the challenge: back to the password form with the reason.
     if (err.error === "challenge_expired" || err.error === "account_locked") {
       onBack(
-        authErrorText(err.error, locale, {
+        authErrorText(err.error, {
           n: Math.ceil((err.retryAfter ?? 0) / 60),
         })
       );
     }
-    return authErrorText(err.error, locale);
+    return authErrorText(err.error);
   };
 
   const resend = async (channel: Channel) => {

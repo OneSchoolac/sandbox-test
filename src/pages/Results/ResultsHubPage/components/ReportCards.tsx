@@ -5,7 +5,9 @@ import type {
 import Button from "@/components/common/Button";
 import { DialogShell } from "@/components/DialogShell";
 import { Marksheet } from "@/components/Marksheet";
+import { useDocumentLocale } from "@/components/Marksheet/useDocumentLocale";
 import { marksheetFromTabulation } from "@/components/Marksheet/utils";
+import { useAppLocale } from "@/i18n/locale";
 import { IconPrinter } from "@tabler/icons-react";
 
 type Context = { exam: string; className: string; school?: string };
@@ -23,12 +25,14 @@ export function ReportCardsPrint({
   rows: TabulationRow[];
   context: Context;
 }) {
+  const documentLocale = useDocumentLocale();
   return (
     <div data-print-root data-print-portrait className="hidden print:block">
       {rows.map((row) => (
         <Marksheet
           key={row.student_id}
           data={marksheetFromTabulation(row, sheet, context)}
+          locale={documentLocale}
           signatures
           className="break-after-page p-2"
         />
@@ -50,6 +54,8 @@ export function ReportCardDialog({
   onClose: () => void;
 }) {
   const data = marksheetFromTabulation(row, sheet, context);
+  const locale = useAppLocale();
+  const documentLocale = useDocumentLocale();
   return (
     <DialogShell
       open
@@ -69,9 +75,14 @@ export function ReportCardDialog({
         </>
       }
     >
-      <Marksheet data={data} />
+      <Marksheet data={data} locale={locale} />
       <div data-print-root data-print-portrait className="hidden print:block">
-        <Marksheet data={data} signatures className="p-2" />
+        <Marksheet
+          data={data}
+          locale={documentLocale}
+          signatures
+          className="p-2"
+        />
       </div>
     </DialogShell>
   );

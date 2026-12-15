@@ -4,6 +4,7 @@ import SidebarContent from "@/components/common/Sidebar/SidebarContent";
 import SidebarFooter from "@/components/common/Sidebar/SidebarFooter";
 import SidebarHeader from "@/components/common/Sidebar/SidebarHeader";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 import { toneDotClass } from "@/lib/tones";
 import type { ConsoleConfig } from "./consoles/type";
 import { NavGroups } from "./NavGroups";
@@ -15,6 +16,9 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 
 export function AppSidebar({ config, ...props }: AppSidebarProps) {
   const { footerCard } = config;
+  const { t } = useTranslation();
+  const subtitle =
+    config.role === "owner" ? t("consoles.owner") : config.subtitle;
 
   return (
     // Figma "Sidebar/Admin" (45:776): 16px padding, brand, grouped menu, plan card, user.
@@ -23,10 +27,12 @@ export function AppSidebar({ config, ...props }: AppSidebarProps) {
         <div className="flex items-center gap-2.5 px-2 py-1">
           <img src={logo} alt="" className="size-9 shrink-0" />
           <div className="min-w-0">
-            <p className="text-lg leading-snug font-extrabold">OneSchool</p>
-            {config.subtitle && (
+            <p className="text-lg leading-snug font-extrabold">
+              {t("appName")}
+            </p>
+            {subtitle && (
               <p className="text-muted-foreground truncate text-xs">
-                {config.subtitle}
+                {subtitle}
               </p>
             )}
           </div>

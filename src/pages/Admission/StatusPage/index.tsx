@@ -8,14 +8,13 @@ import Button from "@/components/common/Button";
 import { Input } from "@/components/common/Input";
 import { StatusBadge } from "@/components/StatusBadge";
 import { toAsciiDigits } from "@/components/FormEngine/utils";
-import { useLocale } from "@/hooks/useLocale";
+import { useStrings } from "@/i18n/strings";
 import type { Tone } from "@/lib/tones";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { formatDhaka } from "@/utils/dhakaTime";
-import { statusCopy } from "../shared/copy";
 import { InstituteHeader } from "../shared/InstituteHeader";
 import { Notice } from "../shared/Notice";
 
@@ -36,7 +35,7 @@ const statusTone: Record<string, Tone> = {
  */
 export default function StatusPage() {
   const { slug } = route.useParams();
-  const copy = statusCopy[useLocale()];
+  const copy = useStrings("admission", "status");
   const [number, setNumber] = useState("");
   const [mobile, setMobile] = useState("");
   const [touched, setTouched] = useState(false);
@@ -128,7 +127,7 @@ export default function StatusPage() {
 }
 
 function Result({ status }: { status: PublicStatus }) {
-  const copy = statusCopy[useLocale()];
+  const copy = useStrings("admission", "status");
   const rows: [string, string | null][] = [
     [copy.applicant, status.applicant_name],
     [copy.className, status.class_name],

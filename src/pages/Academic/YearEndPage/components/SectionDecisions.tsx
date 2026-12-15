@@ -27,7 +27,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useRollSort } from "@/hooks/useRollSort";
 import { ariaSort } from "@/lib/rollSort";
 import { useMemo, useState } from "react";
-import { decidedLabel, MOVES, OUTCOMES } from "../outcomes";
+import { formatDate } from "../../shared/utils";
+import { decidedLabel, MOVES, needsReason, OUTCOMES } from "../outcomes";
 
 type Props = { yearId: string; sectionId: string };
 
@@ -43,7 +44,21 @@ export function SectionDecisions({ yearId, sectionId }: Props) {
   );
 }
 
-type Decision = { outcome: YearEndOutcome; sectionId: string; roll: string };
+const FIELD_LABEL: Record<string, string> = {
+  note: "Reason",
+  outcome: "Decision",
+  class_section_id: "New class",
+  roll_number: "New roll",
+  group_name: "Group",
+  enrollment_id: "Student",
+};
+
+type Decision = {
+  outcome: YearEndOutcome;
+  sectionId: string;
+  roll: string;
+  note: string;
+};
 
 /** Empty section value: placed later, at re-admission. */
 const LATER = "__later";
@@ -60,6 +75,7 @@ function initial(rows: YearEndRow[]): Record<string, Decision> {
           roll: row.suggested!.roll_number
             ? String(row.suggested!.roll_number)
             : "",
+          note: "",
         },
       ])
   );
@@ -164,8 +180,30 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
       applyYearEnd({ yearId, items, idempotency_key: crypto.randomUUID() }),
     success: (result) =>
       `${result.applied} decision${result.applied === 1 ? "" : "s"} saved${result.undecided ? ` · ${result.undecided} still to decide this year` : ""}`,
-    onError: (err) => {
+    onError: (err, sent) => {
       const api = toApiError(err);
+      // Request-shape errors ("items.0.roll_number") → the student's row, in words.
+      if (api.error === "validation_failed" && api.fields) {
+        const byRow: Record<string, string[]> = {};
+        const other: string[] = [];
+        for (const [key, message] of Object.entries(api.fields)) {
+          const match = /^items\.(\d+)\.(\w+)$/.exec(key);
+          const item = match ? sent[Number(match[1])] : undefined;
+          const label = match ? (FIELD_LABEL[match[2]] ?? match[2]) : key;
+          if (item)
+            (byRow[item.enrollment_id] ??= []).push(`${label}: ${message}`);
+          else other.push(`${label}: ${message}`);
+        }
+        setErrors(byRow);
+        setGeneral(
+          other.length
+            ? other
+            : [
+                `${Object.keys(byRow).length} student${Object.keys(byRow).length === 1 ? "" : "s"} could not be saved. See the message under each name.`,
+              ]
+        );
+        return true;
+      }
       const raw = api.fields?.items;
       if (api.error !== "year_end_invalid" || !raw) return false;
       try {
@@ -198,6 +236,8 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
       return {
         enrollment_id: id,
         outcome: d.outcome,
+        // Only sent when written, so a blank reason never trips an older API.
+        ...(d.note.trim() ? { note: d.note.trim() } : {}),
         class_section_id:
           moves && d.sectionId && d.sectionId !== LATER ? d.sectionId : null,
         roll_number: moves && d.roll ? Number(d.roll) : null,
@@ -208,6 +248,12 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
       MOVES.includes(item.outcome) && !item.class_section_id && !readmission
   );
   const allSelected = open.length > 0 && selected.size === open.length;
+  const suggestedOf = (id: string) =>
+    data.items.find((row) => row.enrollment_id === id)?.suggested?.outcome;
+  const missingReason = items.filter(
+    (item) =>
+      needsReason(item.outcome, suggestedOf(item.enrollment_id)) && !item.note
+  ).length;
 
   return (
     <Card className="gap-0 overflow-hidden py-0 shadow-xs">
@@ -369,6 +415,18 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
                   {done ? (
                     <TableCell colSpan={3}>
                       <StatusBadge tone={done.tone}>{done.label}</StatusBadge>
+                      {row.decision && (
+                        <p className="text-muted-foreground mt-1 max-w-sm text-xs">
+                          {formatDate(row.decision.decided_at.slice(0, 10))}
+                          {row.decision.decided_by &&
+                            ` · ${row.decision.decided_by}`}
+                          {row.decision.note && (
+                            <span className="text-foreground block">
+                              {row.decision.note}
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </TableCell>
                   ) : d ? (
                     <>
@@ -395,6 +453,27 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
                             ))}
                           </SelectContent>
                         </Select>
+                        {needsReason(d.outcome, row.suggested?.outcome) && (
+                          <Input
+                            value={d.note}
+                            maxLength={500}
+                            onChange={(event) =>
+                              update(row.enrollment_id, {
+                                note: event.target.value,
+                              })
+                            }
+                            placeholder={
+                              d.outcome === "promote_conditional"
+                                ? "The condition (required)"
+                                : "Why, against the result (required)"
+                            }
+                            aria-label={`${d.outcome === "promote_conditional" ? "Condition" : "Reason"} for ${row.name}`}
+                            aria-invalid={
+                              selected.has(row.enrollment_id) && !d.note.trim()
+                            }
+                            className="mt-1.5 h-9 w-44"
+                          />
+                        )}
                       </TableCell>
                       <TableCell>
                         {moves ? (
@@ -466,9 +545,21 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
               Pick a new class for every promoted or kept-back student.
             </span>
           )}
+          {missingReason > 0 && (
+            <span className="text-muted-foreground text-sm">
+              {missingReason} decision
+              {missingReason === 1 ? " needs" : "s need"} a reason: a condition,
+              or why it goes against the result.
+            </span>
+          )}
           <Button
             size="lg"
-            disabled={!items.length || missingSection || apply.isPending}
+            disabled={
+              !items.length ||
+              missingSection ||
+              missingReason > 0 ||
+              apply.isPending
+            }
             onClick={() => {
               setErrors({});
               setGeneral([]);

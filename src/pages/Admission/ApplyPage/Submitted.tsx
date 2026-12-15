@@ -1,6 +1,6 @@
 import type { SubmitResult } from "@/api/services/admissionPublicService";
 import Button from "@/components/common/Button";
-import { useLocale } from "@/hooks/useLocale";
+import { useStrings } from "@/i18n/strings";
 import { toneTextClass } from "@/lib/tones";
 import {
   IconCheck,
@@ -11,7 +11,6 @@ import {
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { applyCopy } from "../shared/copy";
 
 type SubmittedProps = {
   slug: string;
@@ -98,7 +97,7 @@ export function Submitted({
   className,
   onAnother,
 }: SubmittedProps) {
-  const copy = applyCopy[useLocale()].done;
+  const copy = useStrings("admission", "apply").done;
 
   return (
     <div className="grid gap-4">

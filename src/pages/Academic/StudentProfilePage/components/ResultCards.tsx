@@ -7,6 +7,8 @@ import CardTitle from "@/components/common/Card/CardTitle";
 import { QueryState } from "@/components/QueryState";
 import { formatDate } from "../../shared/utils";
 import { sectionLabel } from "@/utils/sections";
+import { useSectionContext } from "./sectionContext";
+import { SectionContextLine, SubjectResultTable } from "./SubjectResultTable";
 
 type Exam = {
   id: string;
@@ -51,6 +53,7 @@ type ResultsQuery = {
 export function ResultsCard({ results }: { results: ResultsQuery }) {
   const exams = byExam(results.data?.items ?? []);
   const [latest, ...earlier] = exams;
+  const context = useSectionContext(latest?.rows[0]?.class_section_id);
 
   return (
     <Card className="gap-4 py-6 shadow-xs">
@@ -60,7 +63,13 @@ export function ResultsCard({ results }: { results: ResultsQuery }) {
         </CardTitle>
         <CardDescription>
           {latest
-            ? `Published ${latest.publishedAt ? formatDate(latest.publishedAt.slice(0, 10)) : ""} ${latest.section ? ` · ${latest.section}` : ""}`
+            ? [
+                context.label ?? latest.section,
+                latest.publishedAt &&
+                  `Published ${formatDate(latest.publishedAt.slice(0, 10))}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")
             : "Published exam marks show here."}
         </CardDescription>
       </CardHeader>
@@ -68,29 +77,10 @@ export function ResultsCard({ results }: { results: ResultsQuery }) {
         <QueryState query={results} label="results" loadingClassName="h-48">
           {latest ? (
             <div className="grid gap-6">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-muted-foreground border-b text-left text-xs font-semibold tracking-wide uppercase">
-                    <th className="pb-2 font-semibold">Subject</th>
-                    <th className="pb-2 text-right font-semibold">Marks</th>
-                    <th className="pb-2 text-right font-semibold">Grade</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {latest.rows.map((row) => (
-                    <tr key={row.subject_id}>
-                      <td className="py-2.5">
-                        <span className="text-muted-foreground mr-2 font-mono text-xs">{row.subject_code}</span>
-                        {row.subject_name}
-                      </td>
-                      <td className="py-2.5 text-right font-semibold tabular-nums">
-                        {row.marks_obtained ?? "—"}
-                      </td>
-                      <td className="py-2.5 text-right">{row.grade ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="grid gap-3">
+                <SectionContextLine context={context} examId={latest.id} />
+                <SubjectResultTable rows={latest.rows} context={context} />
+              </div>
               {earlier.length > 0 && (
                 <div className="grid gap-2">
                   <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">

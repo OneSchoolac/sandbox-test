@@ -1,12 +1,14 @@
 // PRD identity/05 §Tabs by role (Owner). "Password & security" and "Active
 // sessions" are one "Security" tab (P3).
+// Preferences (language, playful effects) is the i18n spec's Account switch.
 export const accountTabs = [
-  { value: "profile", label: "Profile" },
-  { value: "security", label: "Security" },
-  { value: "notifications", label: "Notifications" },
+  "profile",
+  "preferences",
+  "security",
+  "notifications",
 ] as const;
 
-export type AccountTab = (typeof accountTabs)[number]["value"];
+export type AccountTab = (typeof accountTabs)[number];
 
 export type AccountSearch = {
   tab?: AccountTab;

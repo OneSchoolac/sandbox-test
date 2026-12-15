@@ -8,6 +8,8 @@ import Button from "@/components/common/Button";
 import { ChipGroup } from "@/components/ChipGroup";
 import { DialogShell } from "@/components/DialogShell";
 import { Marksheet } from "@/components/Marksheet";
+import { useDocumentLocale } from "@/components/Marksheet/useDocumentLocale";
+import { useAppLocale } from "@/i18n/locale";
 import {
   examLabel,
   marksheetFromPublished,
@@ -69,6 +71,8 @@ export function MarksheetDialog({
   const data = query.data
     ? marksheetFromPublished(query.data, { school: me?.institute?.name })
     : null;
+  const locale = useAppLocale();
+  const documentLocale = useDocumentLocale(data?.documentLocale);
   return (
     <DialogShell
       open
@@ -106,13 +110,18 @@ export function MarksheetDialog({
       <QueryState query={query} label="marksheet" loadingClassName="h-64">
         {data && (
           <div className="grid gap-5">
-            <Marksheet data={data} />
+            <Marksheet data={data} locale={locale} />
             <div
               data-print-root
               data-print-portrait
               className="hidden print:block"
             >
-              <Marksheet data={data} signatures className="p-2" />
+              <Marksheet
+                data={data}
+                locale={documentLocale}
+                signatures
+                className="p-2"
+              />
             </div>
             {family && sharing && (
               <div className="grid gap-3 rounded-lg border p-4 text-sm">

@@ -7,7 +7,7 @@ import { AuthContext } from "@/context/AuthProvider";
 import { homeFor } from "@/api/hooks/useMe";
 import { safeRedirect } from "@/hooks/useAuth";
 import type { Me } from "@/types/auth";
-import { useCopy, useLocale } from "@/hooks/useLocale";
+import { useStrings } from "@/i18n/strings";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconArrowRight, IconLoader2, IconMail } from "@tabler/icons-react";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
@@ -17,7 +17,6 @@ import { AuthHeader } from "../components/AuthHeader";
 import { FormAlert, FormNote } from "../components/FormAlert";
 import { SignInCodeStep } from "../components/SignInCodeStep";
 import { authErrorText } from "../errors";
-import { loginCopy } from "./copy";
 import { loginSchema, type LoginValues } from "./schema";
 
 const route = getRouteApi("/login");
@@ -26,8 +25,7 @@ const route = getRouteApi("/login");
 const LoginPage = () => {
   const navigate = useNavigate();
   const search = route.useSearch();
-  const locale = useLocale();
-  const copy = useCopy(loginCopy);
+  const copy = useStrings("auth", "login");
   const { signIn, submitSignInCode } = useContext(AuthContext);
 
   const [challenge, setChallenge] = useState<CodeRequired | null>(null);
@@ -59,13 +57,13 @@ const LoginPage = () => {
 
   const showError = (err: unknown) => {
     if (!isApiError(err)) {
-      setError(authErrorText("network", locale));
+      setError(authErrorText("network"));
       return;
     }
     if (err.error === "account_locked") {
       const minutes = Math.ceil((err.retryAfter ?? 60) / 60);
       setLockedUntil(Date.now() + (err.retryAfter ?? 60) * 1000);
-      const [before, after] = authErrorText(err.error, locale, {
+      const [before, after] = authErrorText(err.error, {
         n: minutes,
       }).split(copy.resetLink);
       setError(
@@ -92,7 +90,7 @@ const LoginPage = () => {
       return;
     }
     setError(
-      authErrorText(err.error, locale, {
+      authErrorText(err.error, {
         institute: err.details.institute_name as string | undefined,
       })
     );

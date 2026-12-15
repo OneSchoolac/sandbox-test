@@ -5,6 +5,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ConsoleSearchResult } from "./consoles/type";
+import { useTranslation } from "react-i18next";
 
 type GlobalSearchProps = {
   placeholder: string;
@@ -14,6 +15,7 @@ type GlobalSearchProps = {
 // Figma 01.01 · Top search → results dropdown. Combobox: ↑↓ to move,
 // Enter to open, Esc to close, ⌘K / Ctrl+K to focus from anywhere.
 export function GlobalSearch({ placeholder, search }: GlobalSearchProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +69,7 @@ export function GlobalSearch({ placeholder, search }: GlobalSearchProps) {
         ref={inputRef}
         type="text"
         role="combobox"
-        aria-label="Search"
+        aria-label={t("search.label")}
         aria-expanded={showPanel}
         aria-controls={listId}
         aria-activedescendant={
@@ -98,13 +100,13 @@ export function GlobalSearch({ placeholder, search }: GlobalSearchProps) {
         >
           <p className="text-muted-foreground px-4 pt-3 pb-1 text-xs">
             {results.length === 0
-              ? `No results for “${query.trim()}”`
-              : `${results.length} result${results.length === 1 ? "" : "s"} for “${query.trim()}”`}
+              ? t("search.none", { query: query.trim() })
+              : t("search.count", { count: results.length, query: query.trim() })}
           </p>
           <ul
             id={listId}
             role="listbox"
-            aria-label="Search results"
+            aria-label={t("search.results")}
             className="p-1.5"
           >
             {results.map((result, index) => (
@@ -138,9 +140,9 @@ export function GlobalSearch({ placeholder, search }: GlobalSearchProps) {
             ))}
           </ul>
           <p className="text-muted-foreground hidden gap-5 border-t px-4 py-2.5 text-xs sm:flex">
-            <span>↑↓ to move</span>
-            <span>Enter to open</span>
-            <span>Esc to close</span>
+            <span>{t("search.move")}</span>
+            <span>{t("search.open")}</span>
+            <span>{t("search.close")}</span>
           </p>
         </div>
       )}

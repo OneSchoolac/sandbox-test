@@ -11,7 +11,7 @@ import { FormPasswordField } from "@/components/FormFields/FormPasswordField";
 import { FormTextField } from "@/components/FormFields/FormTextField";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { AuthContext } from "@/context/AuthProvider";
-import { useCopy } from "@/hooks/useLocale";
+import { useStrings } from "@/i18n/strings";
 import { toBdMobile } from "@/lib/password";
 import { SUPPORT } from "@/utils/const";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +23,6 @@ import { toast } from "react-toastify";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormAlert } from "../components/FormAlert";
 import { VerifyStep } from "../components/VerifyStep";
-import { signupCopy } from "./copy";
 import { signupSchema, type SignupValues } from "./schema";
 
 const route = getRouteApi("/signup");
@@ -39,7 +38,7 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 export default function SignupPage() {
   const navigate = useNavigate();
   const search = route.useSearch();
-  const copy = useCopy(signupCopy);
+  const copy = useStrings("auth", "signup");
   const { setMe } = useContext(AuthContext);
   const [error, setError] = useState<string>();
   const schema = useMemo(() => signupSchema(copy), [copy]);

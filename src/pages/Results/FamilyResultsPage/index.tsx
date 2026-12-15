@@ -15,7 +15,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { initialsOf } from "@/lib/identity";
 import { toneSurfaceClass, toneTextClass } from "@/lib/tones";
 import { cn } from "@/lib/utils";
-import { formatDate } from "@/pages/Academic/shared/utils";
+import { useContent } from "@/i18n/content";
+import {
+  formatCount,
+  formatDateIn,
+  formatGpa,
+  localizedDigits,
+} from "@/i18n/format";
 import {
   IconChevronRight,
   IconCircleCheck,
@@ -25,19 +31,19 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { MarksheetDialog } from "../shared/MarksheetDialog";
 
 /** Same words as the marksheet; an info icon, not an alarm, for a failed result. */
 const outcome = {
-  pass: { tone: "success", label: "Passed", icon: IconCircleCheck },
-  fail: { tone: "danger", label: "Failed", icon: IconInfoCircle },
-  pending: { tone: "neutral", label: "Incomplete", icon: IconClockHour4 },
+  pass: { tone: "success", icon: IconCircleCheck },
+  fail: { tone: "danger", icon: IconInfoCircle },
+  pending: { tone: "neutral", icon: IconClockHour4 },
 } as const;
 
-const failedText = (result: FamilyResult) =>
-  result.outcome === "fail" && result.failed_subjects
-    ? `In ${result.failed_subjects} subject${result.failed_subjects === 1 ? "" : "s"}. The full marksheet shows which ones.`
-    : null;
+const date = (iso: string) => formatDateIn(iso, "d MMM yyyy");
+const marks = (obtained: number | string, full: number | string) =>
+  localizedDigits(`${formatMark(obtained)}/${formatMark(full)}`);
 
 const yearOf = (result: FamilyResult) =>
   examLabel(result.name, result.academic_year_name);
@@ -50,6 +56,8 @@ const yearOf = (result: FamilyResult) =>
  */
 export default function FamilyResultsPage() {
   const { me } = useAuth();
+  const { t } = useTranslation("results");
+  const pick = useContent();
   const student = me?.role === "student";
   const query = useQuery({
     queryKey: ["results", "family"],
@@ -67,20 +75,22 @@ export default function FamilyResultsPage() {
   return (
     <Page>
       <PageHeader
-        title="Results"
+        title={t("family.title")}
         description={
-          student
-            ? "Your published exam results."
-            : "Your children's published exam results at this school."
+          student ? t("family.descStudent") : t("family.descGuardian")
         }
       />
-      <QueryState query={query} label="results" loadingClassName="h-64">
+      <QueryState
+        query={query}
+        label={t("family.loadLabel")}
+        loadingClassName="h-64"
+      >
         {children.length === 0 ? (
           <Empty
             text={
               student
-                ? "Your student record isn't linked to this login yet. Please contact the school office."
-                : "No children are linked to your account at this school. Please contact the school office."
+                ? t("family.notLinkedStudent")
+                : t("family.notLinkedGuardian")
             }
           />
         ) : (
@@ -88,7 +98,7 @@ export default function FamilyResultsPage() {
             {children.length > 1 && (
               <div
                 role="group"
-                aria-label="Choose a child"
+                aria-label={t("family.chooseChild")}
                 className="flex gap-2 overflow-x-auto pb-1"
               >
                 {children.map((item) => {
@@ -111,10 +121,16 @@ export default function FamilyResultsPage() {
                       />
                       <span>
                         <span className="block text-base font-semibold">
-                          {item.name.split(" ")[0]}
+                          {pick(item.name, item.name_bn).split(" ")[0]}
                         </span>
                         <span className="text-muted-foreground block text-xs">
-                          {[item.class_level_name, item.class_section_name]
+                          {[
+                            pick(
+                              item.class_level_name,
+                              item.class_level_name_bn
+                            ),
+                            item.class_section_name,
+                          ]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
@@ -127,16 +143,24 @@ export default function FamilyResultsPage() {
             {child && (
               <>
                 <div>
-                  <h2 className="text-xl font-semibold">{child.name}</h2>
+                  <h2 className="text-xl font-semibold">
+                    {pick(child.name, child.name_bn)}
+                  </h2>
                   <p className="text-muted-foreground text-sm">
                     {[
-                      child.class_level_name,
+                      pick(child.class_level_name, child.class_level_name_bn),
                       child.class_section_name
-                        ? `Section ${child.class_section_name}`
+                        ? t("family.section", {
+                            name: child.class_section_name,
+                          })
                         : null,
-                      child.roll_number ? `Roll ${child.roll_number}` : null,
+                      child.roll_number
+                        ? t("family.roll", {
+                            roll: formatCount(child.roll_number),
+                          })
+                        : null,
                       child.admission_number
-                        ? `ID ${child.admission_number}`
+                        ? t("family.id", { id: child.admission_number })
                         : null,
                     ]
                       .filter(Boolean)
@@ -144,7 +168,7 @@ export default function FamilyResultsPage() {
                   </p>
                 </div>
                 {!latest ? (
-                  <Empty text="No published results yet. They show here as soon as the school publishes them." />
+                  <Empty text={t("family.none")} />
                 ) : (
                   <LatestResult
                     result={latest}
@@ -154,7 +178,7 @@ export default function FamilyResultsPage() {
                 {earlier.length > 0 && (
                   <section className="bg-card overflow-hidden rounded-xl border">
                     <h3 className="border-b px-5 py-3 text-base font-semibold">
-                      Earlier results
+                      {t("family.earlier")}
                     </h3>
                     <ul className="divide-y">
                       {earlier.map((result) => (
@@ -177,7 +201,7 @@ export default function FamilyResultsPage() {
         <MarksheetDialog
           studentId={open.child.id}
           examId={open.result.exam_id}
-          title={open.child.name}
+          title={pick(open.child.name, open.child.name_bn)}
           onClose={() => setOpen(null)}
         />
       )}
@@ -192,30 +216,34 @@ function LatestResult({
   result: FamilyResult;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation("results");
   const state = outcome[result.outcome];
   const Icon = state.icon;
   const gpa = result.scheme === "gpa" && result.gpa !== null;
-  const failed = failedText(result);
+  const failed =
+    result.outcome === "fail" && result.failed_subjects
+      ? t("family.failedIn", { count: result.failed_subjects })
+      : null;
   return (
     <section
-      aria-label="Latest result"
+      aria-label={t("family.latest")}
       className="bg-card grid gap-5 rounded-xl border p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-muted-foreground text-sm font-medium">
-            Latest result
+            {t("family.latest")}
           </p>
           <h3 className="text-lg font-semibold">{yearOf(result)}</h3>
           {result.published_at && (
             <p className="text-muted-foreground text-sm">
-              Published {formatDate(result.published_at)}
+              {t("family.published", { date: date(result.published_at) })}
             </p>
           )}
         </div>
         {result.corrected_at && (
           <StatusBadge tone="warning">
-            Corrected {formatDate(result.corrected_at)}
+            {t("family.corrected", { date: date(result.corrected_at) })}
           </StatusBadge>
         )}
       </div>
@@ -228,7 +256,7 @@ function LatestResult({
         <Icon className={cn("size-8 shrink-0", toneTextClass[state.tone])} />
         <div>
           <p className={cn("text-2xl font-bold", toneTextClass[state.tone])}>
-            {state.label}
+            {t(`family.outcome.${result.outcome}`)}
           </p>
           {failed && <p className="text-sm">{failed}</p>}
         </div>
@@ -236,22 +264,35 @@ function LatestResult({
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {gpa ? (
           <Big
-            label="GPA"
-            value={Number(result.gpa).toFixed(2)}
-            note={result.grade ? `Grade ${result.grade}` : undefined}
+            label={t("family.gpa")}
+            value={formatGpa(Number(result.gpa))}
+            note={
+              result.grade
+                ? t("family.gradeNote", { grade: result.grade })
+                : undefined
+            }
           />
         ) : (
-          result.grade && <Big label="Grade" value={result.grade} />
+          result.grade && <Big label={t("family.grade")} value={result.grade} />
         )}
         <Big
-          label="Total marks"
-          value={`${formatMark(result.total_obtained)}/${formatMark(result.total_full)}`}
+          label={t("family.totalMarks")}
+          value={marks(result.total_obtained, result.total_full)}
         />
         {result.positions?.class ? (
           <Big
-            label="Position"
-            value={`${result.positions.class}`}
-            note={`in class${result.positions.section ? ` · ${result.positions.section} in section` : ""}`}
+            label={t("family.position")}
+            value={formatCount(result.positions.class)}
+            note={[
+              t("family.inClass"),
+              result.positions.section
+                ? t("family.inSection", {
+                    position: formatCount(result.positions.section),
+                  })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           />
         ) : null}
       </dl>
@@ -261,7 +302,7 @@ function LatestResult({
         onClick={onOpen}
       >
         <IconFileText className="size-5" />
-        See full marksheet
+        {t("family.seeMarksheet")}
       </Button>
     </section>
   );
@@ -294,6 +335,7 @@ function EarlierRow({
   result: FamilyResult;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation("results");
   const state = outcome[result.outcome];
   return (
     <button
@@ -306,10 +348,12 @@ function EarlierRow({
         <span className="text-muted-foreground block text-sm">
           {[
             result.published_at
-              ? `Published ${formatDate(result.published_at)}`
+              ? t("family.published", { date: date(result.published_at) })
               : null,
             result.positions?.class
-              ? `Position ${result.positions.class} in class`
+              ? t("family.positionInClass", {
+                  position: formatCount(result.positions.class),
+                })
               : null,
           ]
             .filter(Boolean)
@@ -318,11 +362,12 @@ function EarlierRow({
       </span>
       <span className="text-base font-semibold tabular-nums">
         {result.scheme === "gpa" && result.gpa !== null
-          ? `GPA ${Number(result.gpa).toFixed(2)}`
-          : (result.grade ??
-            `${formatMark(result.total_obtained)}/${formatMark(result.total_full)}`)}
+          ? `GPA ${formatGpa(Number(result.gpa))}`
+          : (result.grade ?? marks(result.total_obtained, result.total_full))}
       </span>
-      <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      <StatusBadge tone={state.tone}>
+        {t(`family.outcome.${result.outcome}`)}
+      </StatusBadge>
       <IconChevronRight className="text-muted-foreground size-5" />
     </button>
   );

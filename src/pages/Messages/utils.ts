@@ -31,13 +31,3 @@ export const audienceText = (message: Pick<SentMessage, "audience" | "student_co
   if (audience.labels.length) return audience.labels.slice(0, 3).join(", ") + (audience.labels.length > 3 ? ` +${audience.labels.length - 3}` : "");
   return `${message.student_count} student${message.student_count === 1 ? "" : "s"}`;
 };
-
-// Same counting as the server (`admission/sms.py` → `sms_parts`): GSM-7 160/153,
-// Unicode (Bangla) 70/67. The preview call is the source of truth.
-const GSM = new Set("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà");
-export function smsParts(text: string) {
-  const unicode = [...text].some((ch) => !GSM.has(ch));
-  const [single, part] = unicode ? [70, 67] : [160, 153];
-  const length = [...text].length;
-  return { unicode, length, parts: length <= single ? 1 : Math.ceil(length / part) };
-}

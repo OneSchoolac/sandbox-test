@@ -1,10 +1,19 @@
+import { FilterSelect } from "@/components/FilterSelect";
+
+type SortOrder = "asc" | "desc";
+
 type SortControlsProps<T extends string> = {
   value: T;
   onValueChange: (value: T) => void;
-  order: "asc" | "desc";
-  onOrderChange: (value: "asc" | "desc") => void;
+  order: SortOrder;
+  onOrderChange: (value: SortOrder) => void;
   options: { value: T; label: string }[];
 };
+
+const orderOptions = [
+  { value: "asc", label: "Ascending" },
+  { value: "desc", label: "Descending" },
+];
 
 /** Sort controls for lists whose data must be ordered before server pagination. */
 export function SortControls<T extends string>({
@@ -15,28 +24,20 @@ export function SortControls<T extends string>({
   options,
 }: SortControlsProps<T>) {
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <select
-        aria-label="Sort by"
+    <div className="flex items-center gap-2">
+      <FilterSelect
+        label="Sort"
         value={value}
-        onChange={(event) => onValueChange(event.target.value as T)}
-        className="h-9 rounded-lg border border-input bg-card px-3"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label="Sort order"
+        onValueChange={(next) => onValueChange(next as T)}
+        options={options}
+      />
+      <FilterSelect
+        label="Order"
+        hideLabel
         value={order}
-        onChange={(event) => onOrderChange(event.target.value as "asc" | "desc")}
-        className="h-9 rounded-lg border border-input bg-card px-3"
-      >
-        <option value="asc">Ascending</option>
-        <option value="desc">Descending</option>
-      </select>
+        onValueChange={(next) => onOrderChange(next as SortOrder)}
+        options={orderOptions}
+      />
     </div>
   );
 }

@@ -242,6 +242,8 @@ export type YearEndRow = {
     total_full: number | string;
   } | null;
   merit_position: number | null;
+  /** Who decided, when and why; null when undecided or decided before 15 Dec 2026. */
+  decision?: { decided_at: string; decided_by: string | null; note: string | null } | null;
   /** Re-admission already submitted on this placement (may precede the decision). */
   readmission: { application_number: string; status: string } | null;
   suggested: {
@@ -268,6 +270,8 @@ export type YearEndItem = {
   outcome: YearEndOutcome;
   class_section_id?: string | null;
   roll_number?: number | null;
+  /** Why; required against the result and for a condition (see `needsReason`). */
+  note?: string | null;
 };
 
 export const getYearEnd = (yearId: string) =>
@@ -601,6 +605,26 @@ export type ApiEnrollment = {
   ended_on: string | null;
   outcome?: EnrollmentOutcome | null;
   next_class_level_id?: string | null;
+  /** Year-end decision trail; null for decisions made before it was recorded (2026-12-15). */
+  decision?: EnrollmentDecision | null;
+};
+
+export type EnrollmentDecision = {
+  decided_at: string | null;
+  decided_by: { membership_id: string; name: string; role: string } | null;
+  /** Why: required when the decision goes against the result, or the condition. */
+  note: string | null;
+  /** What the result said at decision time. */
+  basis: {
+    exam_id: string | null;
+    exam_name: string | null;
+    result: string | null;
+    failed_subjects: number | null;
+    gpa: string | null;
+    percent: number | null;
+    suggested: YearEndOutcome;
+    decision: YearEndOutcome;
+  } | null;
 };
 
 /** Roster row. Guardian contacts are left out of lists by design. */
@@ -687,6 +711,8 @@ export type ApiStudentNote = {
   created_at: string;
   author_membership_id: string | null;
   body: string;
+  /** Shared with the student's guardians (family child view). */
+  visible_to_guardians: boolean;
 };
 
 export type ApiResultRow = {
@@ -813,8 +839,17 @@ export const listStudentResults = (id: string) =>
   call<{ items: ApiResultRow[] }>(apiClient.get(`/students/${id}/results`));
 export const listStudentNotes = (id: string) =>
   call<{ items: ApiStudentNote[] }>(apiClient.get(`/students/${id}/notes`));
-export const createStudentNote = (id: string, body: string) =>
-  call<ApiStudentNote>(apiClient.post(`/students/${id}/notes`, { body }));
+export const createStudentNote = (
+  id: string,
+  body: string,
+  visibleToGuardians = false
+) =>
+  call<ApiStudentNote>(
+    apiClient.post(`/students/${id}/notes`, {
+      body,
+      visible_to_guardians: visibleToGuardians,
+    })
+  );
 export const listStudentDocuments = (id: string) =>
   call<{ items: ApiStudentDocument[] }>(apiClient.get(`/students/${id}/documents`));
 export const attachStudentDocument = (id: string, fileId: string, label: string) =>
@@ -1141,7 +1176,7 @@ export function uploadSchoolFile(file: File) {
 // ---------------------------------------------------------------- dashboard
 
 export type ApiDashboardSummary = {
-  recent_activity: { at: string; action: string; entity_type: string | null }[];
+  recent_activity: { at: string; action: string; entity_type: string | null; meta?: Record<string, unknown> | null }[];
   as_of: string;
   students: { total: number; admitted_this_year: number };
   teachers: { total: number; seat_limit: number | null };

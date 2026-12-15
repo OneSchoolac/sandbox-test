@@ -5,19 +5,7 @@ import { SelectTrigger } from "@/components/common/Select/SelectTrigger";
 import { useSession, useSessionPickerHighlight } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
 import { IconCalendarStats } from "@tabler/icons-react";
-
-const statusLabel = {
-  draft: "Draft",
-  published: "",
-  closed: "Closed",
-} as const;
-
-function yearNote(year: {
-  is_current: boolean;
-  status: keyof typeof statusLabel;
-}) {
-  return year.is_current ? "Current" : statusLabel[year.status];
-}
+import { useTranslation } from "react-i18next";
 
 /**
  * Top-bar session picker (Admin console). Every academic page follows it; a
@@ -26,11 +14,23 @@ function yearNote(year: {
 export function SessionPicker() {
   const session = useSession();
   const highlighted = useSessionPickerHighlight();
+  const { t } = useTranslation();
+  const yearNote = (year: {
+    is_current: boolean;
+    status: "draft" | "published" | "closed";
+  }) =>
+    year.is_current
+      ? t("session.current")
+      : year.status === "draft"
+        ? t("session.draft")
+        : year.status === "closed"
+          ? t("session.closed")
+          : "";
   if (!session.year || session.years.length === 0) return null;
   return (
     <Select value={session.year.id} onValueChange={session.setYearId}>
       <SelectTrigger
-        aria-label="Session shown on academic pages"
+        aria-label={t("session.label")}
         className={cn(
           "h-9 gap-2 font-medium transition-shadow",
           highlighted && "ring-ring/60 ring-4 motion-safe:animate-pulse",
@@ -41,13 +41,13 @@ export function SessionPicker() {
         <IconCalendarStats className="size-4" />
         <span>
           <span className="text-muted-foreground hidden font-normal sm:inline">
-            Session{" "}
+            {t("session.session")}{" "}
           </span>
           {session.year.name}
         </span>
         {!session.isCurrent && (
           <span className="hidden text-xs font-normal sm:inline">
-            · not current
+            {t("session.notCurrent")}
           </span>
         )}
       </SelectTrigger>

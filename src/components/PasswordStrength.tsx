@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 import { toneDotClass, toneTextClass } from "@/lib/tones";
 import { IconCircle, IconCircleCheckFilled } from "@tabler/icons-react";
 import {
@@ -8,11 +9,11 @@ import {
 } from "@/lib/password";
 
 const levels = [
-  { label: "Too weak", tone: "danger" },
-  { label: "Weak", tone: "danger" },
-  { label: "Fair", tone: "warning" },
-  { label: "Good", tone: "success" },
-  { label: "Strong", tone: "success" },
+  { label: "0", tone: "danger" },
+  { label: "1", tone: "danger" },
+  { label: "2", tone: "warning" },
+  { label: "3", tone: "success" },
+  { label: "4", tone: "success" },
 ] as const;
 
 type PasswordStrengthProps = {
@@ -27,6 +28,7 @@ export function PasswordStrength({
   rules = strongPasswordRules,
   className,
 }: PasswordStrengthProps) {
+  const { t } = useTranslation();
   const score = passwordScore(value, rules);
   const level = levels[score];
 
@@ -45,9 +47,9 @@ export function PasswordStrength({
       </div>
       <p className="text-xs font-semibold" aria-live="polite">
         {value ? (
-          <span className={toneTextClass[level.tone]}>{level.label}</span>
+          <span className={toneTextClass[level.tone]}>{t(`password.levels.${level.label}`)}</span>
         ) : (
-          "Use 10+ characters with a number and a symbol"
+          t("password.hint")
         )}
       </p>
       <ul className="grid gap-1">
@@ -66,7 +68,7 @@ export function PasswordStrength({
               ) : (
                 <IconCircle className="size-3.5" />
               )}
-              {rule.label}
+              {t(`password.rules.${rule.id}`)}
               <span className="sr-only">{ok ? " (met)" : " (not met)"}</span>
             </li>
           );

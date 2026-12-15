@@ -1,6 +1,8 @@
 import { toBdMobile } from "@/lib/password";
 import { z } from "zod";
-import type { ForgotCopy } from "./copy";
+import type authEn from "@/i18n/locales/en/auth";
+
+type ForgotCopy = typeof authEn.forgot;
 
 export const identifierSchema = (copy: ForgotCopy) =>
   z.object({

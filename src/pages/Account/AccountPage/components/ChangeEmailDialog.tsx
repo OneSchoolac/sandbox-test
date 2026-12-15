@@ -4,21 +4,24 @@ import { DialogShell } from "@/components/DialogShell";
 import { FormTextField } from "@/components/FormFields/FormTextField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconMail } from "@tabler/icons-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 import { requestEmailChange, useAccount } from "../store";
 import type { DialogProps } from "../type";
 
-const schema = z.object({
-  email: z.string().trim().email("Enter a valid email address"),
-});
-type Values = z.infer<typeof schema>;
+type Values = { email: string };
 
 // PRD identity/05 ¹ Email change: POST /me/email sends a link to the new
 // address; the sign-in email changes only when it is opened.
 export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
   const { profile } = useAccount();
+  const { t } = useTranslation("account");
+  const schema = useMemo(
+    () => z.object({ email: z.string().trim().email(t("profile.errors.email")) }),
+    [t]
+  );
   const [sentTo, setSentTo] = useState<string>();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -28,7 +31,7 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
   const onSubmit = form.handleSubmit(async ({ email }) => {
     const next = email.toLowerCase();
     if (next === profile.email) {
-      form.setError("email", { message: "That's already your sign-in email." });
+      form.setError("email", { message: t("dialogs.sameEmail") });
       return;
     }
     try {
@@ -38,8 +41,8 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
       form.setError("email", {
         message:
           isApiError(err) && err.error === "email_taken"
-            ? "This email is already used by another account."
-            : "Couldn't send the link. Try again.",
+            ? t("dialogs.emailTaken")
+            : t("dialogs.linkFailed"),
       });
     }
   });
@@ -51,11 +54,14 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
         onOpenChange={onOpenChange}
         size="sm"
         icon={IconMail}
-        title="Check your new inbox"
-        description={`We sent a confirmation link to ${sentTo}. Your sign-in email changes when you open it. Until then, keep using ${profile.email}.`}
+        title={t("dialogs.checkInbox")}
+        description={t("dialogs.checkInboxHint", {
+          sentTo,
+          current: profile.email,
+        })}
         footer={
           <Button size="lg" onClick={() => onOpenChange(false)}>
-            Done
+            {t("dialogs.done")}
           </Button>
         }
       />
@@ -68,8 +74,8 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
       onOpenChange={onOpenChange}
       size="sm"
       icon={IconMail}
-      title="Change sign-in email"
-      description="We'll send a confirmation link to the new address."
+      title={t("dialogs.changeEmail")}
+      description={t("dialogs.changeEmailHint")}
       onSubmit={onSubmit}
       footer={
         <>
@@ -79,10 +85,10 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
             size="lg"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {t("actions.cancel", { ns: "common" })}
           </Button>
           <Button type="submit" size="lg">
-            Send link
+            {t("dialogs.sendLink")}
           </Button>
         </>
       }
@@ -90,7 +96,7 @@ export function ChangeEmailDialog({ open, onOpenChange }: DialogProps) {
       <FormProvider {...form}>
         <FormTextField<Values>
           name="email"
-          label="New email"
+          label={t("dialogs.newEmail")}
           type="email"
           autoComplete="email"
           inputMode="email"

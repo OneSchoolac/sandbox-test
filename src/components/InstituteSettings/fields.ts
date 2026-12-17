@@ -26,7 +26,7 @@ export type SelectSpec = {
 };
 export type NumberSpec = {
   kind: "number";
-  name: "refresh_seconds" | "teacher_daily_limit";
+  name: "refresh_seconds" | "attendance_live_seconds" | "teacher_daily_limit";
   min: number;
   max: number;
 };
@@ -73,6 +73,11 @@ export const SECTION_FIELDS: Record<GenericSection, FieldSpec[]> = {
       kind: "number",
       name: "refresh_seconds",
       ...SETTINGS_BOUNDS.refresh_seconds,
+    },
+    {
+      kind: "number",
+      name: "attendance_live_seconds",
+      ...SETTINGS_BOUNDS.attendance_live_seconds,
     },
   ],
   routine: [

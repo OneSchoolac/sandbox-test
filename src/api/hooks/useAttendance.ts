@@ -15,6 +15,9 @@ export const attendanceKeys = {
   /** Admin Today overview for a date (#55); "today" = the school's today. */
   overview: (date?: string) =>
     ["attendance", "overview", date ?? "today"] as const,
+  /** Live panels: the school's (admin dashboard) and the teacher's own. */
+  live: ["attendance", "live", "school"] as const,
+  myLive: ["attendance", "live", "me"] as const,
 };
 
 export const useAttendanceRules = (instituteId?: string) =>
@@ -31,6 +34,23 @@ export const useAttendanceToday = (date?: string) =>
     queryKey: attendanceKeys.overview(date),
     queryFn: () => api.getAttendanceToday(date),
     staleTime: STALE,
+  });
+
+// ---------------------------------------------------------------- live panels
+
+/** Polled by the panel itself (`useLiveRefresh`), so no interval here. */
+export const useAttendanceLive = (enabled = true) =>
+  useQuery({
+    queryKey: attendanceKeys.live,
+    queryFn: api.getAttendanceLive,
+    enabled,
+  });
+
+export const useMyAttendanceLive = (enabled = true) =>
+  useQuery({
+    queryKey: attendanceKeys.myLive,
+    queryFn: api.getMyAttendanceLive,
+    enabled,
   });
 
 // ---------------------------------------------------------------- roll calls (#53)

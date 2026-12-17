@@ -1,10 +1,11 @@
 import Button from "@/components/common/Button";
-import { useMe } from "@/api/hooks/useMe";
+import { can, useMe } from "@/api/hooks/useMe";
 import { useDashboardSummary } from "@/api/hooks/useSchool";
 import { IconBellPlus, IconUserPlus } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { Link } from "@tanstack/react-router";
 import { ActivityCard } from "./ActivityCard";
+import { AttendanceLiveCard } from "./AttendanceLiveCard";
 import { AttentionCard } from "./AttentionCard";
 import { KpiRow } from "./KpiRow";
 import { ResultCard } from "./ResultCard";
@@ -44,6 +45,7 @@ export default function DashboardPage() {
       </header>
       {isError ? <p role="alert" className="text-destructive text-sm">Dashboard summary could not be loaded. Refresh to try again.</p> : null}
       <KpiRow summary={summary} loading={me?.role === "admin" && isPending} />
+      {can(me, "attendance:read") && <AttendanceLiveCard />}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <AttentionCard summary={summary} />
         <ResultCard />

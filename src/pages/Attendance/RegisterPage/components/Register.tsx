@@ -70,6 +70,7 @@ export function Register({
       clearDraft(storageKey);
       queryClient.setQueryData(attendanceKeys.rollCall(rollCall.key), out);
       void queryClient.invalidateQueries({ queryKey: attendanceKeys.today });
+      void queryClient.invalidateQueries({ queryKey: ["attendance", "live"] });
       // Daily status, percentages and fines follow from the records (#56).
       void queryClient.invalidateQueries({ queryKey: ["attendance", "monthly"] });
       void queryClient.invalidateQueries({ queryKey: ["attendance", "monthly-day"] });

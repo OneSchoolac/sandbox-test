@@ -68,6 +68,10 @@ const settings: Catalog<typeof en> = {
       label: "কত সেকেন্ড পরপর",
       hint: "{{min, number}} থেকে {{max, number}} সেকেন্ড।",
     },
+    attendance_live_seconds: {
+      label: "হাজিরার লাইভ প্যানেল কত সেকেন্ড পরপর",
+      hint: "অ্যাডমিন ও শিক্ষকের হোমের লাইভ হাজিরা কত ঘন ঘন হালনাগাদ হবে। {{min, number}} থেকে {{max, number}} সেকেন্ড।",
+    },
     teacher_daily_limit: {
       label: "দিনে শিক্ষকপ্রতি ক্লাস",
       hint: "এক দিনে এর বেশি হলে সতর্কতা দেখাবে।",

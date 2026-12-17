@@ -27,6 +27,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { CopySections } from "../../../Academic/shared/CopySections";
+import { PromotedNote } from "../../shared/PromotedNote";
 import { appliedClassOf, sortSections } from "../../shared/sortSections";
 import { useFormYear } from "../../shared/useFormYear";
 import { applicantName, numberSequence } from "../../shared/utils";
@@ -241,14 +242,31 @@ export function BulkEnrollDialog({
                   classes.data?.items ?? [],
                   sameClass ? firstClass : undefined
                 ).map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
+                  <SelectItem
+                    key={item.id}
+                    value={item.id}
+                    disabled={item.promoted}
+                  >
                     {sectionLabel(item.class_level_id, item.name)}
+                    {item.promoted ? " · year end done" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
         </div>
+
+        {year && (
+          <PromotedNote
+            sections={sections.data?.items ?? []}
+            years={years.data?.items ?? []}
+            yearId={year}
+            onPickYear={(value) => {
+              setYear(value);
+              setSection("");
+            }}
+          />
+        )}
 
         {year && <CopySections targetYearId={year} />}
 

@@ -24,6 +24,7 @@ import { NumberGuidance } from "@/components/NumberGuidance";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CopySections } from "../../../Academic/shared/CopySections";
+import { PromotedNote } from "../../shared/PromotedNote";
 import { sortSections } from "../../shared/sortSections";
 import { useFormYear } from "../../shared/useFormYear";
 import { Panel } from "./Panel";
@@ -131,15 +132,29 @@ export function EnrollPanel({
                   classes.data?.items ?? [],
                   appliedClass
                 ).map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
+                  <SelectItem
+                    key={item.id}
+                    value={item.id}
+                    disabled={item.promoted}
+                  >
                     {classes.data?.items.find(
                       (level) => level.id === item.class_level_id
                     )?.name ?? "Class"}{" "}
                     · {item.name}
+                    {item.promoted ? " · year end done" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            <PromotedNote
+              sections={sections.data?.items ?? []}
+              years={years.data?.items ?? []}
+              yearId={year}
+              onPickYear={(value) => {
+                setYear(value);
+                setSection("");
+              }}
+            />
             <CopySections targetYearId={year} />
           </div>
         )}

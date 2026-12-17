@@ -444,3 +444,59 @@ export const getFines = (filters: FineFilters, mine = false) =>
 
 export const waiveFines = (body: WaiverInput, mine = false) =>
   call<WaiverResult>(apiClient.post(`${finesPath(mine)}/waivers`, body));
+
+// ---------------------------------------------------------------- live panels (admin dashboard, teacher My Today)
+
+/** done = submitted; now = its bell window is running; upcoming; overdue =
+ * the window has ended (today it can still be taken); due = no bell window. */
+export type LiveState = "done" | "now" | "upcoming" | "overdue" | "due";
+
+export type LiveTeacher = { id: string; name: string; name_bn: string | null };
+
+export type LiveRollCall = {
+  key: string;
+  date: string;
+  kind: "once_a_day" | "period";
+  period_number: number | null;
+  last: boolean;
+  section: TodaySection;
+  subject: TodaySubject | null;
+  group_label: string | null;
+  /** Who takes it today (the cover teacher when covered); null = admin only. */
+  teacher: LiveTeacher | null;
+  admin_only: boolean;
+  /** The routine's own teacher when someone else covers the period. */
+  covering_for: LiveTeacher | null;
+  /** "HH:MM" in Dhaka; null when the section has no published routine. */
+  starts_at: string | null;
+  ends_at: string | null;
+  state: LiveState;
+};
+
+export type LiveBacklogDay = { date: string; items: LiveRollCall[] };
+
+type LiveBase = {
+  date: string;
+  /** Server time of this answer (ISO). */
+  generated_at: string;
+  /** How often to poll (Owner setting, 60 by default). */
+  refresh_seconds: number;
+  counts: Record<LiveState | "total", number>;
+  items: LiveRollCall[];
+  /** Earlier school days (up to `backlog_days`) with roll calls never taken. */
+  backlog: LiveBacklogDay[];
+  backlog_days: number;
+};
+
+export type AttendanceLive = LiveBase & { backlog_count: number };
+
+export type MyAttendanceLive = LiveBase & {
+  /** The teacher's own periods that someone else covers today. */
+  covered_by_others: LiveRollCall[];
+};
+
+export const getAttendanceLive = () =>
+  call<AttendanceLive>(apiClient.get("/attendance/live"));
+
+export const getMyAttendanceLive = () =>
+  call<MyAttendanceLive>(apiClient.get("/me/attendance/live"));

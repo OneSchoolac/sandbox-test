@@ -106,6 +106,8 @@ export type ApiSection = {
   class_teacher_profile_id: string | null;
   /** Students enrolled now. */
   student_count: number;
+  /** The class finished its year end: no new students (next year instead). */
+  promoted?: boolean;
 };
 
 export type ApiSectionSubject = {

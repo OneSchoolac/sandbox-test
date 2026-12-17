@@ -1,3 +1,4 @@
+import type { ApiAcademicYear } from "@/api/services/schoolService";
 import { dhakaIso } from "@/utils/dhakaTime";
 import type { Tone } from "@/lib/tones";
 import type { FeeMethod } from "@/api/services/admissionsService";
@@ -100,3 +101,14 @@ export const FEE_METHODS: { value: FeeMethod; label: string }[] = [
   { value: "bank", label: "Bank" },
   { value: "other", label: "Other" },
 ];
+
+/** The first year after `yearId` that isn't closed. */
+export function nextOpenYear(years: ApiAcademicYear[], yearId: string) {
+  const current = years.find((item) => item.id === yearId);
+  if (!current) return undefined;
+  return [...years]
+    .filter(
+      (item) => item.starts_on > current.starts_on && item.status !== "closed"
+    )
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
+}

@@ -1,7 +1,11 @@
 // One place for numbers, dates and money (docs/specs/i18n §Frontend).
 // Bangla gets Bangla digits and month names, ৳ with South-Asian grouping
 // (1,23,456). Grades and GPA pass through unchanged, as on board marksheets.
-import { format as formatDate, type Locale as DateLocale } from "date-fns";
+import {
+  format as formatDate,
+  formatDistanceStrict,
+  type Locale as DateLocale,
+} from "date-fns";
 import { bn as bnDates, enGB } from "date-fns/locale";
 import { currentLocale, type Locale } from "./locale";
 
@@ -67,6 +71,16 @@ export function formatDateIn(
 ) {
   const lng = pick(locale);
   const text = formatDate(toDate(value), pattern, { locale: DATE_LOCALES[lng] });
+  return localized(text, lng);
+}
+
+/** "2 minutes ago" / "২ মিনিট আগে"; under 10 seconds counts as now (caller words it). */
+export function formatAgo(value: Date | string, now: Date, locale?: Locale) {
+  const lng = pick(locale);
+  const text = formatDistanceStrict(toDate(value), now, {
+    addSuffix: true,
+    locale: DATE_LOCALES[lng],
+  });
   return localized(text, lng);
 }
 

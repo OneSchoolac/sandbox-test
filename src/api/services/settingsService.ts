@@ -19,7 +19,11 @@ export type SettingsSections = {
     playful_effects: SettingField<PlayfulMode>;
     guardian_milestones: SettingField<boolean>;
   };
-  dashboard: { refresh_seconds: SettingField<number> };
+  dashboard: {
+    refresh_seconds: SettingField<number>;
+    /** How often the live attendance panels poll (60 by default). */
+    attendance_live_seconds: SettingField<number>;
+  };
   routine: { teacher_daily_limit: SettingField<number> };
   attendance: {
     late_enabled: SettingField<boolean>;
@@ -59,6 +63,7 @@ export type SectionPatch<S extends SettingsSection> = {
 /** Server bounds. */
 export const SETTINGS_BOUNDS = {
   refresh_seconds: { min: 15, max: 600 },
+  attendance_live_seconds: { min: 15, max: 600 },
   teacher_daily_limit: { min: 1, max: 15 },
   correction_hours: { min: 1, max: 72 },
   low_attendance_percent: { min: 1, max: 100 },

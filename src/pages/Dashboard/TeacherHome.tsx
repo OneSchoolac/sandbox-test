@@ -15,6 +15,7 @@ import { QueryState } from "@/components/QueryState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { toneDotClass, type Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
+import { AttendanceLivePanel } from "./MyToday/AttendanceLivePanel";
 import { FinishToday } from "./MyToday/FinishToday";
 import { MyTodayPanel } from "./MyToday/MyTodayPanel";
 import { StillHereDialog } from "./MyToday/StillHereDialog";
@@ -63,6 +64,7 @@ export function TeacherHome({ greeting }: { greeting: string }) {
       <div className={cn("min-w-0", toFinish.length ? "xl:col-span-2" : "xl:col-span-3")}><MyTodayPanel week={week} now={live.now} paused={live.paused} onResume={live.resume} rollCalls={rollCalls.data} /></div>
       {toFinish.length > 0 && <FinishToday items={toFinish} />}
     </div>
+    {can(me, "attendance:record") && <AttendanceLivePanel />}
     <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">
       <div>
         <h2 className="flex items-center gap-2 font-semibold"><IconUsersGroup className="size-5" />My classes</h2>

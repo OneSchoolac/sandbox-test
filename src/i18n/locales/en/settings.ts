@@ -70,6 +70,10 @@ const settings = {
       label: "Refresh every (seconds)",
       hint: "From {{min}} to {{max}} seconds.",
     },
+    attendance_live_seconds: {
+      label: "Live attendance refresh (seconds)",
+      hint: "How often the live attendance panels on the admin and teacher home update. From {{min}} to {{max}} seconds.",
+    },
     teacher_daily_limit: {
       label: "Classes per teacher per day",
       hint: "More than this in a day shows a warning.",

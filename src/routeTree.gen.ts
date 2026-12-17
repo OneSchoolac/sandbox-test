@@ -39,6 +39,7 @@ import { Route as HolidayTemplatesIndexImport } from './routes/holiday-templates
 import { Route as ExamsIndexImport } from './routes/exams/index'
 import { Route as ClassesIndexImport } from './routes/classes/index'
 import { Route as CalendarIndexImport } from './routes/calendar/index'
+import { Route as AttendanceIndexImport } from './routes/attendance/index'
 import { Route as AdmissionFormsIndexImport } from './routes/admission-forms/index'
 import { Route as AccountIndexImport } from './routes/account/index'
 import { Route as TeachersTeacherIdImport } from './routes/teachers/$teacherId'
@@ -49,10 +50,16 @@ import { Route as HolidayTemplatesTemplateIdImport } from './routes/holiday-temp
 import { Route as ClassesClassIdImport } from './routes/classes/$classId'
 import { Route as ChildrenStudentIdImport } from './routes/children/$studentId'
 import { Route as CalendarYearIdImport } from './routes/calendar/$yearId'
+import { Route as AttendanceRulesImport } from './routes/attendance/rules'
+import { Route as AttendanceMyFinesImport } from './routes/attendance/my-fines'
+import { Route as AttendanceMonthlyImport } from './routes/attendance/monthly'
+import { Route as AttendanceFinesImport } from './routes/attendance/fines'
 import { Route as ApplicationsOverviewImport } from './routes/applications/overview'
 import { Route as CheckResultSlugIndexImport } from './routes/check-result/$slug/index'
+import { Route as AttendanceRollCallsIndexImport } from './routes/attendance/roll-calls/index'
 import { Route as ApplySlugIndexImport } from './routes/apply/$slug/index'
 import { Route as ApplicationsFormsIndexImport } from './routes/applications/forms/index'
+import { Route as AttendanceRollCallsKeyImport } from './routes/attendance/roll-calls/$key'
 import { Route as ApplySlugStatusImport } from './routes/apply/$slug/status'
 import { Route as ApplySlugReadmissionImport } from './routes/apply/$slug/readmission'
 import { Route as ApplicationsFormsIdImport } from './routes/applications/forms/$id'
@@ -228,6 +235,12 @@ const CalendarIndexRoute = CalendarIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const AttendanceIndexRoute = AttendanceIndexImport.update({
+  id: '/attendance/',
+  path: '/attendance/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const AdmissionFormsIndexRoute = AdmissionFormsIndexImport.update({
   id: '/admission-forms/',
   path: '/admission-forms/',
@@ -290,6 +303,30 @@ const CalendarYearIdRoute = CalendarYearIdImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const AttendanceRulesRoute = AttendanceRulesImport.update({
+  id: '/attendance/rules',
+  path: '/attendance/rules',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AttendanceMyFinesRoute = AttendanceMyFinesImport.update({
+  id: '/attendance/my-fines',
+  path: '/attendance/my-fines',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AttendanceMonthlyRoute = AttendanceMonthlyImport.update({
+  id: '/attendance/monthly',
+  path: '/attendance/monthly',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AttendanceFinesRoute = AttendanceFinesImport.update({
+  id: '/attendance/fines',
+  path: '/attendance/fines',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const ApplicationsOverviewRoute = ApplicationsOverviewImport.update({
   id: '/applications/overview',
   path: '/applications/overview',
@@ -302,6 +339,12 @@ const CheckResultSlugIndexRoute = CheckResultSlugIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const AttendanceRollCallsIndexRoute = AttendanceRollCallsIndexImport.update({
+  id: '/attendance/roll-calls/',
+  path: '/attendance/roll-calls/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const ApplySlugIndexRoute = ApplySlugIndexImport.update({
   id: '/apply/$slug/',
   path: '/apply/$slug/',
@@ -311,6 +354,12 @@ const ApplySlugIndexRoute = ApplySlugIndexImport.update({
 const ApplicationsFormsIndexRoute = ApplicationsFormsIndexImport.update({
   id: '/applications/forms/',
   path: '/applications/forms/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AttendanceRollCallsKeyRoute = AttendanceRollCallsKeyImport.update({
+  id: '/attendance/roll-calls/$key',
+  path: '/attendance/roll-calls/$key',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -414,6 +463,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplicationsOverviewImport
       parentRoute: typeof rootRoute
     }
+    '/attendance/fines': {
+      id: '/attendance/fines'
+      path: '/attendance/fines'
+      fullPath: '/attendance/fines'
+      preLoaderRoute: typeof AttendanceFinesImport
+      parentRoute: typeof rootRoute
+    }
+    '/attendance/monthly': {
+      id: '/attendance/monthly'
+      path: '/attendance/monthly'
+      fullPath: '/attendance/monthly'
+      preLoaderRoute: typeof AttendanceMonthlyImport
+      parentRoute: typeof rootRoute
+    }
+    '/attendance/my-fines': {
+      id: '/attendance/my-fines'
+      path: '/attendance/my-fines'
+      fullPath: '/attendance/my-fines'
+      preLoaderRoute: typeof AttendanceMyFinesImport
+      parentRoute: typeof rootRoute
+    }
+    '/attendance/rules': {
+      id: '/attendance/rules'
+      path: '/attendance/rules'
+      fullPath: '/attendance/rules'
+      preLoaderRoute: typeof AttendanceRulesImport
+      parentRoute: typeof rootRoute
+    }
     '/calendar/$yearId': {
       id: '/calendar/$yearId'
       path: '/calendar/$yearId'
@@ -482,6 +559,13 @@ declare module '@tanstack/react-router' {
       path: '/admission-forms'
       fullPath: '/admission-forms'
       preLoaderRoute: typeof AdmissionFormsIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/attendance/': {
+      id: '/attendance/'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AttendanceIndexImport
       parentRoute: typeof rootRoute
     }
     '/calendar/': {
@@ -645,6 +729,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplySlugStatusImport
       parentRoute: typeof rootRoute
     }
+    '/attendance/roll-calls/$key': {
+      id: '/attendance/roll-calls/$key'
+      path: '/attendance/roll-calls/$key'
+      fullPath: '/attendance/roll-calls/$key'
+      preLoaderRoute: typeof AttendanceRollCallsKeyImport
+      parentRoute: typeof rootRoute
+    }
     '/applications/forms/': {
       id: '/applications/forms/'
       path: '/applications/forms'
@@ -657,6 +748,13 @@ declare module '@tanstack/react-router' {
       path: '/apply/$slug'
       fullPath: '/apply/$slug'
       preLoaderRoute: typeof ApplySlugIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/attendance/roll-calls/': {
+      id: '/attendance/roll-calls/'
+      path: '/attendance/roll-calls'
+      fullPath: '/attendance/roll-calls'
+      preLoaderRoute: typeof AttendanceRollCallsIndexImport
       parentRoute: typeof rootRoute
     }
     '/check-result/$slug/': {
@@ -682,6 +780,10 @@ export interface FileRoutesByFullPath {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/attendance/fines': typeof AttendanceFinesRoute
+  '/attendance/monthly': typeof AttendanceMonthlyRoute
+  '/attendance/my-fines': typeof AttendanceMyFinesRoute
+  '/attendance/rules': typeof AttendanceRulesRoute
   '/calendar/$yearId': typeof CalendarYearIdRoute
   '/children/$studentId': typeof ChildrenStudentIdRoute
   '/classes/$classId': typeof ClassesClassIdRoute
@@ -692,6 +794,7 @@ export interface FileRoutesByFullPath {
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account': typeof AccountIndexRoute
   '/admission-forms': typeof AdmissionFormsIndexRoute
+  '/attendance': typeof AttendanceIndexRoute
   '/calendar': typeof CalendarIndexRoute
   '/classes': typeof ClassesIndexRoute
   '/exams': typeof ExamsIndexRoute
@@ -715,8 +818,10 @@ export interface FileRoutesByFullPath {
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
   '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
+  '/attendance/roll-calls/$key': typeof AttendanceRollCallsKeyRoute
   '/applications/forms': typeof ApplicationsFormsIndexRoute
   '/apply/$slug': typeof ApplySlugIndexRoute
+  '/attendance/roll-calls': typeof AttendanceRollCallsIndexRoute
   '/check-result/$slug': typeof CheckResultSlugIndexRoute
 }
 
@@ -731,6 +836,10 @@ export interface FileRoutesByTo {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/attendance/fines': typeof AttendanceFinesRoute
+  '/attendance/monthly': typeof AttendanceMonthlyRoute
+  '/attendance/my-fines': typeof AttendanceMyFinesRoute
+  '/attendance/rules': typeof AttendanceRulesRoute
   '/calendar/$yearId': typeof CalendarYearIdRoute
   '/children/$studentId': typeof ChildrenStudentIdRoute
   '/classes/$classId': typeof ClassesClassIdRoute
@@ -741,6 +850,7 @@ export interface FileRoutesByTo {
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account': typeof AccountIndexRoute
   '/admission-forms': typeof AdmissionFormsIndexRoute
+  '/attendance': typeof AttendanceIndexRoute
   '/calendar': typeof CalendarIndexRoute
   '/classes': typeof ClassesIndexRoute
   '/exams': typeof ExamsIndexRoute
@@ -764,8 +874,10 @@ export interface FileRoutesByTo {
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
   '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
+  '/attendance/roll-calls/$key': typeof AttendanceRollCallsKeyRoute
   '/applications/forms': typeof ApplicationsFormsIndexRoute
   '/apply/$slug': typeof ApplySlugIndexRoute
+  '/attendance/roll-calls': typeof AttendanceRollCallsIndexRoute
   '/check-result/$slug': typeof CheckResultSlugIndexRoute
 }
 
@@ -781,6 +893,10 @@ export interface FileRoutesById {
   '/set-password': typeof SetPasswordRoute
   '/signup': typeof SignupRoute
   '/applications/overview': typeof ApplicationsOverviewRoute
+  '/attendance/fines': typeof AttendanceFinesRoute
+  '/attendance/monthly': typeof AttendanceMonthlyRoute
+  '/attendance/my-fines': typeof AttendanceMyFinesRoute
+  '/attendance/rules': typeof AttendanceRulesRoute
   '/calendar/$yearId': typeof CalendarYearIdRoute
   '/children/$studentId': typeof ChildrenStudentIdRoute
   '/classes/$classId': typeof ClassesClassIdRoute
@@ -791,6 +907,7 @@ export interface FileRoutesById {
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/account/': typeof AccountIndexRoute
   '/admission-forms/': typeof AdmissionFormsIndexRoute
+  '/attendance/': typeof AttendanceIndexRoute
   '/calendar/': typeof CalendarIndexRoute
   '/classes/': typeof ClassesIndexRoute
   '/exams/': typeof ExamsIndexRoute
@@ -814,8 +931,10 @@ export interface FileRoutesById {
   '/applications/forms/$id': typeof ApplicationsFormsIdRoute
   '/apply/$slug/readmission': typeof ApplySlugReadmissionRoute
   '/apply/$slug/status': typeof ApplySlugStatusRoute
+  '/attendance/roll-calls/$key': typeof AttendanceRollCallsKeyRoute
   '/applications/forms/': typeof ApplicationsFormsIndexRoute
   '/apply/$slug/': typeof ApplySlugIndexRoute
+  '/attendance/roll-calls/': typeof AttendanceRollCallsIndexRoute
   '/check-result/$slug/': typeof CheckResultSlugIndexRoute
 }
 
@@ -832,6 +951,10 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/attendance/fines'
+    | '/attendance/monthly'
+    | '/attendance/my-fines'
+    | '/attendance/rules'
     | '/calendar/$yearId'
     | '/children/$studentId'
     | '/classes/$classId'
@@ -842,6 +965,7 @@ export interface FileRouteTypes {
     | '/teachers/$teacherId'
     | '/account'
     | '/admission-forms'
+    | '/attendance'
     | '/calendar'
     | '/classes'
     | '/exams'
@@ -865,8 +989,10 @@ export interface FileRouteTypes {
     | '/applications/forms/$id'
     | '/apply/$slug/readmission'
     | '/apply/$slug/status'
+    | '/attendance/roll-calls/$key'
     | '/applications/forms'
     | '/apply/$slug'
+    | '/attendance/roll-calls'
     | '/check-result/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -880,6 +1006,10 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/attendance/fines'
+    | '/attendance/monthly'
+    | '/attendance/my-fines'
+    | '/attendance/rules'
     | '/calendar/$yearId'
     | '/children/$studentId'
     | '/classes/$classId'
@@ -890,6 +1020,7 @@ export interface FileRouteTypes {
     | '/teachers/$teacherId'
     | '/account'
     | '/admission-forms'
+    | '/attendance'
     | '/calendar'
     | '/classes'
     | '/exams'
@@ -913,8 +1044,10 @@ export interface FileRouteTypes {
     | '/applications/forms/$id'
     | '/apply/$slug/readmission'
     | '/apply/$slug/status'
+    | '/attendance/roll-calls/$key'
     | '/applications/forms'
     | '/apply/$slug'
+    | '/attendance/roll-calls'
     | '/check-result/$slug'
   id:
     | '__root__'
@@ -928,6 +1061,10 @@ export interface FileRouteTypes {
     | '/set-password'
     | '/signup'
     | '/applications/overview'
+    | '/attendance/fines'
+    | '/attendance/monthly'
+    | '/attendance/my-fines'
+    | '/attendance/rules'
     | '/calendar/$yearId'
     | '/children/$studentId'
     | '/classes/$classId'
@@ -938,6 +1075,7 @@ export interface FileRouteTypes {
     | '/teachers/$teacherId'
     | '/account/'
     | '/admission-forms/'
+    | '/attendance/'
     | '/calendar/'
     | '/classes/'
     | '/exams/'
@@ -961,8 +1099,10 @@ export interface FileRouteTypes {
     | '/applications/forms/$id'
     | '/apply/$slug/readmission'
     | '/apply/$slug/status'
+    | '/attendance/roll-calls/$key'
     | '/applications/forms/'
     | '/apply/$slug/'
+    | '/attendance/roll-calls/'
     | '/check-result/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -978,6 +1118,10 @@ export interface RootRouteChildren {
   SetPasswordRoute: typeof SetPasswordRoute
   SignupRoute: typeof SignupRoute
   ApplicationsOverviewRoute: typeof ApplicationsOverviewRoute
+  AttendanceFinesRoute: typeof AttendanceFinesRoute
+  AttendanceMonthlyRoute: typeof AttendanceMonthlyRoute
+  AttendanceMyFinesRoute: typeof AttendanceMyFinesRoute
+  AttendanceRulesRoute: typeof AttendanceRulesRoute
   CalendarYearIdRoute: typeof CalendarYearIdRoute
   ChildrenStudentIdRoute: typeof ChildrenStudentIdRoute
   ClassesClassIdRoute: typeof ClassesClassIdRoute
@@ -988,6 +1132,7 @@ export interface RootRouteChildren {
   TeachersTeacherIdRoute: typeof TeachersTeacherIdRoute
   AccountIndexRoute: typeof AccountIndexRoute
   AdmissionFormsIndexRoute: typeof AdmissionFormsIndexRoute
+  AttendanceIndexRoute: typeof AttendanceIndexRoute
   CalendarIndexRoute: typeof CalendarIndexRoute
   ClassesIndexRoute: typeof ClassesIndexRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
@@ -1011,8 +1156,10 @@ export interface RootRouteChildren {
   ApplicationsFormsIdRoute: typeof ApplicationsFormsIdRoute
   ApplySlugReadmissionRoute: typeof ApplySlugReadmissionRoute
   ApplySlugStatusRoute: typeof ApplySlugStatusRoute
+  AttendanceRollCallsKeyRoute: typeof AttendanceRollCallsKeyRoute
   ApplicationsFormsIndexRoute: typeof ApplicationsFormsIndexRoute
   ApplySlugIndexRoute: typeof ApplySlugIndexRoute
+  AttendanceRollCallsIndexRoute: typeof AttendanceRollCallsIndexRoute
   CheckResultSlugIndexRoute: typeof CheckResultSlugIndexRoute
 }
 
@@ -1027,6 +1174,10 @@ const rootRouteChildren: RootRouteChildren = {
   SetPasswordRoute: SetPasswordRoute,
   SignupRoute: SignupRoute,
   ApplicationsOverviewRoute: ApplicationsOverviewRoute,
+  AttendanceFinesRoute: AttendanceFinesRoute,
+  AttendanceMonthlyRoute: AttendanceMonthlyRoute,
+  AttendanceMyFinesRoute: AttendanceMyFinesRoute,
+  AttendanceRulesRoute: AttendanceRulesRoute,
   CalendarYearIdRoute: CalendarYearIdRoute,
   ChildrenStudentIdRoute: ChildrenStudentIdRoute,
   ClassesClassIdRoute: ClassesClassIdRoute,
@@ -1037,6 +1188,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeachersTeacherIdRoute: TeachersTeacherIdRoute,
   AccountIndexRoute: AccountIndexRoute,
   AdmissionFormsIndexRoute: AdmissionFormsIndexRoute,
+  AttendanceIndexRoute: AttendanceIndexRoute,
   CalendarIndexRoute: CalendarIndexRoute,
   ClassesIndexRoute: ClassesIndexRoute,
   ExamsIndexRoute: ExamsIndexRoute,
@@ -1060,8 +1212,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationsFormsIdRoute: ApplicationsFormsIdRoute,
   ApplySlugReadmissionRoute: ApplySlugReadmissionRoute,
   ApplySlugStatusRoute: ApplySlugStatusRoute,
+  AttendanceRollCallsKeyRoute: AttendanceRollCallsKeyRoute,
   ApplicationsFormsIndexRoute: ApplicationsFormsIndexRoute,
   ApplySlugIndexRoute: ApplySlugIndexRoute,
+  AttendanceRollCallsIndexRoute: AttendanceRollCallsIndexRoute,
   CheckResultSlugIndexRoute: CheckResultSlugIndexRoute,
 }
 
@@ -1085,6 +1239,10 @@ export const routeTree = rootRoute
         "/set-password",
         "/signup",
         "/applications/overview",
+        "/attendance/fines",
+        "/attendance/monthly",
+        "/attendance/my-fines",
+        "/attendance/rules",
         "/calendar/$yearId",
         "/children/$studentId",
         "/classes/$classId",
@@ -1095,6 +1253,7 @@ export const routeTree = rootRoute
         "/teachers/$teacherId",
         "/account/",
         "/admission-forms/",
+        "/attendance/",
         "/calendar/",
         "/classes/",
         "/exams/",
@@ -1118,8 +1277,10 @@ export const routeTree = rootRoute
         "/applications/forms/$id",
         "/apply/$slug/readmission",
         "/apply/$slug/status",
+        "/attendance/roll-calls/$key",
         "/applications/forms/",
         "/apply/$slug/",
+        "/attendance/roll-calls/",
         "/check-result/$slug/"
       ]
     },
@@ -1153,6 +1314,18 @@ export const routeTree = rootRoute
     "/applications/overview": {
       "filePath": "applications/overview.tsx"
     },
+    "/attendance/fines": {
+      "filePath": "attendance/fines.tsx"
+    },
+    "/attendance/monthly": {
+      "filePath": "attendance/monthly.tsx"
+    },
+    "/attendance/my-fines": {
+      "filePath": "attendance/my-fines.tsx"
+    },
+    "/attendance/rules": {
+      "filePath": "attendance/rules.tsx"
+    },
     "/calendar/$yearId": {
       "filePath": "calendar/$yearId.tsx"
     },
@@ -1182,6 +1355,9 @@ export const routeTree = rootRoute
     },
     "/admission-forms/": {
       "filePath": "admission-forms/index.tsx"
+    },
+    "/attendance/": {
+      "filePath": "attendance/index.tsx"
     },
     "/calendar/": {
       "filePath": "calendar/index.tsx"
@@ -1252,11 +1428,17 @@ export const routeTree = rootRoute
     "/apply/$slug/status": {
       "filePath": "apply/$slug/status.tsx"
     },
+    "/attendance/roll-calls/$key": {
+      "filePath": "attendance/roll-calls/$key.tsx"
+    },
     "/applications/forms/": {
       "filePath": "applications/forms/index.tsx"
     },
     "/apply/$slug/": {
       "filePath": "apply/$slug/index.tsx"
+    },
+    "/attendance/roll-calls/": {
+      "filePath": "attendance/roll-calls/index.tsx"
     },
     "/check-result/$slug/": {
       "filePath": "check-result/$slug/index.tsx"

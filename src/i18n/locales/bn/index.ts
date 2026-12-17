@@ -1,6 +1,7 @@
 import type { Catalog } from "../../types";
 import type en from "../en";
 import account from "./account";
+import attendance from "./attendance";
 import admission from "./admission";
 import auth from "./auth";
 import common from "./common";
@@ -23,6 +24,7 @@ const bn: { [K in keyof typeof en]: Catalog<(typeof en)[K]> } = {
   messages,
   settings,
   family,
+  attendance,
 };
 
 export default bn;

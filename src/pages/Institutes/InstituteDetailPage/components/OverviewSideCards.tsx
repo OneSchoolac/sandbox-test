@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { toneClass, toneTextClass } from "@/lib/tones";
 import { formatTaka } from "@/utils/currency";
 import { IconFileText } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
+import { formatCount, formatDateIn, formatPercent } from "@/i18n/format";
 import type {
   Institute,
   InstituteFeature,
@@ -246,6 +248,55 @@ export function AdminPasswordCard({ institute }: CardProps) {
         >
           Send reset link
         </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Attendance use in the last seven days (AT-O-17): a share and the fine mode, never students. */
+export function AttendanceAdoptionCard({ institute }: { institute: Institute }) {
+  const { t } = useTranslation("attendance");
+  const adoption = useInstituteDetail(institute.id).data?.attendance;
+  if (!adoption) return null;
+  const range =
+    adoption.from && adoption.to
+      ? t("adoption.range", {
+          from: formatDateIn(adoption.from, "d MMM"),
+          to: formatDateIn(adoption.to, "d MMM"),
+        })
+      : null;
+
+  return (
+    <Card className={sideCardClassName}>
+      <CardHeader className="gap-1">
+        <CardTitle className="text-base">{t("adoption.title")}</CardTitle>
+        <CardDescription>
+          {[t("adoption.description"), range].filter(Boolean).join(" ")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {!adoption.enabled ? (
+          <p className="text-muted-foreground text-sm">{t("adoption.off")}</p>
+        ) : adoption.percent == null ? (
+          <p className="text-muted-foreground text-sm">{t("adoption.none")}</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p className="text-3xl font-bold tracking-tight tabular-nums">
+              {formatPercent(adoption.percent)}
+            </p>
+            <ProgressBar value={adoption.percent} label={t("adoption.title")} />
+            <p className="text-muted-foreground text-xs">
+              {t("adoption.taken", {
+                taken: formatCount(adoption.taken),
+                expected: formatCount(adoption.expected),
+              })}
+            </p>
+          </div>
+        )}
+        <div className="flex items-center justify-between border-t pt-3 text-sm">
+          <span className="text-muted-foreground">{t("adoption.fineMode")}</span>
+          <span className="font-medium">{t(`adoption.fineModes.${adoption.fine_mode}`)}</span>
+        </div>
       </CardContent>
     </Card>
   );

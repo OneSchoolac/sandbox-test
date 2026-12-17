@@ -1,4 +1,5 @@
 import account from "./account";
+import attendance from "./attendance";
 import admission from "./admission";
 import auth from "./auth";
 import common from "./common";
@@ -21,6 +22,7 @@ const en = {
   messages,
   settings,
   family,
+  attendance,
 };
 
 export default en;

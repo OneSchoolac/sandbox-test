@@ -34,7 +34,11 @@ export type NumberSpec = {
 export type ChoiceSpec = { kind: "choice"; name: "student_login_min_class" };
 export type FieldSpec = SelectSpec | NumberSpec | ChoiceSpec;
 
-export const SECTION_FIELDS: Record<SettingsSection, FieldSpec[]> = {
+/** Sections shown as generic cards; attendance has its own card
+ * (`components/Attendance`) with copy in the `attendance` namespace. */
+export type GenericSection = Exclude<SettingsSection, "attendance">;
+
+export const SECTION_FIELDS: Record<GenericSection, FieldSpec[]> = {
   language: [
     {
       kind: "select",
@@ -80,7 +84,7 @@ export const SECTION_FIELDS: Record<SettingsSection, FieldSpec[]> = {
   ],
 };
 
-export const SECTION_ORDER: SettingsSection[] = [
+export const SECTION_ORDER: GenericSection[] = [
   "language",
   "family",
   "dashboard",

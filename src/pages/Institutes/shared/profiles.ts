@@ -38,6 +38,11 @@ export const featureMeta: Record<
     label: "Guardian dashboard",
     description: "Guardians sign in to see results and notes",
   },
+  attendance: {
+    label: "Student attendance",
+    description:
+      "Roll calls, attendance rules and alerts. Rules can be prepared while it is off",
+  },
 };
 
 export const allFeaturesOn: Record<InstituteFeature, boolean> = {
@@ -47,4 +52,6 @@ export const allFeaturesOn: Record<InstituteFeature, boolean> = {
   notices: true,
   studentDashboard: true,
   guardianDashboard: true,
+  // Off until the Owner switches it on (attendance #51).
+  attendance: false,
 };

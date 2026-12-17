@@ -5,6 +5,7 @@ import {
   type SectionPatch,
 } from "@/api/services/settingsService";
 import { dashboardSettingsKeys } from "@/api/services/dashboardSettingsService";
+import { OwnerAttendanceSection } from "@/components/Attendance/OwnerAttendanceSection";
 import { SettingsSections } from "@/components/InstituteSettings/SettingsSections";
 import { QueryState } from "@/components/QueryState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +42,9 @@ export function SettingsTab({ instituteId }: { instituteId: string }) {
               return out;
             }}
           />
+        )}
+        {query.data && (
+          <OwnerAttendanceSection instituteId={instituteId} settings={query.data} />
         )}
       </QueryState>
     </div>

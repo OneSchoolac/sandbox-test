@@ -49,6 +49,7 @@ import {
   toForm,
   type FieldSpec,
   type FieldState,
+  type GenericSection,
 } from "./fields";
 
 export type SaveSection = (
@@ -70,9 +71,9 @@ type SettingsSectionsProps = {
 export function SettingsSections({ data, onSave }: SettingsSectionsProps) {
   const { t } = useTranslation("settings");
   const editable = !!onSave && data.editable;
-  const [dirty, setDirty] = useState<SettingsSection[]>([]);
+  const [dirty, setDirty] = useState<GenericSection[]>([]);
   const markDirty = useCallback(
-    (section: SettingsSection, isDirty: boolean) =>
+    (section: GenericSection, isDirty: boolean) =>
       setDirty((current) => {
         const has = current.includes(section);
         if (isDirty === has) return current;
@@ -136,11 +137,11 @@ export function SettingsSections({ data, onSave }: SettingsSectionsProps) {
 }
 
 type SectionCardProps = {
-  section: SettingsSection;
+  section: GenericSection;
   fields: Record<string, FieldState>;
   choices: SettingsRead["choices"] | undefined;
   onSave?: SaveSection;
-  onDirtyChange: (section: SettingsSection, dirty: boolean) => void;
+  onDirtyChange: (section: GenericSection, dirty: boolean) => void;
 };
 
 function SectionCard({

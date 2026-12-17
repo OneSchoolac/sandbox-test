@@ -48,7 +48,8 @@ export const adminConsole: ConsoleConfig = {
         { title: "classesSubjects", icon: IconBook, to: "/classes", requires: "classes_subjects:read" },
         { title: "classRoutine", icon: IconCalendarWeek, to: "/routines", requires: "routine:read" },
         { title: "academicCalendar", icon: IconCalendarEvent, to: "/calendar", requires: "classes_subjects:read" },
-        { title: "attendance", icon: IconClipboardCheck, requires: "attendance:read" },
+        // The Attendance area (#55): Today first; its own sub-nav (`components/Attendance/area.ts`) has the rest.
+        { title: "attendance", icon: IconClipboardCheck, to: "/attendance", requires: "attendance:read" },
         { title: "exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
         { title: "results", icon: IconAward, to: "/results", requires: "results:publish" },
       ]

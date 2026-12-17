@@ -1,12 +1,14 @@
 import {
   IconAward,
   IconCalendarEvent,
+  IconCalendarStats,
   IconCalendarWeek,
   IconChartBar,
   IconFileText,
   IconClipboardCheck,
   IconLayoutDashboard,
   IconMessage2,
+  IconReceipt,
   IconSpeakerphone,
   IconUsersGroup,
 } from "@tabler/icons-react";
@@ -28,7 +30,11 @@ export const teacherConsole: ConsoleConfig = {
       label: "teaching",
       items: [
         { title: "myClasses", icon: IconUsersGroup, to: "/my-classes", requires: "classes_subjects:read" },
-        { title: "attendance", icon: IconClipboardCheck },
+        // Hidden while the attendance module is off (#51): today's roll calls (#53).
+        { title: "attendance", icon: IconClipboardCheck, to: "/attendance/roll-calls", requires: "attendance:record" },
+        // Monthly view of the students they teach and their own fines (#56).
+        { title: "monthlySheet", icon: IconCalendarStats, to: "/attendance/monthly", requires: "attendance:read" },
+        { title: "myFines", icon: IconReceipt, to: "/attendance/my-fines", requires: "attendance:record" },
         { title: "exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
         { title: "marksEntry", icon: IconAward, to: "/marks-entry", requires: "marks:enter" },
         { title: "classResults", icon: IconChartBar, to: "/results", requires: "results:read" },

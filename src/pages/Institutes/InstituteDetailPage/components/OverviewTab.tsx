@@ -15,6 +15,7 @@ import {
 import {
   AdminPasswordCard,
   AdmissionFormCard,
+  AttendanceAdoptionCard,
   FeatureAccessCard,
   SubscriptionCard,
 } from "./OverviewSideCards";
@@ -105,6 +106,7 @@ export function OverviewTab({ institute, profile }: OverviewTabProps) {
         <FeatureAccessCard institute={institute} profile={profile} />
         <SubscriptionCard institute={institute} profile={profile} />
         <AdmissionFormCard institute={institute} profile={profile} />
+        <AttendanceAdoptionCard institute={institute} />
         <AdminPasswordCard institute={institute} profile={profile} />
       </div>
     </div>

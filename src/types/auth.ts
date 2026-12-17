@@ -40,6 +40,8 @@ export type Permission =
   | "calendar:read"
   | "attendance:record"
   | "attendance:read"
+  | "attendance:configure"
+  | "attendance:fines"
   | "exams:read"
   | "exams:manage"
   | "marks:enter"
@@ -81,6 +83,8 @@ export type Features = {
   notices: boolean;
   studentDashboard: boolean;
   guardianDashboard: boolean;
+  /** Off unless the Owner switches it on (attendance #51). */
+  attendance: boolean;
 };
 
 /** `GET /auth/me` (docs/auth/05 §me payload). */

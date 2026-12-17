@@ -1,6 +1,7 @@
 // Owner console API (`/platform/*`, docs/adr/0001). Plain request functions;
 // failures throw `ApiError` (see `call`). Shapes mirror the backend services in
 // `oneschool-dashboard-backend/src/application/services/platform/`.
+import type { AttendanceAdoption } from "./attendanceService";
 import type {
   FormSectionDef,
   FormSettings,
@@ -118,7 +119,8 @@ export type FeatureKey =
   | "users"
   | "notices"
   | "studentDashboard"
-  | "guardianDashboard";
+  | "guardianDashboard"
+  | "attendance";
 
 export type ApiInstituteRow = {
   id: string;
@@ -161,6 +163,8 @@ export type ApiInstitute = ApiInstituteRow & {
   suspended_note: string | null;
   suspended_at: string | null;
   support_access: boolean;
+  /** Attendance adoption (#55, AT-O-17): counts and the fine mode, no student data. */
+  attendance: AttendanceAdoption;
 };
 
 export type InstituteListParams = {

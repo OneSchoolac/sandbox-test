@@ -54,6 +54,8 @@ const common = {
     users: "Users",
     settings: "Settings",
     fees: "Fees",
+    monthlySheet: "Monthly sheet",
+    myFines: "My fines",
     account: "Account",
     more: "More",
     main: "Main",

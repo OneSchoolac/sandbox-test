@@ -54,6 +54,8 @@ const common: Catalog<typeof en> = {
     users: "ব্যবহারকারী",
     settings: "সেটিংস",
     fees: "ফি",
+    monthlySheet: "মাসিক হাজিরা",
+    myFines: "আমার জরিমানা",
     account: "অ্যাকাউন্ট",
     more: "আরও",
     main: "প্রধান",

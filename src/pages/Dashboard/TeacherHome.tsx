@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { IconAward, IconFileText, IconUsersGroup } from "@tabler/icons-react";
 import { apiClient } from "@/api/clients/apiClient";
-import { useMe } from "@/api/hooks/useMe";
+import { useMyRollCallsToday } from "@/api/hooks/useAttendance";
+import { can, useMe } from "@/api/hooks/useMe";
 import { useWeek } from "@/api/hooks/useRoutine";
 import { useTeachingOverview } from "@/api/hooks/useSchool";
 import { getTeacherResults } from "@/api/services/assessmentsService";
@@ -35,7 +36,9 @@ export function TeacherHome({ greeting }: { greeting: string }) {
   const exams = results.data?.exams ?? [];
   const toFinish = finishItems(exams);
   const week = useWeek("me");
+  const rollCalls = useMyRollCallsToday(can(me, "attendance:record"));
   const { refetch: refetchWeek } = week;
+  const { refetch: refetchRollCalls } = rollCalls;
   const { refetch: refetchResults } = results;
   const { refetch: refetchBell } = bell;
   // Owner-configured: the school's override, else the platform default.
@@ -47,7 +50,8 @@ export function TeacherHome({ greeting }: { greeting: string }) {
       void refetchWeek();
       void refetchResults();
       void refetchBell();
-    }, [refetchWeek, refetchResults, refetchBell]),
+      if (can(me, "attendance:record")) void refetchRollCalls();
+    }, [refetchWeek, refetchResults, refetchBell, refetchRollCalls, me]),
   });
 
   return <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
@@ -56,7 +60,7 @@ export function TeacherHome({ greeting }: { greeting: string }) {
       <p className="text-muted-foreground mt-1 text-sm">Your day at {me?.institute?.name || "your school"}.</p>
     </header>
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
-      <div className={cn("min-w-0", toFinish.length ? "xl:col-span-2" : "xl:col-span-3")}><MyTodayPanel week={week} now={live.now} paused={live.paused} onResume={live.resume} /></div>
+      <div className={cn("min-w-0", toFinish.length ? "xl:col-span-2" : "xl:col-span-3")}><MyTodayPanel week={week} now={live.now} paused={live.paused} onResume={live.resume} rollCalls={rollCalls.data} /></div>
       {toFinish.length > 0 && <FinishToday items={toFinish} />}
     </div>
     <section className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5">

@@ -2,12 +2,14 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { IconCalendarWeek, IconPlayerPause, IconUsersGroup } from "@tabler/icons-react";
 import { useCurrentYear, useSections } from "@/api/hooks/useSchool";
+import type { RollCallsToday } from "@/api/services/attendanceService";
 import type { ApiWeek } from "@/api/services/routineService";
 import { isApiError } from "@/api/services/identityService";
 import Button from "@/components/common/Button";
 import { QueryState } from "@/components/QueryState";
 import { PeriodRow } from "./PeriodRow";
 import { QuoteCard } from "./QuoteCard";
+import { RollCallsDue } from "./RollCallsDue";
 import { quoteFor } from "./quotes";
 import {
   buildDay,
@@ -25,10 +27,12 @@ type MyTodayPanelProps = {
   now: Date;
   paused: boolean;
   onResume: () => void;
+  /** Today's roll calls when the teacher records attendance (#53). */
+  rollCalls?: RollCallsToday;
 };
 
 /** Hackathon card 1 · My Today: today's periods, cover, and what's next. */
-export function MyTodayPanel({ week, now, paused, onResume }: MyTodayPanelProps) {
+export function MyTodayPanel({ week, now, paused, onResume, rollCalls }: MyTodayPanelProps) {
   const { year } = useCurrentYear();
   const sections = useSections(year?.id, !!year);
   const classOf = new Map(
@@ -62,6 +66,8 @@ export function MyTodayPanel({ week, now, paused, onResume }: MyTodayPanelProps)
           </Button>
         </div>
       </div>
+
+      <RollCallsDue today={rollCalls} />
 
       {noProfile ? (
         <NoRoutine />

@@ -34,6 +34,7 @@ import { StudentHeader } from "./components/StudentHeader";
 import { StudentNotes } from "./components/StudentNotes";
 import { StudentDocuments } from "./components/StudentDocuments";
 import { StudentSubjects } from "./components/StudentSubjects";
+import { StudentAttendance } from "./components/StudentAttendance";
 import { sectionLabel } from "@/utils/sections";
 import { MarksheetDialog } from "@/pages/Results/shared/MarksheetDialog";
 
@@ -43,8 +44,8 @@ const route = getRouteApi("/students/$studentId");
 const isNotFound = (err: unknown) =>
   isApiError(err) && [400, 404, 422].includes(err.status);
 
-// Figma A02.04 · Student profile · Overview. Attendance (in the frame) is out
-// of the API's scope for now (ARD 0004 §Goals).
+// Figma A02.04 · Student profile · Overview. The Attendance tab reads the
+// attendance module (#56) when the school has it and the user may read it.
 export default function StudentProfilePage() {
   const { studentId } = route.useParams();
   const routeSearch = route.useSearch();
@@ -62,6 +63,7 @@ export default function StudentProfilePage() {
     "Overview",
     "Subjects",
     ...(can("results:read") ? ["Results"] : []),
+    ...(can("attendance:read") ? ["Attendance"] : []),
     "Documents",
     ...(can("student_notes:read") ? ["Notes"] : []),
   ];
@@ -214,6 +216,9 @@ export default function StudentProfilePage() {
         <StudentSubjects studentId={studentId} canManage={canManage} />
       ) : null}
       {activeTab === "Results" && can("results:read") ? <ResultsHistory results={results} onOpenMarksheet={setMarksheetExam} /> : null}
+      {activeTab === "Attendance" && can("attendance:read") ? (
+        <StudentAttendance studentId={studentId} />
+      ) : null}
       {activeTab === "Documents" ? (
         <StudentDocuments studentId={studentId} canManage={canManage} />
       ) : null}

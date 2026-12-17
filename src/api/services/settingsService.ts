@@ -21,14 +21,29 @@ export type SettingsSections = {
   };
   dashboard: { refresh_seconds: SettingField<number> };
   routine: { teacher_daily_limit: SettingField<number> };
+  attendance: {
+    late_enabled: SettingField<boolean>;
+    /** null = until the end of the roll call's date. */
+    correction_hours: SettingField<number | null>;
+    absence_sms: SettingField<boolean>;
+    missing_later_sms: SettingField<boolean>;
+    exam_day_attendance: SettingField<boolean>;
+    low_attendance_percent: SettingField<number>;
+    fine_mode: SettingField<FineMode>;
+  };
 };
+
+export type FineMode = "off" | "track_only" | "visible";
 
 export type PlayfulMode = "user_opt_out" | "user_opt_in" | "locked_off";
 export type SettingsSection = keyof SettingsSections;
 export type SettingChoice = { value: string; label: string; label_bn: string | null };
 export type SettingsRead = {
   sections: SettingsSections;
+  /** Every section is editable (Owner console). */
   editable: boolean;
+  /** The sections the signed-in person may save (school: attendance, #51). */
+  editable_sections: SettingsSection[];
   /** Options that depend on the school (its class levels). */
   choices: { student_login_min_class: SettingChoice[] };
 };
@@ -45,6 +60,8 @@ export type SectionPatch<S extends SettingsSection> = {
 export const SETTINGS_BOUNDS = {
   refresh_seconds: { min: 15, max: 600 },
   teacher_daily_limit: { min: 1, max: 15 },
+  correction_hours: { min: 1, max: 72 },
+  low_attendance_percent: { min: 1, max: 100 },
 } as const;
 
 export const settingsKeys = {
@@ -71,3 +88,9 @@ export const patchInstituteSettings = <S extends SettingsSection>(
 
 export const getSchoolSettings = () =>
   call<SettingsRead>(apiClient.get("/settings"));
+
+/** School side: save a section listed in `editable_sections` (#51). */
+export const patchSchoolSettings = <S extends SettingsSection>(
+  section: S,
+  body: SectionPatch<S>
+) => call<SettingsRead>(apiClient.patch(`/settings/${section}`, body));

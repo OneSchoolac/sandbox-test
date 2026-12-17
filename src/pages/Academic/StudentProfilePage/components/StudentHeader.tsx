@@ -185,7 +185,7 @@ export function StudentHeader({
       </div>
       <ProfileTabs
         label="Student profile sections"
-        tabs={["Overview", "Subjects", "Results", "Documents", "Notes"]}
+        tabs={["Overview", "Subjects", "Results", "Attendance", "Documents", "Notes"]}
         activeTab={activeTab}
         enabledTabs={enabledTabs}
         onSelect={onTabChange}

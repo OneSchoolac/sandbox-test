@@ -167,6 +167,36 @@ export default function FamilyResultsPage() {
                       .join(" · ")}
                   </p>
                 </div>
+                {child.standing && (
+                  <section className="rounded-xl border bg-card p-5 space-y-3">
+                    <h3 className="font-semibold">{t("family.standing")}</h3>
+                    <p className="text-sm">
+                      {t("family.attendance")}:{" "}
+                      {child.standing.attendance_percent ?? "—"}%
+                      {child.standing.attendance_minimum_percent != null &&
+                        ` / ${child.standing.attendance_minimum_percent}%`}
+                    </p>
+                    {child.standing.class_test_average.map((subject) => (
+                      <p key={subject.name} className="text-sm">
+                        {pick(subject.name, subject.name_bn)}:{" "}
+                        {subject.average_percent}%
+                      </p>
+                    ))}
+                    {child.standing.class_tests.length > 0 && (
+                      <div className="border-t pt-2 space-y-1">
+                        {child.standing.class_tests.map((test) => (
+                          <p key={test.id} className="text-sm">
+                            {pick(test.subject_name, test.subject_name_bn)} ·{" "}
+                            {test.title || test.date}:{" "}
+                            {test.status === "absent"
+                              ? "—"
+                              : `${test.marks}/${test.full_marks}`}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
                 {!latest ? (
                   <Empty text={t("family.none")} />
                 ) : (

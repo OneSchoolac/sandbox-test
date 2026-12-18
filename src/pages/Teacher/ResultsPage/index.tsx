@@ -41,11 +41,15 @@ import { useDebounced } from "@/hooks/useDebounced";
 import { placeName } from "@/utils/sections";
 import { ChipGroup } from "@/components/ChipGroup";
 import { PaperTable } from "./PaperTable";
+import { ClassTests } from "./ClassTests";
+import { useAuth } from "@/hooks/useAuth";
 import { RatingTable } from "./RatingTable";
 import { isMarkComplete, sanitizeMark } from "./markEntry";
 import { SortHeader } from "@/components/DataTable/SortHeader";
 import { useRollSort } from "@/hooks/useRollSort";
 import { ariaSort } from "@/lib/rollSort";
+import { useSession } from "@/hooks/useSession";
+import { ManualMarksGrid } from "@/components/ResultPolicy/ManualMarksGrid";
 
 const route = getRouteApi("/marks-entry/");
 
@@ -339,6 +343,8 @@ function MarksSheetView({ exam, paper, onBack }: { exam: TeacherExam; paper: Sel
 }
 
 export default function ResultsPage() {
+  const session = useSession();
+  const { can } = useAuth();
   const examsQuery = useQuery({ queryKey: ["teacher-results"], queryFn: () => paperApi.getTeacherResults() });
   const exams = useMemo(() => examsQuery.data?.exams ?? [], [examsQuery.data?.exams]);
   const [selected, setSelected] = useState<{ exam: TeacherExam; paper: SelectedPaper } | null>(null);
@@ -357,9 +363,11 @@ export default function ResultsPage() {
   }, [link.exam_id, link.section_id, link.subject_id, linked.isSuccess, linked.isError, linked.data, navigate]);
   return (
     <Page className="result-page gap-6">
+      {can("marks:class_test") && <ClassTests />}
       <QueryState query={examsQuery} label="results" loadingClassName="h-[720px]">
         {selected ? <MarksSheetView key={`${selected.exam.id}:${selected.paper.class_section_id}:${selected.paper.subject_id}`} exam={selected.exam} paper={selected.paper} onBack={() => setSelected(null)} /> : exams.length ? <Overview exams={exams} onOpen={(exam, paper) => setSelected({ exam, paper })} /> : <><div><h1 className="text-[30px] leading-[35px] font-semibold text-foreground">Result</h1><p className="mt-1 text-sm text-muted-foreground">Enter marks for the subjects assigned to you.</p></div><EmptyResults /></>}
       </QueryState>
+      {!selected && session.year && can("marks:manual") && <ManualMarksGrid yearId={session.year.id} />}
     </Page>
   );
 }

@@ -120,7 +120,8 @@ export type FeatureKey =
   | "notices"
   | "studentDashboard"
   | "guardianDashboard"
-  | "attendance";
+  | "attendance"
+  | "resultPolicy";
 
 export type ApiInstituteRow = {
   id: string;

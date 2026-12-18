@@ -12,6 +12,7 @@ import {
   IconLayoutDashboard,
   IconMessage2,
   IconPresentation,
+  IconScale,
   IconSchool,
   IconSettings,
   IconSpeakerphone,
@@ -52,6 +53,8 @@ export const adminConsole: ConsoleConfig = {
         { title: "attendance", icon: IconClipboardCheck, to: "/attendance", requires: "attendance:read" },
         { title: "exams", icon: IconFileText, to: "/exams", requires: "exams:read" },
         { title: "results", icon: IconAward, to: "/results", requires: "results:publish" },
+        // Result policy (#69): admins edit, staff read; only while the module is on.
+        { title: "resultPolicy", icon: IconScale, to: "/results/policy", requires: "results:policy" },
       ]
     },
     // An admin who also teaches (owner decision 2026-12-12): their own classes and papers.

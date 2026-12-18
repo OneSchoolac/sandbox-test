@@ -3,6 +3,7 @@ import {
   IconBuilding,
   IconCalendarEvent,
   IconFileText,
+  IconScale,
   IconUser,
   IconWallet,
 } from "@tabler/icons-react";
@@ -33,6 +34,7 @@ export const ownerConsole: ConsoleConfig = {
         },
         { title: "subjectsDirectory", icon: IconBook2, to: "/subjects" },
         { title: "holidayLists", icon: IconCalendarEvent, to: "/holiday-templates" },
+        { title: "resultPresets", icon: IconScale, to: "/result-presets" },
         {
           title: "payments",
           icon: IconWallet,

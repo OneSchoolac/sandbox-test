@@ -20,6 +20,7 @@ export type Permission =
   | "subjects_directory:manage"
   | "holiday_templates:manage"
   | "payments:manage"
+  | "result_presets:manage"
   | "support:impersonate"
   // Institute
   | "institute_settings:manage"
@@ -44,10 +45,12 @@ export type Permission =
   | "attendance:fines"
   | "exams:read"
   | "exams:manage"
-  | "marks:enter"
+  | "marks:class_test" | "marks:enter"
   | "marks:read"
+  | "marks:manual"
   | "results:read"
   | "results:publish"
+  | "results:policy"
   | "admission_forms:manage"
   | "admissions:read"
   | "admissions:update"
@@ -85,6 +88,8 @@ export type Features = {
   guardianDashboard: boolean;
   /** Off unless the Owner switches it on (attendance #51). */
   attendance: boolean;
+  /** Result policy (spec result-policy #69): off unless the Owner switches it on. */
+  resultPolicy: boolean;
 };
 
 /** `GET /auth/me` (docs/auth/05 §me payload). */
@@ -107,7 +112,11 @@ export type Me = {
     locale: Locale;
     document_locale: "en" | "bn" | "both";
     /** Resolved from the school's mode and the user's choice (#37). */
-    playful_effects: { enabled: boolean; can_toggle: boolean; preference: boolean | null };
+    playful_effects: {
+      enabled: boolean;
+      can_toggle: boolean;
+      preference: boolean | null;
+    };
     guardian_milestones: boolean;
     refresh_seconds: number;
   };

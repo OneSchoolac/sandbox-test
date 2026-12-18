@@ -1,3 +1,5 @@
+import { FinalResultTab } from "./FinalResultTab";
+import { ManualMarksGrid } from "@/components/ResultPolicy/ManualMarksGrid";
 import { useExam, useExams } from "@/api/hooks/useAssessments";
 import type { ExamClass, ExamDetail } from "@/api/services/assessmentsService";
 import Button from "@/components/common/Button";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { IconSend } from "@tabler/icons-react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ClassResultView } from "./components/ClassResultView";
 import { FamilyAccess } from "./components/FamilyAccess";
 import {
@@ -35,6 +38,9 @@ export default function ResultsHubPage() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const session = useSession();
+  const { me } = useAuth();
+  const { t } = useTranslation("resultPolicy");
+  const [mode, setMode] = useState<"exam" | "final">("exam");
   const examsQuery = useExams({
     academic_year_id: session.year?.id,
     page_size: 100,
@@ -91,33 +97,56 @@ export default function ResultsHubPage() {
           </>
         }
       />
-      <QueryState query={examsQuery} label="exams" loadingClassName="h-64">
-        {!examId ? (
-          <div className="flex min-h-72 items-center justify-center rounded-xl border bg-card">
-            <SessionEmptyState
-              what="exam results"
-              description="Results appear here once an exam opens marks entry."
-              action={
-                <Button variant="outline" asChild>
-                  <Link to="/exams">Go to Exams</Link>
-                </Button>
-              }
-            />
-          </div>
-        ) : (
-          <QueryState query={examQuery} label="exam" loadingClassName="h-64">
-            {exam && (
-              <ExamResults
-                key={exam.id}
-                exam={exam}
-                classId={search.class_id}
-                tab={search.tab ?? "sheet"}
-                onSearch={setSearch}
+      {me?.features?.resultPolicy && (
+        <div role="tablist" className="mb-4 flex gap-2">
+          <Button
+            variant={mode === "exam" ? "default" : "outline"}
+            onClick={() => setMode("exam")}
+          >
+            {t("final.examsTab")}
+          </Button>
+          <Button
+            variant={mode === "final" ? "default" : "outline"}
+            onClick={() => setMode("final")}
+          >
+            {t("final.finalTab")}
+          </Button>
+        </div>
+      )}
+      {mode === "final" && session.year ? (
+        <>
+          <FinalResultTab yearId={session.year.id} />
+          <ManualMarksGrid yearId={session.year.id} />
+        </>
+      ) : (
+        <QueryState query={examsQuery} label="exams" loadingClassName="h-64">
+          {!examId ? (
+            <div className="flex min-h-72 items-center justify-center rounded-xl border bg-card">
+              <SessionEmptyState
+                what="exam results"
+                description="Results appear here once an exam opens marks entry."
+                action={
+                  <Button variant="outline" asChild>
+                    <Link to="/exams">Go to Exams</Link>
+                  </Button>
+                }
               />
-            )}
-          </QueryState>
-        )}
-      </QueryState>
+            </div>
+          ) : (
+            <QueryState query={examQuery} label="exam" loadingClassName="h-64">
+              {exam && (
+                <ExamResults
+                  key={exam.id}
+                  exam={exam}
+                  classId={search.class_id}
+                  tab={search.tab ?? "sheet"}
+                  onSearch={setSearch}
+                />
+              )}
+            </QueryState>
+          )}
+        </QueryState>
+      )}
     </Page>
   );
 }

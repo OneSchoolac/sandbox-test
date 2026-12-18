@@ -44,7 +44,8 @@ export type InstituteFeature =
   | "notices"
   | "studentDashboard"
   | "guardianDashboard"
-  | "attendance";
+  | "attendance"
+  | "resultPolicy";
 
 /** Contact and setup details shown on the detail page and edited in "Edit info". */
 export type InstituteProfile = {

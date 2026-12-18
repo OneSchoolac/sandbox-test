@@ -3,6 +3,8 @@ import type en from "../en/results";
 
 const results: Catalog<typeof en> = {
   family: {
+    standing: "বর্তমান অবস্থান",
+    attendance: "উপস্থিতি",
     title: "ফলাফল",
     descStudent: "তোমার প্রকাশিত পরীক্ষার ফলাফল।",
     descGuardian: "এই স্কুলে আপনার সন্তানদের প্রকাশিত পরীক্ষার ফলাফল।",

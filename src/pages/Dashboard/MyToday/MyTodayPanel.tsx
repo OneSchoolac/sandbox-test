@@ -6,6 +6,8 @@ import type { RollCallsToday } from "@/api/services/attendanceService";
 import type { ApiWeek } from "@/api/services/routineService";
 import { isApiError } from "@/api/services/identityService";
 import Button from "@/components/common/Button";
+import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import { QueryState } from "@/components/QueryState";
 import { PeriodRow } from "./PeriodRow";
 import { QuoteCard } from "./QuoteCard";
@@ -33,6 +35,8 @@ type MyTodayPanelProps = {
 
 /** Hackathon card 1 · My Today: today's periods, cover, and what's next. */
 export function MyTodayPanel({ week, now, paused, onResume, rollCalls }: MyTodayPanelProps) {
+  const { can } = useAuth();
+  const { t } = useTranslation("resultPolicy");
   const { year } = useCurrentYear();
   const sections = useSections(year?.id, !!year);
   const classOf = new Map(
@@ -58,6 +62,7 @@ export function MyTodayPanel({ week, now, paused, onResume, rollCalls }: MyToday
               Updates paused · Resume
             </Button>
           )}
+          {can("marks:class_test") && <Button variant="outline" size="sm" asChild><Link to="/marks-entry" hash="class-tests">{t("classTests.newTest")}</Link></Button>}
           <Button variant="outline" size="sm" asChild>
             <Link to="/routines">
               <IconCalendarWeek />

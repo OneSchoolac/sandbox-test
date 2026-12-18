@@ -24,9 +24,12 @@ export type MarksheetSubject = {
   status: MarkEntryStatus;
   passed: boolean | null;
   grade: string | null;
+  gradeBn?: string | null;
   gradePoint: number | null;
   inGpa: boolean;
   isFourth: boolean;
+  grace?: number;
+  components?: Record<string, number>;
   /** Descriptive (pre-primary) classes: a rating instead of marks. */
   rating?: string | null;
   ratingBn?: string | null;
@@ -50,6 +53,7 @@ export type MarksheetData = {
   gpa: number | null;
   gpaWithoutFourth: number | null;
   grade: string | null;
+  gradeBn?: string | null;
   totalObtained: number;
   totalFull: number;
   percent: number | null;
@@ -136,6 +140,50 @@ export function marksheetFromPublished(
   sheet: PublishedMarksheet,
   options: { school?: string } = {}
 ): MarksheetData {
+  if (sheet.kind === "final" && sheet.final_subjects) {
+    const result = sheet.result;
+    const total = Number(sheet.summary.total_obtained);
+    const full = Number(sheet.summary.total_full);
+    return {
+      school: options.school,
+      exam: examLabel(sheet.exam.name, sheet.exam.academic_year_name),
+      student: {
+        name: sheet.student.name,
+        nameBn: sheet.student.name_bn,
+        admissionNumber: sheet.student.admission_number,
+        className: sheet.student.class_level_name ?? "",
+        classNameBn: sheet.student.class_level_name_bn,
+        sectionName: sheet.student.class_section_name ?? "",
+        rollNumber: sheet.student.roll_number,
+      },
+      scheme: result?.scheme ?? "gpa",
+      outcome: result?.outcome ?? "pending",
+      gpa: num(result?.gpa),
+      gpaWithoutFourth: null,
+      grade: result?.division?.name_en ?? null,
+      gradeBn: result?.division?.name_bn ?? null,
+      totalObtained: total,
+      totalFull: full,
+      percent: full ? Math.round((total * 10000) / full) / 100 : null,
+      subjects: sheet.final_subjects.map((subject) => ({
+        code: subject.code,
+        name: subject.name,
+        fullMarks: subject.full_marks,
+        obtained: subject.final_mark,
+        parts: null,
+        status: subject.status,
+        passed: subject.passed,
+        grade: subject.grade,
+        gradePoint: subject.grade_point,
+        inGpa: subject.in_gpa,
+        isFourth: subject.is_fourth,
+        grace: subject.grace,
+        components: subject.components,
+      })),
+      positions: sheet.positions ?? undefined,
+      documentLocale: sheet.document_locale,
+    };
+  }
   const papers = new Map(
     sheet.subjects.map((paper) => [paper.subject_code, paper])
   );

@@ -27,6 +27,7 @@ import { Route as StudentsIndexImport } from './routes/students/index'
 import { Route as SettingsIndexImport } from './routes/settings/index'
 import { Route as RoutinesIndexImport } from './routes/routines/index'
 import { Route as ResultsIndexImport } from './routes/results/index'
+import { Route as ResultPresetsIndexImport } from './routes/result-presets/index'
 import { Route as PaymentsIndexImport } from './routes/payments/index'
 import { Route as NoticesIndexImport } from './routes/notices/index'
 import { Route as MyProfileIndexImport } from './routes/my-profile/index'
@@ -45,6 +46,7 @@ import { Route as AccountIndexImport } from './routes/account/index'
 import { Route as TeachersTeacherIdImport } from './routes/teachers/$teacherId'
 import { Route as StudentsYearEndImport } from './routes/students/year-end'
 import { Route as StudentsStudentIdImport } from './routes/students/$studentId'
+import { Route as ResultsPolicyImport } from './routes/results/policy'
 import { Route as InstitutesInstituteIdImport } from './routes/institutes/$instituteId'
 import { Route as HolidayTemplatesTemplateIdImport } from './routes/holiday-templates/$templateId'
 import { Route as ClassesClassIdImport } from './routes/classes/$classId'
@@ -163,6 +165,12 @@ const ResultsIndexRoute = ResultsIndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const ResultPresetsIndexRoute = ResultPresetsIndexImport.update({
+  id: '/result-presets/',
+  path: '/result-presets/',
+  getParentRoute: () => rootRoute,
+} as any)
+
 const PaymentsIndexRoute = PaymentsIndexImport.update({
   id: '/payments/',
   path: '/payments/',
@@ -268,6 +276,12 @@ const StudentsYearEndRoute = StudentsYearEndImport.update({
 const StudentsStudentIdRoute = StudentsStudentIdImport.update({
   id: '/students/$studentId',
   path: '/students/$studentId',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const ResultsPolicyRoute = ResultsPolicyImport.update({
+  id: '/results/policy',
+  path: '/results/policy',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -526,6 +540,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstitutesInstituteIdImport
       parentRoute: typeof rootRoute
     }
+    '/results/policy': {
+      id: '/results/policy'
+      path: '/results/policy'
+      fullPath: '/results/policy'
+      preLoaderRoute: typeof ResultsPolicyImport
+      parentRoute: typeof rootRoute
+    }
     '/students/$studentId': {
       id: '/students/$studentId'
       path: '/students/$studentId'
@@ -650,6 +671,13 @@ declare module '@tanstack/react-router' {
       path: '/payments'
       fullPath: '/payments'
       preLoaderRoute: typeof PaymentsIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/result-presets/': {
+      id: '/result-presets/'
+      path: '/result-presets'
+      fullPath: '/result-presets'
+      preLoaderRoute: typeof ResultPresetsIndexImport
       parentRoute: typeof rootRoute
     }
     '/results/': {
@@ -789,6 +817,7 @@ export interface FileRoutesByFullPath {
   '/classes/$classId': typeof ClassesClassIdRoute
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
+  '/results/policy': typeof ResultsPolicyRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -807,6 +836,7 @@ export interface FileRoutesByFullPath {
   '/my-profile': typeof MyProfileIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
+  '/result-presets': typeof ResultPresetsIndexRoute
   '/results': typeof ResultsIndexRoute
   '/routines': typeof RoutinesIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -845,6 +875,7 @@ export interface FileRoutesByTo {
   '/classes/$classId': typeof ClassesClassIdRoute
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
+  '/results/policy': typeof ResultsPolicyRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -863,6 +894,7 @@ export interface FileRoutesByTo {
   '/my-profile': typeof MyProfileIndexRoute
   '/notices': typeof NoticesIndexRoute
   '/payments': typeof PaymentsIndexRoute
+  '/result-presets': typeof ResultPresetsIndexRoute
   '/results': typeof ResultsIndexRoute
   '/routines': typeof RoutinesIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -902,6 +934,7 @@ export interface FileRoutesById {
   '/classes/$classId': typeof ClassesClassIdRoute
   '/holiday-templates/$templateId': typeof HolidayTemplatesTemplateIdRoute
   '/institutes/$instituteId': typeof InstitutesInstituteIdRoute
+  '/results/policy': typeof ResultsPolicyRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/students/year-end': typeof StudentsYearEndRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
@@ -920,6 +953,7 @@ export interface FileRoutesById {
   '/my-profile/': typeof MyProfileIndexRoute
   '/notices/': typeof NoticesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
+  '/result-presets/': typeof ResultPresetsIndexRoute
   '/results/': typeof ResultsIndexRoute
   '/routines/': typeof RoutinesIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -960,6 +994,7 @@ export interface FileRouteTypes {
     | '/classes/$classId'
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
+    | '/results/policy'
     | '/students/$studentId'
     | '/students/year-end'
     | '/teachers/$teacherId'
@@ -978,6 +1013,7 @@ export interface FileRouteTypes {
     | '/my-profile'
     | '/notices'
     | '/payments'
+    | '/result-presets'
     | '/results'
     | '/routines'
     | '/settings'
@@ -1015,6 +1051,7 @@ export interface FileRouteTypes {
     | '/classes/$classId'
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
+    | '/results/policy'
     | '/students/$studentId'
     | '/students/year-end'
     | '/teachers/$teacherId'
@@ -1033,6 +1070,7 @@ export interface FileRouteTypes {
     | '/my-profile'
     | '/notices'
     | '/payments'
+    | '/result-presets'
     | '/results'
     | '/routines'
     | '/settings'
@@ -1070,6 +1108,7 @@ export interface FileRouteTypes {
     | '/classes/$classId'
     | '/holiday-templates/$templateId'
     | '/institutes/$instituteId'
+    | '/results/policy'
     | '/students/$studentId'
     | '/students/year-end'
     | '/teachers/$teacherId'
@@ -1088,6 +1127,7 @@ export interface FileRouteTypes {
     | '/my-profile/'
     | '/notices/'
     | '/payments/'
+    | '/result-presets/'
     | '/results/'
     | '/routines/'
     | '/settings/'
@@ -1127,6 +1167,7 @@ export interface RootRouteChildren {
   ClassesClassIdRoute: typeof ClassesClassIdRoute
   HolidayTemplatesTemplateIdRoute: typeof HolidayTemplatesTemplateIdRoute
   InstitutesInstituteIdRoute: typeof InstitutesInstituteIdRoute
+  ResultsPolicyRoute: typeof ResultsPolicyRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
   StudentsYearEndRoute: typeof StudentsYearEndRoute
   TeachersTeacherIdRoute: typeof TeachersTeacherIdRoute
@@ -1145,6 +1186,7 @@ export interface RootRouteChildren {
   MyProfileIndexRoute: typeof MyProfileIndexRoute
   NoticesIndexRoute: typeof NoticesIndexRoute
   PaymentsIndexRoute: typeof PaymentsIndexRoute
+  ResultPresetsIndexRoute: typeof ResultPresetsIndexRoute
   ResultsIndexRoute: typeof ResultsIndexRoute
   RoutinesIndexRoute: typeof RoutinesIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
@@ -1183,6 +1225,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClassesClassIdRoute: ClassesClassIdRoute,
   HolidayTemplatesTemplateIdRoute: HolidayTemplatesTemplateIdRoute,
   InstitutesInstituteIdRoute: InstitutesInstituteIdRoute,
+  ResultsPolicyRoute: ResultsPolicyRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,
   StudentsYearEndRoute: StudentsYearEndRoute,
   TeachersTeacherIdRoute: TeachersTeacherIdRoute,
@@ -1201,6 +1244,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyProfileIndexRoute: MyProfileIndexRoute,
   NoticesIndexRoute: NoticesIndexRoute,
   PaymentsIndexRoute: PaymentsIndexRoute,
+  ResultPresetsIndexRoute: ResultPresetsIndexRoute,
   ResultsIndexRoute: ResultsIndexRoute,
   RoutinesIndexRoute: RoutinesIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
@@ -1248,6 +1292,7 @@ export const routeTree = rootRoute
         "/classes/$classId",
         "/holiday-templates/$templateId",
         "/institutes/$instituteId",
+        "/results/policy",
         "/students/$studentId",
         "/students/year-end",
         "/teachers/$teacherId",
@@ -1266,6 +1311,7 @@ export const routeTree = rootRoute
         "/my-profile/",
         "/notices/",
         "/payments/",
+        "/result-presets/",
         "/results/",
         "/routines/",
         "/settings/",
@@ -1341,6 +1387,9 @@ export const routeTree = rootRoute
     "/institutes/$instituteId": {
       "filePath": "institutes/$instituteId.tsx"
     },
+    "/results/policy": {
+      "filePath": "results/policy.tsx"
+    },
     "/students/$studentId": {
       "filePath": "students/$studentId.tsx"
     },
@@ -1394,6 +1443,9 @@ export const routeTree = rootRoute
     },
     "/payments/": {
       "filePath": "payments/index.tsx"
+    },
+    "/result-presets/": {
+      "filePath": "result-presets/index.tsx"
     },
     "/results/": {
       "filePath": "results/index.tsx"

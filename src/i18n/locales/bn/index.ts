@@ -9,6 +9,7 @@ import family from "./family";
 import messages from "./messages";
 import notices from "./notices";
 import results from "./results";
+import resultPolicy from "./resultPolicy";
 import settings from "./settings";
 import publicPages from "./public";
 
@@ -20,6 +21,7 @@ const bn: { [K in keyof typeof en]: Catalog<(typeof en)[K]> } = {
   public: publicPages,
   admission,
   results,
+  resultPolicy,
   notices,
   messages,
   settings,

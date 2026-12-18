@@ -36,6 +36,7 @@ export type MarksheetPaper = {
 export type DocumentLocale = "en" | "bn" | "both";
 
 export type PublishedMarksheet = {
+  kind?: "final";
   exam: {
     id: string;
     name: string;
@@ -54,6 +55,22 @@ export type PublishedMarksheet = {
     roll_number: number | null;
   };
   subjects: MarksheetPaper[];
+  final_result_id?: string;
+  final_subjects?: {
+    code: string;
+    name: string;
+    full_marks: number;
+    final_mark: number;
+    raw_mark: number;
+    grace: number;
+    components: Record<string, number>;
+    status: MarkEntryStatus;
+    passed: boolean;
+    grade: string;
+    grade_point: number;
+    in_gpa: boolean;
+    is_fourth: boolean;
+  }[];
   result: {
     scheme: ResultScheme;
     outcome: "pass" | "fail" | "pending";
@@ -62,6 +79,11 @@ export type PublishedMarksheet = {
     grade: string | null;
     failed_subjects: number;
     subjects: CombinedSubject[];
+    division?: { name_en: string; name_bn: string } | null;
+    suggested_outcome?: string;
+    condition_text_en?: string | null;
+    condition_text_bn?: string | null;
+    reasons?: { code: string; [key: string]: unknown }[];
   } | null;
   positions: Positions | null;
   corrected_at: string | null;
@@ -141,6 +163,25 @@ export type FamilyChild = {
   class_section_name: string | null;
   roll_number: number | null;
   results: FamilyResult[];
+  standing?: {
+    class_test_average: {
+      name: string;
+      name_bn: string | null;
+      average_percent: number;
+    }[];
+    attendance_percent: number | null;
+    attendance_minimum_percent: number | null;
+    class_tests: {
+      id: string;
+      subject_name: string;
+      subject_name_bn: string | null;
+      title: string | null;
+      date: string;
+      marks: number | null;
+      full_marks: number;
+      status: string;
+    }[];
+  } | null;
 };
 export const getFamilyResults = () =>
   call<{ items: FamilyChild[]; show_positions: boolean }>(

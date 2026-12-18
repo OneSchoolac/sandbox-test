@@ -75,7 +75,7 @@ function initial(rows: YearEndRow[]): Record<string, Decision> {
           roll: row.suggested!.roll_number
             ? String(row.suggested!.roll_number)
             : "",
-          note: "",
+          note: row.suggested!.condition_text ?? "",
         },
       ])
   );
@@ -385,7 +385,12 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
                         <span className="text-muted-foreground text-xs">
                           Applied for re-admission ·{" "}
                           {row.readmission.application_number}
-                          {!row.decided && " (on the annual result)"}
+                          {!row.decided && (data.final_result ? " (on the final result)" : " (on the annual result)")}
+                        </span>
+                      )}
+                      {row.class_teacher_recommendation && (
+                        <span className="text-muted-foreground text-xs">
+                          Class teacher: {row.class_teacher_recommendation}
                         </span>
                       )}
                       {rowErrors.length > 0 && (
@@ -405,6 +410,15 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
                     >
                       {resultText(row)}
                     </span>
+                    {row.reasons?.map((reason) => (
+                      <span key={reason.code} className="text-muted-foreground block text-xs">
+                        {reason.code === "attendance_below_minimum"
+                          ? `Attendance ${reason.percent}% is below ${reason.minimum_percent}%`
+                          : reason.code === "conditional_promotion"
+                            ? `${reason.failed_subjects} failed subject(s); conditional promotion suggested`
+                            : reason.code}
+                      </span>
+                    ))}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap tabular-nums">
                     {totalText(row) ?? "—"}
@@ -425,6 +439,7 @@ function Body({ yearId, data }: { yearId: string; data: YearEndSection }) {
                               {row.decision.note}
                             </span>
                           )}
+                          {row.condition_text && <span className="block">Condition: {row.condition_text}</span>}
                         </p>
                       )}
                     </TableCell>

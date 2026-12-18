@@ -202,14 +202,17 @@ export function Marksheet({
             note={
               data.grade ? (
                 <>
-                  {text((x) => x.grade)} {data.grade}
+                  {text((x) => x.grade)} {name(data.grade, data.gradeBn)}
                 </>
               ) : undefined
             }
           />
         )}
         {(!marks || !gpa) && data.grade && (
-          <Figure label={l((x) => x.grade)} value={data.grade} />
+          <Figure
+            label={l((x) => x.grade)}
+            value={name(data.grade, data.gradeBn)}
+          />
         )}
         {marks && (
           <Figure
@@ -299,6 +302,13 @@ export function Marksheet({
                         · {text((x) => x.notInGpa)}
                       </span>
                     )}
+                    {subject.components && (
+                      <span className="block text-xs text-muted-foreground">
+                        {Object.entries(subject.components)
+                          .map(([key, value]) => `${key}: ${mark(value)}`)
+                          .join(" · ")}
+                      </span>
+                    )}
                   </td>
                   {marks && (
                     <td className="text-muted-foreground px-2 py-2.5 text-right tabular-nums">
@@ -325,7 +335,9 @@ export function Marksheet({
                         low && "text-destructive font-semibold"
                       )}
                     >
-                      {status(subject)}
+                      {subject.grace && subject.status === "entered"
+                        ? `${mark((subject.obtained ?? 0) - subject.grace)} + ${mark(subject.grace)} ${locale === "bn" ? "অনুগ্রহ নম্বর" : "grace"}`
+                        : status(subject)}
                     </td>
                   )}
                   <td

@@ -7,6 +7,7 @@ import family from "./family";
 import messages from "./messages";
 import notices from "./notices";
 import results from "./results";
+import resultPolicy from "./resultPolicy";
 import settings from "./settings";
 import publicPages from "./public";
 
@@ -18,6 +19,7 @@ const en = {
   public: publicPages,
   admission,
   results,
+  resultPolicy,
   notices,
   messages,
   settings,

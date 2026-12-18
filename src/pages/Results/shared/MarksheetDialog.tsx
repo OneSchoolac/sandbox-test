@@ -89,7 +89,7 @@ export function MarksheetDialog({
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>
-          {family && (
+          {family && query.data?.kind !== "final" && (
             <Button
               variant="outline"
               disabled={!data}
@@ -110,6 +110,31 @@ export function MarksheetDialog({
       <QueryState query={query} label="marksheet" loadingClassName="h-64">
         {data && (
           <div className="grid gap-5">
+            {query.data?.kind === "final" &&
+              query.data.result?.suggested_outcome && (
+                <p className="rounded-lg border bg-muted/40 p-3 text-sm">
+                  {{
+                    en: {
+                      promote: "Promoted",
+                      promote_conditional: "Promoted on condition",
+                      repeat: "Kept back",
+                    },
+                    bn: {
+                      promote: "উত্তীর্ণ",
+                      promote_conditional: "শর্তসাপেক্ষে উত্তীর্ণ",
+                      repeat: "পুনরায় একই শ্রেণিতে",
+                    },
+                  }[locale][
+                    query.data.result.suggested_outcome as
+                      | "promote"
+                      | "promote_conditional"
+                      | "repeat"
+                  ] ?? query.data.result.suggested_outcome}
+                  {query.data.result.suggested_outcome ===
+                    "promote_conditional" &&
+                    ` · ${locale === "bn" ? query.data.result.condition_text_bn : query.data.result.condition_text_en || ""}`}
+                </p>
+              )}
             <Marksheet data={data} locale={locale} />
             <div
               data-print-root
@@ -123,7 +148,7 @@ export function MarksheetDialog({
                 className="p-2"
               />
             </div>
-            {family && sharing && (
+            {family && sharing && query.data?.kind !== "final" && (
               <div className="grid gap-3 rounded-lg border p-4 text-sm">
                 <p className="font-medium">
                   Send a copy to your own email or phone

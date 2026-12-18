@@ -1,6 +1,8 @@
 // Results (namespace `results`). Family view first (i18n migration checklist).
 const results = {
   family: {
+    standing: "Standing",
+    attendance: "Attendance",
     title: "Results",
     descStudent: "Your published exam results.",
     descGuardian: "Your children's published exam results at this school.",

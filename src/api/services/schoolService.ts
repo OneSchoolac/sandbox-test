@@ -244,6 +244,9 @@ export type YearEndRow = {
     total_full: number | string;
   } | null;
   merit_position: number | null;
+  reasons?: { code: string; [key: string]: string | number }[];
+  class_teacher_recommendation?: string | null;
+  condition_text?: string | null;
   /** Who decided, when and why; null when undecided or decided before 15 Dec 2026. */
   decision?: { decided_at: string; decided_by: string | null; note: string | null } | null;
   /** Re-admission already submitted on this placement (may precede the decision). */
@@ -252,6 +255,7 @@ export type YearEndRow = {
     outcome: YearEndOutcome;
     class_section_id: string | null;
     roll_number: number | null;
+    condition_text?: string | null;
   } | null;
 };
 
@@ -260,6 +264,7 @@ export type YearEndSection = {
   section: { id: string; name: string; class_level_id: string; class_name: string };
   /** The exam rolls and defaults come from (latest published annual exam). */
   exam: { id: string; name: string } | null;
+  final_result?: { id: string; source: "final" | "annual" } | null;
   graduates: boolean;
   next_class_level_id: string | null;
   target_year: { id: string; name: string; roll_method: RollMethod } | null;
@@ -274,6 +279,7 @@ export type YearEndItem = {
   roll_number?: number | null;
   /** Why; required against the result and for a condition (see `needsReason`). */
   note?: string | null;
+  condition_text?: string | null;
 };
 
 export const getYearEnd = (yearId: string) =>

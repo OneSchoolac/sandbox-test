@@ -65,8 +65,11 @@ function RootComponent() {
             <Outlet />
           </Layout>
           {import.meta.env.DEV && <TanStackRouterDevtools />}
-          {import.meta.env.DEV &&
-            import.meta.env.VITE_DEV_USER_SWITCHER_ENABLED === "true" && (
+          {/* Local dev, or a sandbox build (the release pipeline sets the flag).
+              The API only serves it outside APP_ENV=production. */}
+          {((import.meta.env.DEV &&
+            import.meta.env.VITE_DEV_USER_SWITCHER_ENABLED === "true") ||
+            import.meta.env.VITE_SANDBOX_USER_SWITCHER === "true") && (
               <Suspense fallback={null}><DevUserSwitcher /></Suspense>
             )}
         </ThemeProvider>

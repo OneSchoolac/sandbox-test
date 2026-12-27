@@ -252,6 +252,97 @@ const resultPolicy = {
     title: "{{name}} · {{year}}",
     description: "The policy this class uses and where each part comes from.",
   },
+  help: {
+    about: "About {{name}}",
+    sections: {
+      components:
+        "What makes up each subject's final mark: exams, class tests and hand-entered marks.",
+      missing_exam:
+        "What happens to a student's final mark when they are excused from a counted exam.",
+      pass_rules: "What a student needs to pass the year.",
+      attendance:
+        "Whether attendance adds or removes marks, and when low attendance needs your approval.",
+      grace:
+        "Extra marks given automatically to students just short of a pass or a grade. They are shown separately on the result.",
+      grading: "How final marks become grades, GPA or divisions.",
+      promotion:
+        "Who can move up even after failing a subject. These are suggestions: you still decide at year end.",
+      merit: "How merit positions are decided.",
+    },
+    kinds: {
+      exam: "Marks from an exam. The exam's results must be published for the class before the final result can be calculated.",
+      class_tests:
+        "Tests that subject teachers create and mark for their own sections.",
+      manual: "Marks a teacher types in, such as assignment or conduct.",
+    },
+    exam: "“Every exam of a type” keeps working next year without edits. If a year has several of that type, the latest one counts. Or pick one named exam.",
+    examType:
+      "Which type of exam counts here, for example Half-yearly or Annual.",
+    aggregate:
+      "All tests and Average: the average percentage of every test.\nBest of: the average of the highest ones only.",
+    bestN: "How many of the highest class tests count.",
+    label: "The name shown on results and report cards.",
+    maxMarks: "The highest mark a teacher can enter.",
+    enteredBy:
+      "Subject teacher: one mark per subject.\nClass teacher: one mark per student.",
+    counted:
+      "On: it is part of the final mark.\nOff: it is only printed on the report card.",
+    mode: "Weight (%): this part is worth a share of the final 100. Half-yearly at 30% turns 80 out of 100 into 24.\nAdded marks: marks are added on top of the weighted total.",
+    weight: "Share of the final mark. All counted weights must add up to 100%.",
+    scaleTo:
+      "Converts the marks to this maximum before adding them. Leave empty to add them as they are.",
+    excused:
+      "Applies when a student is marked exempt for an exam.\nRe-scale: the other parts are stretched to 100%.\nCount it as 0: that part scores nothing.\nAn absent student always scores 0 and does not pass the subject.",
+    passPercent:
+      "The least percentage of a subject's final mark needed to pass it.",
+    annualPass: "Saved with the policy, but not applied to results yet.",
+    core: "A student who fails any of these can never be promoted on condition.",
+    notCounted: "Saved with the policy, but not applied to results yet.",
+    marksMode:
+      "None: attendance changes no marks.\nBy band: marks by attendance percentage.\nDeduct: marks are removed below a level.\nAttendance is counted from the start of the year to today.",
+    applyTo:
+      "Each subject: the marks change every subject's final mark.\nOverall total: only the student's total changes.",
+    bands:
+      "A student gets the marks of the highest band their attendance reaches.",
+    below: "Deduction starts when attendance is under this percentage.",
+    step: "One deduction step for every this many percent under the level.",
+    perStep: "Marks removed at each step.",
+    maxDeduction: "The most marks that can be removed. Empty = no limit.",
+    minimum:
+      "Students below this are marked “needs approval”. They are never held back automatically. Empty = no minimum.",
+    graceEnabled:
+      "Adds grace marks automatically within the limits below, smallest gaps first.",
+    perSubject: "The most grace marks one subject can get.",
+    maxSubjects: "The most subjects per student that can get grace.",
+    maxTotal: "The most grace marks one student can get across all subjects.",
+    reach:
+      "Only reach a pass: grace helps failing subjects.\nAlso lift a grade edge: leftover grace can move a passed subject up to the next grade.",
+    scheme:
+      "Each class's own scheme follows the class settings. Divisions uses the bands you enter here; GPA is then not shown.",
+    divisions:
+      "The division a student gets from their overall percentage. Failed students get none.",
+    conditional:
+      "Suggests promotion on condition for a student who fails only a few non-core subjects.",
+    maxFailed:
+      "More failed subjects than this means the student is suggested to repeat.",
+    minPercent:
+      "The overall percentage also needed for promotion on condition. Empty = no minimum.",
+    conditionText:
+      "The condition written on the final result of a student promoted on condition.",
+    meritSource:
+      "Sets the merit order for new-session roll numbers. Positions on the final result sheet always use the final result.",
+    meritFailed:
+      "Saved with the policy, but not applied yet. Failed students get no position.",
+  },
+  examNotice: {
+    title: "This sheet shows {{exam}} marks only",
+    body: "{{class}}'s result policy combines {{parts}} into the final result. This exam's sheet doesn't include the others.",
+    waiting: "The final result is waiting for inputs.",
+    ready:
+      "The final result is ready to review, but not published. Families can't see it yet.",
+    published: "The final result is published.",
+    view: "View final result",
+  },
   final: {
     examsTab: "Exams",
     finalTab: "Final result",

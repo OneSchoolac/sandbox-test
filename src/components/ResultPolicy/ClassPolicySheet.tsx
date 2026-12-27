@@ -33,7 +33,11 @@ export function ClassPolicySheet({
   const query = useClassPolicy(instituteId, yearId, classId);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-xl">
+      <SheetContent
+        side="right"
+        className="w-full gap-0 p-0 sm:max-w-xl"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <SheetHeader className="border-b px-6 py-5 pr-12">
           <SheetTitle className="text-lg">
             {t("effective.title", { name: className_, year: yearName })}

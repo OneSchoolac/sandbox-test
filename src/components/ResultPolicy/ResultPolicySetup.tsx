@@ -41,6 +41,7 @@ import { toast } from "react-toastify";
 import { ClassPolicySheet } from "./ClassPolicySheet";
 import { PolicyEditorSheet } from "./PolicyEditorSheet";
 import { PolicySummary } from "./PolicySummary";
+import { FinalResultTab } from "@/pages/Results/ResultsHubPage/FinalResultTab";
 
 type Editor =
   | {
@@ -124,8 +125,11 @@ function Setup({
     );
     onYear(year.id);
   };
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: resultPolicyKeys.all });
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: resultPolicyKeys.all });
+    await queryClient.invalidateQueries({ queryKey: ["final-cards", year.id] });
+    await queryClient.invalidateQueries({ queryKey: ["final-sheet", year.id] });
+  };
 
   const openDefault = (initial: PolicyDocument, presetId?: string) =>
     setEditor({ session, open: true, kind: "default", initial, presetId });
@@ -342,6 +346,8 @@ function Setup({
           )}
         </CardContent>
       </Card>
+
+      {!instituteId && <Card><CardHeader><CardTitle>Verify calculated results</CardTitle><CardDescription>Review how this year&apos;s saved policy affects each class before publishing. Results appear when the exams used by the policy are published.</CardDescription></CardHeader><CardContent><FinalResultTab yearId={year.id} preview /></CardContent></Card>}
 
       {editor && (
         <PolicyEditorSheet

@@ -1,5 +1,6 @@
 import {
   getFamilyResults,
+  getStudentResultCorrections,
   type FamilyChild,
   type FamilyResult,
 } from "@/api/services/resultsService";
@@ -205,6 +206,7 @@ export default function FamilyResultsPage() {
                     onOpen={() => setOpen({ child, result: latest })}
                   />
                 )}
+                <CorrectionHistory studentId={child.id} />
                 {earlier.length > 0 && (
                   <section className="bg-card overflow-hidden rounded-xl border">
                     <h3 className="border-b px-5 py-3 text-base font-semibold">
@@ -237,6 +239,13 @@ export default function FamilyResultsPage() {
       )}
     </Page>
   );
+}
+
+function CorrectionHistory({ studentId }: { studentId: string }) {
+  const query = useQuery({ queryKey: ["result-corrections", studentId], queryFn: () => getStudentResultCorrections(studentId) });
+  if (query.isError) return <p role="alert" className="text-sm text-destructive">Result correction history could not be loaded.</p>;
+  if (!query.data?.items.length) return null;
+  return <section className="rounded-xl border bg-card p-5"><h3 className="font-semibold">Result corrections</h3><p className="mt-1 text-sm text-muted-foreground">Approved changes to published exam results, with the mark before and after.</p><ul className="mt-3 divide-y">{query.data.items.map((item) => <li key={item.id} className="py-3 text-sm"><strong>{item.exam_name} · {item.subject_name}</strong><p>{item.part.replace("_", " ")}: {item.before ?? "—"} → {item.after ?? "—"}</p><p className="text-muted-foreground">Approved {new Date(item.decided_at).toLocaleString()}</p></li>)}</ul></section>;
 }
 
 function LatestResult({

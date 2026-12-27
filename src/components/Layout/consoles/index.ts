@@ -32,6 +32,8 @@ const consoleRole = (role: Role): ConsoleRole =>
 export const isNavItemActive = (pathname: string, to: string) =>
   to === "/"
     ? pathname === "/"
+    : to === "/results" && pathname.startsWith("/results/policy")
+    ? false
     : pathname === to || pathname.startsWith(`${to}/`);
 
 /** Items the user can open. */

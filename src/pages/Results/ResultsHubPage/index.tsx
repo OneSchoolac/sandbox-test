@@ -18,6 +18,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ClassResultView } from "./components/ClassResultView";
+import { FinalResultNotice } from "./components/FinalResultNotice";
 import { FamilyAccess } from "./components/FamilyAccess";
 import {
   PublishBlockedDialog,
@@ -41,6 +42,12 @@ export default function ResultsHubPage() {
   const { me } = useAuth();
   const { t } = useTranslation("resultPolicy");
   const [mode, setMode] = useState<"exam" | "final">("exam");
+  // The class and year to open the final tab on, when coming from an exam sheet.
+  const [finalTarget, setFinalTarget] = useState<{
+    yearId: string;
+    levelId: string;
+  } | null>(null);
+  const finalYearId = finalTarget?.yearId ?? session.year?.id;
   const examsQuery = useExams({
     academic_year_id: session.year?.id,
     page_size: 100,
@@ -50,10 +57,11 @@ export default function ResultsHubPage() {
     () =>
       (examsQuery.data?.items ?? [])
         .filter(
-          (exam) => exam.status === "marks_entry" || exam.status === "published"
+          (exam) =>
+            exam.status === "marks_entry" || exam.status === "published",
         )
         .sort((a, b) => (b.starts_on ?? "").localeCompare(a.starts_on ?? "")),
-    [examsQuery.data?.items]
+    [examsQuery.data?.items],
   );
   // A link from the Exams page may name an exam of another session.
   const examId = search.exam_id ?? exams[0]?.id ?? null;
@@ -107,16 +115,22 @@ export default function ResultsHubPage() {
           </Button>
           <Button
             variant={mode === "final" ? "default" : "outline"}
-            onClick={() => setMode("final")}
+            onClick={() => {
+              setFinalTarget(null);
+              setMode("final");
+            }}
           >
             {t("final.finalTab")}
           </Button>
         </div>
       )}
-      {mode === "final" && session.year ? (
+      {mode === "final" && finalYearId ? (
         <>
-          <FinalResultTab yearId={session.year.id} />
-          <ManualMarksGrid yearId={session.year.id} />
+          <FinalResultTab
+            yearId={finalYearId}
+            initialLevelId={finalTarget?.levelId}
+          />
+          <ManualMarksGrid yearId={finalYearId} />
         </>
       ) : (
         <QueryState query={examsQuery} label="exams" loadingClassName="h-64">
@@ -141,6 +155,17 @@ export default function ResultsHubPage() {
                   classId={search.class_id}
                   tab={search.tab ?? "sheet"}
                   onSearch={setSearch}
+                  onViewFinal={
+                    me?.features?.resultPolicy
+                      ? (levelId) => {
+                          setFinalTarget({
+                            yearId: exam.academic_year_id,
+                            levelId,
+                          });
+                          setMode("final");
+                        }
+                      : undefined
+                  }
                 />
               )}
             </QueryState>
@@ -158,7 +183,9 @@ function ExamResults({
   classId,
   tab,
   onSearch,
+  onViewFinal,
 }: {
+  onViewFinal?: (classLevelId: string) => void;
   exam: ExamDetail;
   classId?: string;
   tab: "sheet" | "analysis" | "checks";
@@ -252,6 +279,13 @@ function ExamResults({
           ))}
         </div>
       </section>
+      {klass?.result && onViewFinal && (
+        <FinalResultNotice
+          exam={exam}
+          klass={klass}
+          onView={() => onViewFinal(klass.class_level_id)}
+        />
+      )}
       {klass?.result ? (
         <ClassResultView
           key={klass.class_level_id}
@@ -319,14 +353,14 @@ function ClassTile({
           ? "border-ring bg-ring/5 ring-ring/30 ring-2"
           : state.step === "ready"
             ? toneSurfaceClass.brand
-            : "bg-card"
+            : "bg-card",
       )}
     >
       <span className="truncate font-semibold">{item.class_level_name}</span>
       <span
         className={cn(
           "flex items-center gap-1.5 text-xs font-medium",
-          toneTextClass[state.tone]
+          toneTextClass[state.tone],
         )}
       >
         <Icon className="size-4 shrink-0" />

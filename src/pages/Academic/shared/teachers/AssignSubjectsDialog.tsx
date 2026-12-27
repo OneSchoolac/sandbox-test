@@ -94,6 +94,11 @@ export function AssignSubjectsDialog({
   const [classId, setClassId] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [subjectId, setSubjectId] = useState("");
+  const original = new Set(assignments.map(keyOf));
+  const current = new Set(list.map(keyOf));
+  const addedCount = list.filter((slot) => !original.has(keyOf(slot))).length;
+  const removedCount = assignments.filter((slot) => !current.has(keyOf(slot))).length;
+  const changed = addedCount > 0 || removedCount > 0;
 
   const classes = structure.classes.filter((item) => item.sections.length);
   const schoolClass = classes.find((item) => item.id === classId);
@@ -146,19 +151,20 @@ export function AssignSubjectsDialog({
       onOpenChange={onOpenChange}
       size="lg"
       title="Assign subjects"
-      description={`${teacher.name} teaches these class-subjects${structure.year ? ` in ${structure.year.name}` : ""}. Marks entry opens for ${pronoun} in each one.`}
+      description={`Choose a class, section and subject to add for ${teacher.name}. Marks entry opens for ${pronoun} in each assigned subject.`}
       footer={
         <>
           <Button variant="outline" size="lg" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button size="lg" disabled={save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Saving…" : `Save ${list.length} subject${list.length === 1 ? "" : "s"}`}
+          <Button size="lg" disabled={save.isPending || !changed} onClick={() => save.mutate()}>
+            {save.isPending ? "Saving…" : "Save changes"}
           </Button>
         </>
       }
     >
       <div className="grid gap-4">
+        <p className="text-sm">{addedCount > 0 || removedCount > 0 ? `${addedCount} to add${removedCount ? ` · ${removedCount} to remove` : ""}. Existing assignments stay in place unless removed below.` : "Pick one subject above, then select Add. You can add more before saving."}</p>
         <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
           <Picker
             label="Class"
@@ -220,9 +226,10 @@ export function AssignSubjectsDialog({
           <p className="text-muted-foreground text-sm">{teacher.name} already teaches this class-subject.</p>
         )}
 
-        {list.length ? (
+        {addedCount > 0 && <h3 className="text-sm font-semibold">To add ({addedCount})</h3>}
+        {addedCount > 0 ? (
           <ul className="divide-y rounded-lg border">
-            {list.map((slot) => {
+            {list.filter((slot) => !original.has(keyOf(slot))).map((slot) => {
               const key = keyOf(slot);
               const isNew = added.has(key);
               return (
@@ -252,10 +259,9 @@ export function AssignSubjectsDialog({
             })}
           </ul>
         ) : (
-          <p className="text-muted-foreground bg-muted/40 rounded-lg px-4 py-6 text-center text-sm">
-            No class-subjects yet. Pick a class, section and subject, then Add.
-          </p>
+          <p className="text-muted-foreground bg-muted/40 rounded-lg px-4 py-4 text-sm">Choose one subject above and select Add.</p>
         )}
+        {assignments.length > 0 && <details className="rounded-lg border px-4 py-3 text-sm"><summary className="cursor-pointer font-semibold">Existing assignments ({assignments.length - removedCount})</summary><p className="text-muted-foreground mt-2">These stay assigned. Remove one here only if it should no longer be taught by {teacher.name}.</p><ul className="mt-2 divide-y">{list.filter((slot) => original.has(keyOf(slot))).map((slot) => <li key={keyOf(slot)} className="flex items-center gap-3 py-2"><IconBook2 className="size-4 text-muted-foreground" /><span className="flex-1">{slot.label}</span><Button type="button" variant="ghost" size="icon" className="size-8" onClick={() => setList((current) => current.filter((row) => keyOf(row) !== keyOf(slot)))}><IconX /><span className="sr-only">Remove {slot.label}</span></Button></li>)}</ul></details>}
       </div>
     </DialogShell>
   );

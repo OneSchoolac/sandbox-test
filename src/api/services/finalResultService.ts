@@ -1,5 +1,6 @@
 import { apiClient } from "../clients/apiClient";
 import { call } from "./identityService";
+import type { PolicyComponent } from "./resultPolicyService";
 
 export type FinalCard = {
   class_level_id: string;
@@ -45,6 +46,7 @@ export type FinalSheet = {
   status: FinalCard["status"];
   missing: string[];
   published_at: string | null;
+  components: PolicyComponent[];
   items: FinalStudent[];
   summary: { students: number; pass: number; fail: number };
 };

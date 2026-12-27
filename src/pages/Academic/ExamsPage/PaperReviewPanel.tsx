@@ -10,6 +10,7 @@ import {
   decideMarkChangeRequest,
   listExamChangeRequests,
   reopenPaper,
+  submitPaper,
   type EntryProgressRow,
   type ExamDetail,
   type MarkChangeRequest,
@@ -46,12 +47,40 @@ type Dialog =
  *   marks sheet, submit, request a change, follow their requests. */
 export function PaperReviewPanel({ exam, progress, focusRequests, actor }: { exam: ExamDetail; progress: EntryProgressRow[]; focusRequests: boolean; actor: "admin" | "teacher" }) {
   const [filter, setFilter] = useState<PaperFilter>("all");
+  const [classFilter, setClassFilter] = useState("all");
+  const [subjectFilter, setSubjectFilter] = useState("all");
+  const [teacherFilter, setTeacherFilter] = useState("all");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkAction, setBulkAction] = useState<"lock" | "cancel" | null>(null);
+  const refresh = useRefreshExam(exam.id);
+  const bulk = useMutation({
+    mutationFn: async () => {
+      const rows = papers.filter((row) => selected.includes(paperKey(row)) && (bulkAction === "lock" ? canLock(exam, row, "admin") : row.paper_status === "reopened"));
+      let completed = 0;
+      for (const row of rows) {
+        if (bulkAction === "lock") await submitPaper(exam.id, row.class_section_id, row.subject_id);
+        else await cancelPaperReopen(exam.id, row.class_section_id, row.subject_id);
+        completed++;
+      }
+      return completed;
+    },
+    onSuccess: async (count) => { toast.success(`${count} paper${count === 1 ? "" : "s"} updated.`); setSelected([]); setBulkAction(null); await refresh(); },
+    onError: async (error) => { toast.error(`Bulk action stopped: ${errorMessage(error)}. Refreshing paper statuses.`); setBulkAction(null); setSelected([]); await refresh(); },
+  });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [session, setSession] = useState(0);
   const open = (next: NonNullable<Dialog>) => { setSession((n) => n + 1); setDialog(next); };
   const papers = useMemo(() => progress.filter((row) => row.total > 0), [progress]);
   const count = (f: PaperFilter) => papers.filter((row) => matches(row, f)).length;
-  const visible = papers.filter((row) => matches(row, filter));
+  const visible = papers.filter((row) => matches(row, filter) && (classFilter === "all" || row.class_level_id === classFilter) && (subjectFilter === "all" || row.subject_id === subjectFilter) && (teacherFilter === "all" || (row.teacher_profile_id ?? "unassigned") === teacherFilter));
+  const groups = Object.entries(visible.reduce<Record<string, EntryProgressRow[]>>((all, row) => {
+    const key = row.class_level_id;
+    (all[key] ??= []).push(row);
+    return all;
+  }, {}));
+  const selectedRows = papers.filter((row) => selected.includes(paperKey(row)));
+  const bulkEligible = selectedRows.filter((row) => bulkAction === "lock" ? canLock(exam, row, "admin") : row.paper_status === "reopened");
+  const choices = (field: "class" | "subject" | "teacher") => Array.from(new Map(papers.map((row) => field === "class" ? [row.class_level_id, row.class_level_name] : field === "subject" ? [row.subject_id, row.subject_name] : [row.teacher_profile_id ?? "unassigned", row.teacher_name ?? "Unassigned"])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
 
   return <>
     <section className="overflow-hidden rounded-xl border bg-card">
@@ -66,12 +95,20 @@ export function PaperReviewPanel({ exam, progress, focusRequests, actor }: { exa
           { value: "reopened", label: "Reopened", count: count("reopened") },
         ]} />
       </div>
+      <div className="flex flex-wrap items-center gap-3 border-b px-6 py-3 text-sm">
+        <label>Class <select aria-label="Filter papers by class" className="ml-1 rounded-md border bg-background p-2" value={classFilter} onChange={(event) => { setClassFilter(event.target.value); setSelected([]); }}><option value="all">All classes</option>{choices("class").map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        <label>Subject <select aria-label="Filter papers by subject" className="ml-1 rounded-md border bg-background p-2" value={subjectFilter} onChange={(event) => { setSubjectFilter(event.target.value); setSelected([]); }}><option value="all">All subjects</option>{choices("subject").map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+        {actor === "admin" && <label>Teacher <select aria-label="Filter papers by teacher" className="ml-1 rounded-md border bg-background p-2" value={teacherFilter} onChange={(event) => { setTeacherFilter(event.target.value); setSelected([]); }}><option value="all">All teachers</option>{choices("teacher").map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>}
+        <span className="text-muted-foreground">{visible.length} papers</span>
+      </div>
+      {actor === "admin" && selectedRows.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b px-6 py-3 text-sm"><strong>{selectedRows.length} selected</strong><Button size="sm" variant="outline" onClick={() => setBulkAction("lock")}>Lock complete drafts</Button><Button size="sm" variant="outline" onClick={() => setBulkAction("cancel")}>Cancel reopens</Button><Button size="sm" variant="ghost" onClick={() => setSelected([])}>Clear</Button></div>}
       {visible.length === 0 ? <p className="text-muted-foreground p-8 text-center text-sm">No papers here.</p> : <div className="max-h-[420px] overflow-auto"><table className="w-full min-w-[760px] text-sm">
-        <thead className="bg-muted/50 text-muted-foreground sticky top-0 text-left text-xs uppercase"><tr><th className="px-6 py-3 font-semibold">Class & subject</th>{actor === "admin" && <th className="px-4 py-3 font-semibold">Teacher</th>}<th className="px-4 py-3 text-right font-semibold">Entered</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-6 py-3" /></tr></thead>
-        <tbody>{visible.map((row) => {
+        <thead className="bg-muted/50 text-muted-foreground sticky top-0 text-left text-xs uppercase"><tr>{actor === "admin" && <th className="pl-4"><Checkbox aria-label="Select all visible papers" checked={visible.length > 0 && visible.every((row) => selected.includes(paperKey(row)))} onCheckedChange={(checked) => setSelected(checked ? Array.from(new Set([...selected, ...visible.map(paperKey)])) : selected.filter((key) => !visible.some((row) => paperKey(row) === key)))} /></th>}<th className="px-6 py-3 font-semibold">Subject</th>{actor === "admin" && <th className="px-4 py-3 font-semibold">Teacher</th>}<th className="px-4 py-3 text-right font-semibold">Entered</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-6 py-3" /></tr></thead>
+        {groups.map(([groupKey, rows]) => <tbody key={groupKey}><tr className="bg-muted/40 border-t"><th colSpan={actor === "admin" ? 6 : 4} className="px-6 py-2 text-left text-sm font-semibold">{rows[0].class_level_name} <span className="text-muted-foreground font-normal">· {rows.length} papers</span></th></tr>{rows.map((row) => {
           const status = paperStatusLabel[row.paper_status];
           return <tr key={paperKey(row)} className="border-t">
-            <td className="px-6 py-3"><p className="font-medium">{paperName(row)}</p>{!row.required && <p className="text-muted-foreground text-xs">Optional subject</p>}</td>
+            {actor === "admin" && <td className="pl-4"><Checkbox aria-label={`Select ${paperName(row)}`} checked={selected.includes(paperKey(row))} onCheckedChange={(checked) => setSelected((current) => checked ? [...current, paperKey(row)] : current.filter((key) => key !== paperKey(row)))} /></td>}
+            <td className="px-6 py-3"><p className="font-medium">{row.class_section_name} · {row.subject_name}</p>{!row.required && <p className="text-muted-foreground text-xs">Optional subject</p>}</td>
             {actor === "admin" && <td className="px-4 py-3">{row.teacher_name ?? <span className="text-muted-foreground">Unassigned</span>}</td>}
             <td className="px-4 py-3 text-right tabular-nums">{row.entered}/{row.total}</td>
             <td className="px-4 py-3"><StatusBadge tone={status.tone} dot>{status.label}</StatusBadge>{row.submitted_at && <p className="text-muted-foreground mt-1 text-xs">{new Date(row.submitted_at).toLocaleString()}</p>}</td>
@@ -88,7 +125,7 @@ export function PaperReviewPanel({ exam, progress, focusRequests, actor }: { exa
               </>}
             </div></td>
           </tr>;
-        })}</tbody>
+        })}</tbody>)}
       </table></div>}
     </section>
     <ChangeRequests examId={exam.id} focus={focusRequests} actor={actor} onDecide={(request, decision) => open({ kind: "decide", request, decision })} />
@@ -97,6 +134,7 @@ export function PaperReviewPanel({ exam, progress, focusRequests, actor }: { exa
     {dialog?.kind === "reopen" && <ReopenDialog key={session} examId={exam.id} paper={dialog.paper} onClose={() => setDialog(null)} />}
     {dialog?.kind === "cancel" && <CancelReopenDialog key={session} examId={exam.id} paper={dialog.paper} onClose={() => setDialog(null)} />}
     {dialog?.kind === "decide" && <DecisionDialog key={session} examId={exam.id} request={dialog.request} decision={dialog.decision} onClose={() => setDialog(null)} />}
+    {bulkAction && <DialogShell open onOpenChange={(next) => !next && setBulkAction(null)} title={bulkAction === "lock" ? "Lock selected drafts" : "Cancel selected reopens"} description={`${bulkEligible.length} eligible of ${selectedRows.length} selected papers will be updated. Other statuses will be skipped.`} footer={<><Button variant="outline" onClick={() => setBulkAction(null)}>Back</Button><Button disabled={bulk.isPending || bulkEligible.length === 0} onClick={() => bulk.mutate()}>{bulk.isPending ? "Updating…" : `Update ${bulkEligible.length} papers`}</Button></>}>{bulkAction === "cancel" && <p className="text-sm">Marks already saved during a reopen will remain. Each paper will lock again.</p>}{bulkEligible.length === 0 && <p className="text-sm text-muted-foreground">Select {bulkAction === "lock" ? "complete draft papers" : "reopened papers"} to continue.</p>}</DialogShell>}
   </>;
 }
 
@@ -140,8 +178,8 @@ function ChangeRequests({ examId, focus, actor, onDecide }: { examId: string; fo
         <div className="min-w-0 flex-1">
           <p><strong>{item.student_name ?? "Student"}</strong>{item.roll_number !== null && <span className="text-muted-foreground"> · Roll {item.roll_number}</span>}{item.subject_name && <span className="text-muted-foreground"> · {placeName(item.class_level_name, item.class_section_name)} · {item.subject_name}</span>}</p>
           <p className="mt-1">{partLabel[item.part]}: <span className="tabular-nums">{valueLabel(item.current_value)}</span> → <strong className="tabular-nums">{valueLabel(item.proposed_value)}</strong>{item.proposed_total !== null && <span className="text-muted-foreground"> · new total {Number(item.proposed_total)}{item.proposed_grade ? ` (${item.proposed_grade})` : ""}</span>}</p>
-          <p className="text-muted-foreground mt-1">“{item.reason}” — {item.requested_by_name ?? "Teacher"}, {new Date(item.requested_at).toLocaleString()}</p>
-          {item.status !== "pending" && <p className="text-muted-foreground mt-1">{item.status === "approved" ? "Approved" : "Rejected"} by {item.decided_by_name ?? "an admin"}{item.decision_note ? `: ${item.decision_note}` : ""}</p>}
+          <p className="text-muted-foreground mt-1">Requested by {item.requested_by_name ?? "Teacher"} · {new Date(item.requested_at).toLocaleString()} · “{item.reason}”</p>
+          {item.status === "pending" ? <p className="mt-1 text-sm">Waiting for an admin decision. The current mark remains in place.</p> : <p className="mt-1 text-sm">{item.status === "approved" ? "Applied" : "Rejected"} by {item.decided_by_name ?? "an admin"}{item.decided_at ? ` · ${new Date(item.decided_at).toLocaleString()}` : ""}{item.decision_note ? ` · ${item.decision_note}` : ""}</p>}
         </div>
         {item.status === "pending" && actor === "teacher"
           ? <StatusBadge tone={changeStatusTone.pending}>Waiting for admin</StatusBadge>

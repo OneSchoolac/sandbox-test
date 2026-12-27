@@ -5,6 +5,7 @@ import {
   type PolicySection,
   type SectionSource,
 } from "@/api/services/resultPolicyService";
+import { InfoTip } from "@/components/InfoTip";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useTranslation } from "react-i18next";
 import { sectionSummary, sourceTone } from "./policyText";
@@ -30,6 +31,10 @@ export function PolicySummary({
         >
           <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             {t(`sections.${section}`)}
+            <InfoTip
+              label={t("help.about", { name: t(`sections.${section}`) })}
+              text={t(`help.sections.${section}`)}
+            />
             {sources && (
               <StatusBadge tone={sourceTone[sources[section]]}>
                 {t(`sources.${sources[section]}`)}

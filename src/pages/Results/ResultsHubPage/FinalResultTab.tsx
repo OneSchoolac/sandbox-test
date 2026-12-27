@@ -4,6 +4,7 @@ import {
   publishFinal,
 } from "@/api/services/finalResultService";
 import Button from "@/components/common/Button";
+import { componentName } from "@/components/ResultPolicy/policyText";
 import { DialogShell } from "@/components/DialogShell";
 import { QueryState } from "@/components/QueryState";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,15 +14,24 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 
-export function FinalResultTab({ yearId }: { yearId: string }) {
-  const { t } = useTranslation("resultPolicy");
+export function FinalResultTab({
+  yearId,
+  preview = false,
+  initialLevelId = null,
+}: {
+  yearId: string;
+  preview?: boolean;
+  initialLevelId?: string | null;
+}) {
+  const { t, i18n } = useTranslation("resultPolicy");
+  const bn = i18n.resolvedLanguage === "bn";
   const { can } = useAuth();
   const cache = useQueryClient();
   const cards = useQuery({
     queryKey: ["final-cards", yearId],
     queryFn: () => getFinalCards(yearId),
   });
-  const [levelId, setLevelId] = useState<string | null>(null);
+  const [levelId, setLevelId] = useState<string | null>(initialLevelId);
   const [confirm, setConfirm] = useState(false);
   const selected =
     cards.data?.items.find((item) => item.class_level_id === levelId) ??
@@ -41,6 +51,18 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
     },
     onError: () => toast.error(t("final.publishFailed")),
   });
+  // "Half-yearly 28.05 / 30": the component's own name and what it is out of.
+  const componentLabel = (key: string, value: number) => {
+    const component = sheet.data?.components.find((c) => c.key === key);
+    if (!component) {
+      const name = key === "attendance" ? t("sections.attendance") : key;
+      return `${name} ${value}`;
+    }
+    const name = componentName(component, t, bn, []);
+    const outOf =
+      component.mode === "weight" ? component.weight : component.scale_to;
+    return outOf ? `${name} ${value} / ${outOf}` : `${name} ${value}`;
+  };
   return (
     <QueryState query={cards} label={t("final.title")} loadingClassName="h-64">
       <div className="grid gap-5">
@@ -68,6 +90,14 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
             </button>
           ))}
         </div>
+        {preview && (
+          <p className="text-sm text-muted-foreground">
+            Calculated using the saved policy for this year. Choose a class to
+            inspect each student’s components, grace marks, grade and position.
+            Missing inputs are listed above. Published final results are fixed
+            snapshots.
+          </p>
+        )}
         {selected && (
           <QueryState
             query={sheet}
@@ -85,11 +115,13 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
                       {t("final.summary", sheet.data.summary)}
                     </p>
                   </div>
-                  {can("results:publish") && sheet.data.status === "ready" && (
-                    <Button onClick={() => setConfirm(true)}>
-                      {t("final.publish")}
-                    </Button>
-                  )}
+                  {!preview &&
+                    can("results:publish") &&
+                    sheet.data.status === "ready" && (
+                      <Button onClick={() => setConfirm(true)}>
+                        {t("final.publish")}
+                      </Button>
+                    )}
                 </div>
                 {sheet.data.missing.length > 0 && (
                   <ul
@@ -150,9 +182,9 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
                                     key={key}
                                     className="mr-2 whitespace-nowrap"
                                   >
-                                    {key}: {value}
+                                    {componentLabel(key, value)}
                                   </span>
-                                )
+                                ),
                               )}
                             </td>
                             <td className="p-2">
@@ -186,7 +218,7 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
                                 : ""}
                             </td>
                           </tr>
-                        ))
+                        )),
                       )}
                     </tbody>
                   </table>
@@ -204,7 +236,7 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
                               {subject.raw_mark} + {subject.grace}{" "}
                               {t("final.graceShort")}
                             </li>
-                          ))
+                          )),
                       )}
                     </ul>
                   </section>
@@ -225,7 +257,7 @@ export function FinalResultTab({ yearId }: { yearId: string }) {
                                         percent: reason.percent,
                                         minimum: reason.minimum_percent,
                                       })
-                                    : reason.code
+                                    : reason.code,
                               )
                               .join(", ")}
                           </li>

@@ -11,6 +11,7 @@ import {
   type SubjectChoice,
 } from "@/api/services/resultPolicyService";
 import Button from "@/components/common/Button";
+import { InfoTip } from "@/components/InfoTip";
 import Checkbox from "@/components/common/Checkbox";
 import { Input } from "@/components/common/Input";
 import Select from "@/components/common/Select";
@@ -69,7 +70,8 @@ function SectionErrors({
 }) {
   const errors = useContext(ErrorsContext);
   const rows = Object.entries(errors).filter(
-    ([k]) => (k === prefix || k.startsWith(`${prefix}.`)) && !shown?.includes(k)
+    ([k]) =>
+      (k === prefix || k.startsWith(`${prefix}.`)) && !shown?.includes(k),
   );
   if (!rows.length) return null;
   return (
@@ -81,25 +83,36 @@ function SectionErrors({
   );
 }
 
+function Help({ about, text }: { about: string; text?: string }) {
+  const { t } = useTranslation("resultPolicy");
+  if (!text) return null;
+  return <InfoTip label={t("help.about", { name: about })} text={text} />;
+}
+
 function NumField({
   control,
   name,
   label,
+  help,
   hint,
   className,
 }: {
   control: Control<Doc>;
   name: string;
   label: string;
+  help?: string;
   hint?: string;
   className?: string;
 }) {
   const id = useId();
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <Label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </Label>
+        <Help about={label} text={help} />
+      </div>
       <Controller
         control={control}
         name={as(name)}
@@ -112,7 +125,7 @@ function NumField({
             value={field.value == null ? "" : String(field.value)}
             onChange={(e) =>
               field.onChange(
-                e.target.value === "" ? null : Number(e.target.value)
+                e.target.value === "" ? null : Number(e.target.value),
               )
             }
             onBlur={field.onBlur}
@@ -129,19 +142,24 @@ function TextField({
   control,
   name,
   label,
+  help,
   className,
 }: {
   control: Control<Doc>;
   name: string;
   label: string;
+  help?: string;
   className?: string;
 }) {
   const id = useId();
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <Label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </Label>
+        <Help about={label} text={help} />
+      </div>
       <Controller
         control={control}
         name={as(name)}
@@ -164,21 +182,26 @@ function ChoiceField({
   control,
   name,
   label,
+  help,
   options,
   className,
 }: {
   control: Control<Doc>;
   name: string;
   label: string;
+  help?: string;
   options: { value: string; label: string }[];
   className?: string;
 }) {
   const id = useId();
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <Label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </Label>
+        <Help about={label} text={help} />
+      </div>
       <Controller
         control={control}
         name={as(name)}
@@ -209,10 +232,12 @@ function SwitchField({
   control,
   name,
   label,
+  help,
 }: {
   control: Control<Doc>;
   name: string;
   label: string;
+  help?: string;
 }) {
   const id = useId();
   return (
@@ -232,6 +257,7 @@ function SwitchField({
         <Label htmlFor={id} className="text-sm">
           {label}
         </Label>
+        <Help about={label} text={help} />
       </div>
       <FieldError path={name} />
     </div>
@@ -242,6 +268,7 @@ function SubjectChecks({
   control,
   name,
   label,
+  help,
   subjects,
 }: {
   control: Control<Doc>;
@@ -249,13 +276,17 @@ function SubjectChecks({
     | "pass_rules.core_subject_ids"
     | "pass_rules.must_pass_not_counted_subject_ids";
   label: string;
+  help: string;
   subjects: SubjectChoice[];
 }) {
   const { t, i18n } = useTranslation("resultPolicy");
   const bn = i18n.resolvedLanguage === "bn";
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-sm font-semibold">{label}</legend>
+      <legend className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
+        {label}
+        <Help about={label} text={help} />
+      </legend>
       {subjects.length === 0 ? (
         <p className="text-muted-foreground text-xs">
           {t("editor.pass.noSubjects")}
@@ -276,7 +307,7 @@ function SubjectChecks({
                         field.onChange(
                           on
                             ? [...field.value, s.id]
-                            : field.value.filter((x) => x !== s.id)
+                            : field.value.filter((x) => x !== s.id),
                         )
                       }
                     />
@@ -311,7 +342,13 @@ function Block({
   return (
     <section className="grid gap-4 border-t pt-5 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{t(`sections.${section}`)}</h3>
+        <h3 className="flex items-center gap-1.5 font-semibold">
+          {t(`sections.${section}`)}
+          <Help
+            about={t(`sections.${section}`)}
+            text={t(`help.sections.${section}`)}
+          />
+        </h3>
         {forClass && (
           <div className="flex items-center gap-2">
             <Switch id={id} checked={own} onCheckedChange={onOwn} />
@@ -351,7 +388,10 @@ function ComponentRow({
   return (
     <div className="bg-muted/40 grid gap-3 rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{t(`kinds.${c.kind}`)}</span>
+        <span className="flex items-center gap-1.5 text-sm font-semibold">
+          {t(`kinds.${c.kind}`)}
+          <Help about={t(`kinds.${c.kind}`)} text={t(`help.kinds.${c.kind}`)} />
+        </span>
         <Button type="button" variant="ghost" size="icon" onClick={onRemove}>
           <IconTrash className="size-4" />
           <span className="sr-only">{t("editor.removeRow")}</span>
@@ -365,9 +405,15 @@ function ComponentRow({
               name={as(`${at}.exam_id`)}
               render={({ field }) => (
                 <div className="grid content-start gap-1.5">
-                  <Label className="text-sm font-semibold">
-                    {t("editor.components.exam")}
-                  </Label>
+                  <div className="flex items-center gap-1.5">
+                    <Label className="text-sm font-semibold">
+                      {t("editor.components.exam")}
+                    </Label>
+                    <Help
+                      about={t("editor.components.exam")}
+                      text={t("help.exam")}
+                    />
+                  </div>
                   <Select
                     value={field.value ? String(field.value) : "type"}
                     onValueChange={(v) =>
@@ -396,6 +442,7 @@ function ComponentRow({
               <ChoiceField
                 control={control}
                 name={`${at}.exam_type`}
+                help={t("help.examType")}
                 label={t("editor.components.examType")}
                 options={EXAM_TYPES.map((x) => ({
                   value: x,
@@ -410,6 +457,7 @@ function ComponentRow({
             <ChoiceField
               control={control}
               name={`${at}.aggregate`}
+              help={t("help.aggregate")}
               label={t("editor.components.aggregate")}
               options={(["all", "average", "best_n"] as const).map((x) => ({
                 value: x,
@@ -420,6 +468,7 @@ function ComponentRow({
               <NumField
                 control={control}
                 name={`${at}.best_n`}
+                help={t("help.bestN")}
                 label={t("editor.components.bestN")}
               />
             )}
@@ -430,6 +479,7 @@ function ComponentRow({
             <TextField
               control={control}
               name={`${at}.label_en`}
+              help={t("help.label")}
               label={t("editor.components.labelEn")}
             />
             <TextField
@@ -440,23 +490,26 @@ function ComponentRow({
             <NumField
               control={control}
               name={`${at}.max_marks`}
+              help={t("help.maxMarks")}
               label={t("editor.components.maxMarks")}
             />
             <ChoiceField
               control={control}
               name={`${at}.entered_by`}
+              help={t("help.enteredBy")}
               label={t("editor.components.enteredBy")}
               options={(["subject_teacher", "class_teacher"] as const).map(
                 (x) => ({
                   value: x,
                   label: t(`editor.components.enteredByOptions.${x}`),
-                })
+                }),
               )}
             />
             <div className="sm:col-span-2">
               <SwitchField
                 control={control}
                 name={`${at}.counted`}
+                help={t("help.counted")}
                 label={t("editor.components.counted")}
               />
             </div>
@@ -467,6 +520,7 @@ function ComponentRow({
             <ChoiceField
               control={control}
               name={`${at}.mode`}
+              help={t("help.mode")}
               label={t("editor.components.mode")}
               options={(["weight", "add"] as const).map((x) => ({
                 value: x,
@@ -477,12 +531,14 @@ function ComponentRow({
               <NumField
                 control={control}
                 name={`${at}.weight`}
+                help={t("help.weight")}
                 label={t("editor.components.weight")}
               />
             ) : (
               <NumField
                 control={control}
                 name={`${at}.scale_to`}
+                help={t("help.scaleTo")}
                 label={t("editor.components.scaleTo")}
                 hint={t("editor.components.scaleHint")}
               />
@@ -585,8 +641,9 @@ function AttendanceBands({ control }: { control: Control<Doc> }) {
   });
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-sm font-semibold">
+      <legend className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
         {t("editor.attendance.bands")}
+        <Help about={t("editor.attendance.bands")} text={t("help.bands")} />
       </legend>
       {fields.map((f, i) => (
         <div key={f.id} className="flex items-end gap-2">
@@ -635,8 +692,12 @@ function DivisionBands({ control }: { control: Control<Doc> }) {
   });
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-sm font-semibold">
+      <legend className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
         {t("editor.grading.divisions")}
+        <Help
+          about={t("editor.grading.divisions")}
+          text={t("help.divisions")}
+        />
       </legend>
       {fields.map((f, i) => (
         <div
@@ -733,8 +794,8 @@ export function PolicyEditorSheet({
         POLICY_SECTIONS.map((s) => [
           s,
           !forClass || (ownSections ?? []).includes(s),
-        ])
-      ) as Record<PolicySection, boolean>
+        ]),
+      ) as Record<PolicySection, boolean>,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -764,7 +825,7 @@ export function PolicyEditorSheet({
     const doc = cleanDocument(values);
     const body: PolicyDocument | PolicyOverride = forClass
       ? Object.fromEntries(
-          POLICY_SECTIONS.filter((s) => own[s]).map((s) => [s, doc[s]])
+          POLICY_SECTIONS.filter((s) => own[s]).map((s) => [s, doc[s]]),
         )
       : doc;
     try {
@@ -785,7 +846,12 @@ export function PolicyEditorSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-2xl">
+      <SheetContent
+        side="right"
+        className="w-full gap-0 p-0 sm:max-w-2xl"
+        // Autofocus would land on an info icon and open its tooltip.
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <SheetHeader className="border-b px-6 py-5 pr-12">
           <SheetTitle className="text-lg">
             {forClass
@@ -806,19 +872,20 @@ export function PolicyEditorSheet({
               <SectionErrors prefix="document" />
               {block(
                 "components",
-                <Components control={control} exams={exams} />
+                <Components control={control} exams={exams} />,
               )}
               {block(
                 "missing_exam",
                 <ChoiceField
                   control={control}
                   name="missing_exam.excused_absence"
+                  help={t("help.excused")}
                   label={t("editor.missingExam.label")}
                   options={(["rescale", "count_zero"] as const).map((x) => ({
                     value: x,
                     label: t(`editor.missingExam.options.${x}`),
                   }))}
-                />
+                />,
               )}
               {block(
                 "pass_rules",
@@ -826,27 +893,31 @@ export function PolicyEditorSheet({
                   <NumField
                     control={control}
                     name="pass_rules.pass_percent"
+                    help={t("help.passPercent")}
                     label={t("editor.pass.percent")}
                     className="sm:max-w-xs"
                   />
                   <SwitchField
                     control={control}
                     name="pass_rules.annual_pass_required"
+                    help={t("help.annualPass")}
                     label={t("editor.pass.annual")}
                   />
                   <SubjectChecks
                     control={control}
                     name="pass_rules.core_subject_ids"
+                    help={t("help.core")}
                     label={t("editor.pass.core")}
                     subjects={subjects}
                   />
                   <SubjectChecks
                     control={control}
                     name="pass_rules.must_pass_not_counted_subject_ids"
+                    help={t("help.notCounted")}
                     label={t("editor.pass.notCounted")}
                     subjects={subjects}
                   />
-                </>
+                </>,
               )}
               {block(
                 "attendance",
@@ -855,24 +926,26 @@ export function PolicyEditorSheet({
                     <ChoiceField
                       control={control}
                       name="attendance.marks_mode"
+                      help={t("help.marksMode")}
                       label={t("editor.attendance.marksMode")}
                       options={(["off", "bands", "deduction"] as const).map(
                         (x) => ({
                           value: x,
                           label: t(`editor.attendance.modes.${x}`),
-                        })
+                        }),
                       )}
                     />
                     {marksMode !== "off" && (
                       <ChoiceField
                         control={control}
                         name="attendance.apply_to"
+                        help={t("help.applyTo")}
                         label={t("editor.attendance.applyTo")}
                         options={(["each_subject", "total"] as const).map(
                           (x) => ({
                             value: x,
                             label: t(`editor.attendance.applyOptions.${x}`),
-                          })
+                          }),
                         )}
                       />
                     )}
@@ -885,21 +958,25 @@ export function PolicyEditorSheet({
                       <NumField
                         control={control}
                         name="attendance.deduction_below_percent"
+                        help={t("help.below")}
                         label={t("editor.attendance.below")}
                       />
                       <NumField
                         control={control}
                         name="attendance.deduction_step_percent"
+                        help={t("help.step")}
                         label={t("editor.attendance.step")}
                       />
                       <NumField
                         control={control}
                         name="attendance.deduction_marks_per_step"
+                        help={t("help.perStep")}
                         label={t("editor.attendance.perStep")}
                       />
                       <NumField
                         control={control}
                         name="attendance.deduction_max_marks"
+                        help={t("help.maxDeduction")}
                         label={t("editor.attendance.maxDeduction")}
                       />
                     </div>
@@ -907,10 +984,11 @@ export function PolicyEditorSheet({
                   <NumField
                     control={control}
                     name="attendance.minimum_percent"
+                    help={t("help.minimum")}
                     label={t("editor.attendance.minimum")}
                     hint={t("editor.attendance.minimumHint")}
                   />
-                </>
+                </>,
               )}
               {block(
                 "grace",
@@ -918,6 +996,7 @@ export function PolicyEditorSheet({
                   <SwitchField
                     control={control}
                     name="grace.enabled"
+                    help={t("help.graceEnabled")}
                     label={t("editor.grace.enabled")}
                   />
                   {graceOn && (
@@ -925,21 +1004,25 @@ export function PolicyEditorSheet({
                       <NumField
                         control={control}
                         name="grace.per_subject"
+                        help={t("help.perSubject")}
                         label={t("editor.grace.perSubject")}
                       />
                       <NumField
                         control={control}
                         name="grace.max_subjects"
+                        help={t("help.maxSubjects")}
                         label={t("editor.grace.maxSubjects")}
                       />
                       <NumField
                         control={control}
                         name="grace.max_total"
+                        help={t("help.maxTotal")}
                         label={t("editor.grace.maxTotal")}
                       />
                       <ChoiceField
                         control={control}
                         name="grace.reach"
+                        help={t("help.reach")}
                         label={t("editor.grace.reach")}
                         className="col-span-3 sm:col-span-2"
                         options={(["pass", "grade_edge"] as const).map((x) => ({
@@ -949,7 +1032,7 @@ export function PolicyEditorSheet({
                       />
                     </div>
                   )}
-                </>
+                </>,
               )}
               {block(
                 "grading",
@@ -957,6 +1040,7 @@ export function PolicyEditorSheet({
                   <ChoiceField
                     control={control}
                     name="grading.scheme"
+                    help={t("help.scheme")}
                     label={t("editor.grading.scheme")}
                     className="sm:max-w-xs"
                     options={(
@@ -981,7 +1065,7 @@ export function PolicyEditorSheet({
                       </p>
                     )
                   )}
-                </>
+                </>,
               )}
               {block(
                 "promotion",
@@ -989,6 +1073,7 @@ export function PolicyEditorSheet({
                   <SwitchField
                     control={control}
                     name="promotion.conditional_enabled"
+                    help={t("help.conditional")}
                     label={t("editor.promotion.conditional")}
                   />
                   {conditional && (
@@ -997,17 +1082,20 @@ export function PolicyEditorSheet({
                         <NumField
                           control={control}
                           name="promotion.max_failed_subjects"
+                          help={t("help.maxFailed")}
                           label={t("editor.promotion.maxFailed")}
                         />
                         <NumField
                           control={control}
                           name="promotion.min_final_percent"
+                          help={t("help.minPercent")}
                           label={t("editor.promotion.minPercent")}
                         />
                       </div>
                       <TextField
                         control={control}
                         name="promotion.condition_text_en"
+                        help={t("help.conditionText")}
                         label={t("editor.promotion.conditionEn")}
                       />
                       <TextField
@@ -1020,7 +1108,7 @@ export function PolicyEditorSheet({
                       </p>
                     </>
                   )}
-                </>
+                </>,
               )}
               {block(
                 "merit",
@@ -1028,6 +1116,7 @@ export function PolicyEditorSheet({
                   <ChoiceField
                     control={control}
                     name="merit.source"
+                    help={t("help.meritSource")}
                     label={t("editor.merit.source")}
                     options={(["final", "annual"] as const).map((x) => ({
                       value: x,
@@ -1037,13 +1126,14 @@ export function PolicyEditorSheet({
                   <ChoiceField
                     control={control}
                     name="merit.failed_students"
+                    help={t("help.meritFailed")}
                     label={t("editor.merit.failed")}
                     options={(["none", "after_passed"] as const).map((x) => ({
                       value: x,
                       label: t(`editor.merit.failedOptions.${x}`),
                     }))}
                   />
-                </div>
+                </div>,
               )}
             </div>
             <SheetFooter className="flex-row justify-end gap-2 border-t px-6 py-4">

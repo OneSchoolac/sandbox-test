@@ -187,6 +187,9 @@ export const getFamilyResults = () =>
   call<{ items: FamilyChild[]; show_positions: boolean }>(
     apiClient.get("/portal/results")
   );
+export type ResultCorrection = { id: string; exam_name: string; subject_name: string; part: string; before: number | string | null; after: number | string | null; decided_at: string };
+export const getStudentResultCorrections = (studentId: string) =>
+  call<{ items: ResultCorrection[] }>(apiClient.get(`/results/students/${studentId}/corrections`));
 export const getStudentMarksheet = (studentId: string, examId: string) =>
   call<PublishedMarksheet>(
     apiClient.get(`/results/students/${studentId}/exams/${examId}`)
